@@ -1,12 +1,4 @@
 /**
- * The one public origin for the site. Every canonical, og:url, JSON-LD id,
- * sitemap entry and robots line is built from this, so they can never point
- * at a host that redirects. www is primary because that is the host Vercel
- * serves; the bare domain 308-redirects to it.
- */
-export const SITE_URL = "https://www.jiniaenterprise.com";
-
-/**
  * Canonical business identity — single source of truth for NAP,
  * schema.org, and on-page contact consistency.
  */
@@ -33,13 +25,9 @@ export type BusinessIdentity = {
     longitude: number;
   };
   priceRange?: string;
+  paymentMethods: string[];
   openingHours?: string[];
   sameAs: string[];
-  /** Official profiles not live yet; listed so the gaps stay visible. */
-  pendingProfiles: Array<{ name: string; note: string }>;
-  founder: { name: string; jobTitle: string };
-  /** Outstation cities the site has route pages for. */
-  routeCities: string[];
   serviceAreas: string[];
   description: string;
   foundingYear: number;
@@ -49,7 +37,7 @@ export type BusinessIdentity = {
 export const businessIdentity: BusinessIdentity = {
   legalName: "Jinia Enterprise",
   brandName: "Jinia Enterprise",
-  url: SITE_URL,
+  url: "https://jiniaenterprise.com",
   phone: "+88 01716 633445",
   phoneSecondary: "+88 01976 633445",
   phoneLandline: "+88 02 989 9500",
@@ -67,26 +55,17 @@ export const businessIdentity: BusinessIdentity = {
     latitude: 23.7937,
     longitude: 90.4049,
   },
-  // Lowest to highest published day rate (content/fleet-prices.ts).
-  priceRange: "৳3,000–৳15,000 per day",
+  priceRange: "$$",
+  paymentMethods: ["Visa", "Mastercard", "American Express", "bKash", "Cash"],
   openingHours: [
     "Mo-Th 09:00-20:00",
     "Sa-Su 09:00-20:00",
     "Fr 10:00-18:00",
   ],
   sameAs: [
-    "https://www.facebook.com/jiniaenterprise",
-    "https://www.linkedin.com/company/jiniaenterprise",
+    "https://facebook.com/jiniaenterprise",
+    "https://linkedin.com/company/jiniaenterprise",
   ],
-  // TODO(owner): add each URL to sameAs above once it exists and is verified.
-  pendingProfiles: [
-    { name: "Google Business Profile", note: "TODO(owner): the maps.app.goo.gl or g.page link once verified" },
-    { name: "Bikroy shop", note: "TODO(owner): bikroy.com shop URL" },
-    { name: "Facebook / LinkedIn", note: "TODO(owner): confirm both URLs above are the official pages" },
-  ],
-  // Named on the About page as founder and Managing Director.
-  founder: { name: "MD. Shahab Uddin", jobTitle: "Managing Director" },
-  routeCities: ["Cox's Bazar", "Sylhet", "Chattogram", "Sreemangal"],
   serviceAreas: [
     "Dhaka",
     "Gulshan",
@@ -106,18 +85,6 @@ export const businessIdentity: BusinessIdentity = {
   logoPath: "/images/logo.png",
 };
 
-/**
- * The one response-time promise, used everywhere the site makes one.
- * TODO(owner): confirm this is true at night and on Fridays. If it is not,
- * change it here (e.g. "Reply within 2 hours, 8am–10pm") and every page follows.
- */
-export const RESPONSE_PROMISE = {
-  short: "Reply inside the hour",
-  sentence: "A real person replies inside the hour.",
-  bn: "এক ঘণ্টার মধ্যে উত্তর",
-  bnSentence: "একজন মানুষ এক ঘণ্টার মধ্যে উত্তর দেবেন।",
-} as const;
-
 export function getBusinessIdentity(): BusinessIdentity {
   return businessIdentity;
 }
@@ -128,11 +95,6 @@ export function getFormattedAddress(): string {
     /\s+/g,
     " ",
   ).trim();
-}
-
-/** Google Maps link for the office, used by the footer and contact page. */
-export function getMapHref(): string {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(getFormattedAddress())}`;
 }
 
 export function getTelHref(phone = businessIdentity.phone): string {

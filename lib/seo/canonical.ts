@@ -1,6 +1,6 @@
-import { SITE_URL } from "@/lib/business/identity";
+import { businessIdentity } from "@/lib/business/identity";
 
-export { SITE_URL };
+export const SITE_URL = businessIdentity.url;
 
 export function getCanonicalUrl(path = "/"): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;

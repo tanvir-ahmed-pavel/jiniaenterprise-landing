@@ -1,7 +1,16 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { generateAdminEmailHtml, generateCustomerEmailHtml, EmailSourceType } from "@/lib/email-templates";
+import { SeverityNumber } from "@opentelemetry/api-logs";
+import { posthogLogger } from "@/instrumentation";
+import { EmailSourceType } from "@/lib/email-templates";
+import { bookingProblem, createBookingRequest, sendNotificationEmails } from "@/lib/bookings/create";
+import { rentaStore, visitorOf } from "@/lib/renta/store";
+import { traceFrom } from "@/lib/renta/trace";
+import { getVehicle } from "@/lib/data/vehicles";
 
+/**
+ * The quick quote widgets and the inquiry forms. A request with a date (and the details a booking needs) is booked
+ * natively in Renta, like the booking form; anything else is a lead in the office's inbox. Both keep the visitor's trace.
+ */
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -23,94 +32,88 @@ export async function POST(request: Request) {
 
     // Validate required fields
     if (!name || !phone || !email || !message) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    // In production, this would save to Supabase
-    // For now, we'll just log and return success
-    console.log("New Inquiry Received:", {
+    const headers = new Headers(request.headers);
+    const booking = {
       name,
       phone,
       email,
+      pickup_date: start_date,
+      return_date: end_date || null,
       rental_type,
-      start_date,
-      end_date,
-      message,
       vehicle_id,
-      created_at: new Date().toISOString(),
-    });
+      vehicle_name,
+      pickup_location,
+      destination,
+      message,
+      source,
+    };
 
-    // Save to Supabase
-    const supabase = await createClient();
-    const { error: dbError } = await supabase.from('inquiries').insert([{
-      name,
-      phone,
-      email,
-      rental_type: rental_type || null,
-      start_date: start_date || null,
-      message: `${message}${end_date ? `\n(End Date: ${end_date})` : ""}${pickup_location ? `\n(Pickup: ${pickup_location})` : ""}${destination ? `\n(Dest: ${destination})` : ""}`,
-      vehicle_id: vehicle_id || null,
-    }] as never);
-
-    if (dbError) {
-      console.error("Supabase inquiries insert error:", dbError);
-    }
-
-    // Send email notifications
-    const resendApiKey = process.env.RESEND_API_KEY;
-    if (resendApiKey) {
+    // A dated request is a booking: book it natively.
+    if (start_date && !bookingProblem(booking)) {
       try {
-        const { Resend } = await import("resend");
-        const resend = new Resend(resendApiKey);
-        const adminEmail = process.env.ADMIN_EMAIL || "admin@jiniaenterprise.com";
-        const fromEmail = process.env.RESEND_FROM_EMAIL || "noreply@jiniaenterprise.com";
-
-        const emailPayload = {
-          source: source as EmailSourceType,
-          name,
-          phone,
-          email,
-          rental_type,
-          start_date,
-          end_date,
-          pickup_location,
-          destination,
-          vehicle_name,
-          message,
-        };
-
-        // Notify Admin
-        await resend.emails.send({
-          from: fromEmail,
-          to: [adminEmail],
-          subject: `New ${source === 'hero_widget' ? 'Quick Quote' : 'Inquiry'} Request: ${name}`,
-          html: generateAdminEmailHtml(emailPayload),
-        });
-
-        // Notify Customer
-        await resend.emails.send({
-          from: fromEmail,
-          to: [email],
-          subject: `Quotation Request Received - Jinia Enterprise`,
-          html: generateCustomerEmailHtml(emailPayload),
-        });
-      } catch (emailError) {
-        console.error("Failed to send inquiry email:", emailError);
+        await createBookingRequest(booking, { headers });
+        return NextResponse.json({ success: true, message: "Inquiry submitted successfully" }, { status: 200 });
+      } catch (error) {
+        console.error("Booking from an inquiry failed, sending it as a lead:", error);
       }
     }
 
-    return NextResponse.json(
-      { success: true, message: "Inquiry submitted successfully" },
-      { status: 200 }
+    const store = rentaStore();
+    if (!store) throw new Error("Renta store is not set up (RENTA_STORE_URL, RENTA_STORE_KEY)");
+    const vehicle = vehicle_id ? await getVehicle(String(vehicle_id)) : null;
+    const { reference } = await store.lead(
+      {
+        type: source === "hero_widget" || source === "home_booking_rail" ? "quote" : "inquiry",
+        name,
+        phone,
+        email,
+        message,
+        listing: vehicle?.slug,
+        locale: "en",
+        fields: {
+          source,
+          rental_type: rental_type || null,
+          start_date: start_date || null,
+          end_date: end_date || null,
+          pickup: pickup_location || null,
+          drop_off: destination || null,
+          vehicle_type: vehicle?.name ?? vehicle_name ?? null,
+        },
+        attribution: traceFrom(headers.get("cookie")),
+      },
+      visitorOf(headers),
     );
+
+    posthogLogger?.emit({
+      body: "inquiry sent to Renta",
+      severityNumber: SeverityNumber.INFO,
+      attributes: { route: "/api/inquiries", reference },
+    });
+
+    await sendNotificationEmails(
+      "inquiry",
+      {
+        source: source as EmailSourceType,
+        name,
+        phone,
+        email,
+        rental_type,
+        start_date,
+        end_date,
+        pickup_location,
+        destination,
+        vehicle_name: vehicle?.name ?? vehicle_name,
+        message,
+      },
+      reference,
+    );
+
+    return NextResponse.json({ success: true, message: "Inquiry submitted successfully" }, { status: 200 });
   } catch (error) {
     console.error("Error processing inquiry:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -26,17 +26,11 @@ export function getLocalBusinessSchema() {
     logo: `${SITE_URL}${businessIdentity.logoPath}`,
     priceRange: businessIdentity.priceRange,
     currenciesAccepted: "BDT",
+    paymentAccepted: businessIdentity.paymentMethods.join(", "),
     foundingDate: String(businessIdentity.foundingYear),
-    founder: {
-      "@type": "Person",
-      name: businessIdentity.founder.name,
-      jobTitle: businessIdentity.founder.jobTitle,
-    },
-    // The full street line, including the neighbourhood, exactly as printed
-    // in the footer and on the contact page.
     address: {
       "@type": "PostalAddress",
-      streetAddress: `${address.street}, ${address.locality}`,
+      streetAddress: address.street,
       addressLocality: address.city,
       addressRegion: address.region,
       postalCode: address.postalCode,
@@ -49,19 +43,11 @@ export function getLocalBusinessSchema() {
           longitude: geo.longitude,
         }
       : undefined,
-    hasMap: geo
-      ? `https://www.google.com/maps/search/?api=1&query=${geo.latitude},${geo.longitude}`
-      : undefined,
-    areaServed: [
-      { "@type": "City", name: "Dhaka" },
-      ...businessIdentity.routeCities.map((name) => ({ "@type": "City", name })),
-      { "@type": "Airport", name: "Hazrat Shahjalal International Airport", iataCode: "DAC" },
-      { "@type": "Country", name: "Bangladesh" },
-    ],
+    areaServed: businessIdentity.serviceAreas.map((name) => ({
+      "@type": "Place",
+      name,
+    })),
     sameAs: businessIdentity.sameAs,
-    // Office hours. The phone and WhatsApp line is 24/7 (contactPoint below).
-    // TODO(owner): if the office itself is 24/7, replace with a single
-    // Monday–Sunday 00:00–23:59 entry.
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",
@@ -87,15 +73,9 @@ export function getLocalBusinessSchema() {
       {
         "@type": "ContactPoint",
         telephone: businessIdentity.phone,
-        contactType: "reservations",
+        contactType: "customer service",
         areaServed: "BD",
         availableLanguage: ["en", "bn"],
-        hoursAvailable: {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-          opens: "00:00",
-          closes: "23:59",
-        },
       },
     ],
   };
@@ -146,6 +126,12 @@ export function getServiceSchema({
   };
 }
 
+/**
+ * A chauffeur-driven car for hire, as a schema.org Car. Every fact the page
+ * shows (seats, engine, transmission, fuel, colour, model year) is repeated
+ * here so crawlers and answer engines can read it without the drawer. The
+ * offer is only included when a day rate is set, so no price is ever invented.
+ */
 export function getVehicleSchema({
   name,
   description,
@@ -153,7 +139,12 @@ export function getVehicleSchema({
   image,
   seats,
   category,
-  dayRate,
+  price,
+  modelYear,
+  fuelType,
+  transmission,
+  engineCc,
+  colour,
 }: {
   name: string;
   description: string;
@@ -161,15 +152,20 @@ export function getVehicleSchema({
   image?: string | null;
   seats?: number;
   category?: string;
-  /** BDT per day; must equal the price shown on the page. Omitted = no Offer. */
-  dayRate?: number | null;
+  price?: number | null;
+  modelYear?: number | null;
+  fuelType?: string | null;
+  transmission?: string | null;
+  engineCc?: number | null;
+  colour?: string | null;
 }) {
+  const url = getCanonicalUrl(path);
   return {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name: `${name} rental`,
+    "@type": "Car",
+    name: `${name} with driver`,
     description,
-    url: getCanonicalUrl(path),
+    url,
     image: image
       ? image.startsWith("http")
         ? image
@@ -179,37 +175,40 @@ export function getVehicleSchema({
       "@type": "Brand",
       name: name.split(" ")[0],
     },
-    category: category,
-    additionalProperty: seats
-      ? [
-          {
-            "@type": "PropertyValue",
-            name: "seats",
-            value: seats,
+    vehicleModelDate: modelYear ? String(modelYear) : undefined,
+    vehicleSeatingCapacity: seats,
+    vehicleTransmission: transmission || undefined,
+    fuelType: fuelType || undefined,
+    color: colour || undefined,
+    vehicleEngine: engineCc
+      ? {
+          "@type": "EngineSpecification",
+          engineDisplacement: {
+            "@type": "QuantitativeValue",
+            value: engineCc,
+            unitCode: "CMQ",
           },
-        ]
+        }
       : undefined,
-    // An Offer without a price is an error in Google's Product report, so
-    // the Offer only exists when the page shows a price.
-    offers: dayRate
+    category: category,
+    offers: price
       ? {
           "@type": "Offer",
-          price: dayRate,
-          priceCurrency: "BDT",
           availability: "https://schema.org/InStock",
-          url: getCanonicalUrl(path),
+          businessFunction: "http://purl.org/goodrelations/v1#LeaseOut",
+          price,
+          priceCurrency: "BDT",
           priceSpecification: {
             "@type": "UnitPriceSpecification",
-            price: dayRate,
+            price,
             priceCurrency: "BDT",
-            unitText: "DAY",
-            unitCode: "DAY",
             referenceQuantity: {
               "@type": "QuantitativeValue",
               value: 1,
               unitCode: "DAY",
             },
           },
+          url,
           seller: {
             "@type": "LocalBusiness",
             "@id": `${SITE_URL}/#business`,

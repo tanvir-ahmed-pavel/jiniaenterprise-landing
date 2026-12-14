@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { LEGACY_VEHICLE_SLUGS } from "./lib/vehicles/slugs";
 
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
@@ -12,13 +11,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  experimental: {
-    // Two root layouts (English and /bn) need one shared 404 document.
-    globalNotFound: true,
-  },
   images: {
-    // AVIF first, WebP fallback: the studio PNGs are the heaviest bytes on the page.
+    // AVIF first (about 30% smaller than WebP for the car photos), WebP fallback.
     formats: ["image/avif", "image/webp"],
+    // Static assets change by filename, so optimised copies can be cached long.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       // Legacy vehicle rows still point at third-party image hosts, so the
       // https wildcard stays until those assets are replaced with owned
@@ -68,24 +65,26 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      {
+        // RFC 8288 Link headers so agents can find the API catalog and docs
+        // from the homepage (RFC 9727 section 3).
+        source: "/",
+        headers: [
+          {
+            key: "Link",
+            value: [
+              '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
+              '</openapi/blog-api.json>; rel="service-desc"; type="application/vnd.oai.openapi+json"',
+              '</docs/blog-api.md>; rel="service-doc"; type="text/markdown"',
+              '</auth.md>; rel="describedby"; type="text/markdown"',
+            ].join(", "),
+          },
+        ],
+      },
     ];
   },
   async redirects() {
     return [
-      // Backstop for the Vercel domain setting: if the bare domain ever reaches
-      // the app instead of being redirected at the edge, send it to www with a
-      // permanent (308) redirect so canonicals never point at a redirecting URL.
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "jiniaenterprise.com" }],
-        destination: "https://www.jiniaenterprise.com/:path*",
-        permanent: true,
-      },
-      ...Object.entries(LEGACY_VEHICLE_SLUGS).map(([legacy, clean]) => ({
-        source: `/vehicles/${legacy}`,
-        destination: `/vehicles/${clean}`,
-        permanent: true,
-      })),
       {
         source: "/fleet",
         destination: "/vehicles",

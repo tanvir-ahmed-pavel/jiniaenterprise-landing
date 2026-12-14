@@ -35,7 +35,7 @@ export const teamMembers = [
     role: "Managing Director",
     description:
       "With over 10 years of experience in Bangladesh's transport industry, MD. Shahab Uddin founded Jinia Enterprise to provide dependable, high-quality car rental services with a personal touch.",
-    image: "/images/team/md-shahab-uddin.png",
+    image: "/images/team/md-shahab-uddin.webp",
   },
   {
     id: "2",
@@ -211,33 +211,16 @@ export const corporateClients = [
   { name: "KGS Sourcing", type: "Corporate" },
 ];
 
-/**
- * PLACEHOLDER COPY — not real quotes. Written so the constellation can be
- * designed and reviewed with testimonial nodes in place; replace every entry
- * with an approved quote before this goes anywhere near production.
- */
-export const clientTestimonials = [
-  {
-    quote: "Ten years of airport runs and not one missed pickup.",
-    author: "Placeholder name",
-    role: "Embassy of Placeholder, Dhaka",
-  },
-  {
-    quote: "Our directors stopped thinking about transport entirely.",
-    author: "Placeholder name",
-    role: "Head of Admin, Placeholder Ltd.",
-  },
-  {
-    quote: "They move a twelve-car delegation like it is one car.",
-    author: "Placeholder name",
-    role: "Protocol Officer",
-  },
-  {
-    quote: "The driver knows the route before we do.",
-    author: "Placeholder name",
-    role: "Country Director, Placeholder",
-  },
-];
+export type ClientTestimonial = {
+  quote: string;
+  author: string;
+  role: string;
+  /** Organisation name as it should appear beside the quote. */
+  client: string;
+  /** Only approved, real quotes are shown on the live site. */
+  approved: boolean;
+};
+
 
 export const companyHistory = {
   founded: 2014,
