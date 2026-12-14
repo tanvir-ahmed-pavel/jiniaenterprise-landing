@@ -1,6 +1,6 @@
 import { businessIdentity as b } from "@/lib/business/identity";
 import { SITE_URL } from "@/lib/seo/canonical";
-import { createStaticClient } from "@/lib/supabase/static";
+import { getVehicles } from "@/lib/data/vehicles";
 
 // Rebuild the car list hourly, so new and changed cars reach agents without a deploy.
 export const revalidate = 3600;
@@ -16,16 +16,7 @@ export async function GET() {
 
   // Every active car, with its own page. A car without a published rate says so.
   type CarRow = { name: string; slug: string; seats: number; starting_price: number | null };
-  let cars: CarRow[] = [];
-  const supabase = createStaticClient();
-  if (supabase) {
-    const { data } = await supabase
-      .from("vehicles")
-      .select("name,slug,seats,starting_price")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true });
-    cars = (data as unknown as CarRow[]) ?? [];
-  }
+  const cars: CarRow[] = await getVehicles();
   const carLines = cars
     .map(
       (c) =>

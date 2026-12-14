@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { createPublicReadClient } from "@/lib/supabase/static";
+import { getPosts } from "@/lib/data/posts";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OpenWizardButton } from "@/components/wizard/OpenWizardButton";
@@ -32,19 +32,7 @@ interface BlogPost {
 }
 
 async function getBlogPosts(): Promise<BlogPost[]> {
-  const supabase = createPublicReadClient();
-  const { data, error } = await supabase
-    .from("blog_posts")
-    .select("*")
-    .eq("is_published", true)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Error fetching blog posts:", error);
-    return [];
-  }
-
-  return (data as BlogPost[]) || [];
+  return getPosts();
 }
 
 /** Soft grounds the cards rotate through, the same tints the fleet uses. */

@@ -19,9 +19,10 @@ Send the key as `Authorization: Bearer <key>` or `X-API-Key: <key>`.
 | Variable | Purpose |
 |---|---|
 | `BLOG_API_KEY` | The API key. Generate one with `openssl rand -hex 32`. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Lets the server insert posts. It bypasses row-level security. **Never prefix it with `NEXT_PUBLIC_`**, and never expose it to the browser. |
+| `RENTA_STORE_KEY` | The site's **secret** key from Renta (Online store > site > Developers > Keys). Posts are written into Renta's blog. **Never prefix it with `NEXT_PUBLIC_`**, and never expose it to the browser. |
 
-`NEXT_PUBLIC_SUPABASE_URL` must already be set. Add the two variables in the hosting dashboard, then redeploy. Rotate the key by changing `BLOG_API_KEY` and redeploying.
+`RENTA_STORE_URL` must already be set (see docs/renta.md). Rotate the API key by changing `BLOG_API_KEY` and redeploying.
+Posts sent as drafts wait in Renta's office (Online store > Blog); `GET` lists the published ones.
 
 ## Request body (POST)
 

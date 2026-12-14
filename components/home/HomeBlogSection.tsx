@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Calendar, Clock, BookOpen, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { sampleBlogPosts } from "@/lib/config";
-import { createClient } from "@/lib/supabase/server";
+import { getPosts } from "@/lib/data/posts";
 
 interface BlogPostItem {
   id: string;
@@ -17,15 +17,8 @@ interface BlogPostItem {
 
 async function getLatestPosts(): Promise<BlogPostItem[]> {
   try {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("blog_posts")
-      .select("id, title, slug, excerpt, cover_image, author, created_at")
-      .eq("is_published", true)
-      .order("created_at", { ascending: false })
-      .limit(3);
-
-    if (!error && data && data.length > 0) {
+    const data = (await getPosts()).slice(0, 3);
+    if (data.length > 0) {
       return data;
     }
   } catch {

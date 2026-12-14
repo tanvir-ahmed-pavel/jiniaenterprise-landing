@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { createStaticClient } from "@/lib/supabase/static";
+import { getVehicles } from "@/lib/data/vehicles";
+import { getPosts } from "@/lib/data/posts";
 import { pillarPages } from "@/lib/seo/content";
 import { sampleVehicles, sampleBlogPosts } from "@/lib/config";
 import { SITE_URL } from "@/lib/seo/canonical";
@@ -75,22 +76,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let vehiclePages: MetadataRoute.Sitemap = [];
   let blogPages: MetadataRoute.Sitemap = [];
 
-  const supabase = createStaticClient();
+  {
+    const [vehicles, posts] = await Promise.all([getVehicles(), getPosts()]);
 
-  if (supabase) {
-    const [{ data: vehicles }, { data: posts }] = await Promise.all([
-      supabase.from("vehicles").select("slug, updated_at").eq("is_active", true),
-      supabase
-        .from("blog_posts")
-        .select("slug, updated_at, created_at")
-        .eq("is_published", true),
-    ]);
-
-    const vehicleRows = (vehicles ?? []) as Array<{
+    const vehicleRows = vehicles as Array<{
       slug: string;
       updated_at?: string | null;
     }>;
-    const postRows = (posts ?? []) as Array<{
+    const postRows = posts as Array<{
       slug: string;
       updated_at?: string | null;
       created_at?: string | null;

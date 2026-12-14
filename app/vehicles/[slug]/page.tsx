@@ -8,8 +8,7 @@ import { classOfName, hireTerms } from "@/lib/vehicles/fleet";
 import { PickThisCar, SimilarCars, VehicleActions, VehicleStage } from "@/components/trip/VehicleDetail";
 import { getFleetRows, toStoreVehicles, type FleetRow } from "@/lib/vehicles/store";
 import { sampleVehicles, siteConfig } from "@/lib/config";
-import { createPublicReadClient } from "@/lib/supabase/static";
-import { createStaticClient } from "@/lib/supabase/static";
+import { getVehicle as findVehicle, getVehicles } from "@/lib/data/vehicles";
 import { createMetadata } from "@/lib/seo/metadata";
 import { orderVehicleImages } from "@/lib/vehicles/images";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -44,16 +43,10 @@ interface Vehicle {
   is_featured: boolean;
 }
 
-// Fetch vehicle data from Supabase
+// The car from Renta's Online store (Online store > Vehicles)
 async function getVehicle(slug: string): Promise<Vehicle | null> {
-  const supabase = createPublicReadClient();
-  const { data, error } = await supabase
-    .from("vehicles")
-    .select("id,name,slug,category,seats,engine_cc,features,rental_types,description,images,image_url,starting_price,price_label,is_active,sort_order,is_featured")
-    .eq("slug", slug)
-    .single();
-
-  if (!error && data) return data as Vehicle;
+  const found = await findVehicle(slug);
+  if (found) return found;
 
   return (sampleVehicles as unknown as Vehicle[]).find((vehicle) => vehicle.slug === slug) || null;
 }
@@ -86,20 +79,7 @@ export async function generateMetadata({
 
 // Generate static params for build time optimization (optional but good for performance)
 export async function generateStaticParams() {
-  const supabase = createStaticClient();
-
-  if (!supabase) return [];
-
-  const { data: vehicles } = await supabase
-    .from("vehicles")
-    .select("slug")
-    .eq("is_active", true);
-
-  return (
-    (vehicles as unknown as { slug: string }[])?.map((vehicle) => ({
-      slug: vehicle.slug,
-    })) || []
-  );
+  return (await getVehicles()).map((vehicle) => ({ slug: vehicle.slug }));
 }
 
 export default async function VehicleDetailPage({ params }: VehiclePageProps) {
