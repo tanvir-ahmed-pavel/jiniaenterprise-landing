@@ -1,13 +1,13 @@
 import { createStore, type Store } from "./renta-store";
+import { serverStore } from "./config";
 
 /**
  * The Renta Online Store this site reads its content from and books into (Renta > Online store).
  *
- * - RENTA_STORE_URL: the store API, ending in /api/store/v1 (for example https://api.rentabd.com/api/store/v1)
- * - RENTA_STORE_KEY: the site's secret key (sk_…), server only: reads, bookings and leads forwarded for visitors, blog writes
- * - NEXT_PUBLIC_RENTA_STORE_URL and NEXT_PUBLIC_RENTA_STORE_KEY (pk_…): the browser's visit tracking and 404 reports
+ * The address and keys come from lib/renta/config: the API address and publishable key are built in; RENTA_STORE_KEY (a
+ * secret key, server only) adds the visitor's own address on forwarded forms and blog writes.
  *
- * Without them the site still builds and runs on its own content and built-in fallbacks, as it did without Supabase.
+ * If Renta does not answer, pages fall back to the site's built-in content.
  */
 export const RENTA_TAG = "renta";
 
@@ -15,9 +15,8 @@ let cached: Store | null | undefined;
 
 export function rentaStore(): Store | null {
   if (cached !== undefined) return cached;
-  const baseUrl = process.env.RENTA_STORE_URL;
-  const key = process.env.RENTA_STORE_KEY;
-  cached = baseUrl && key ? createStore({ baseUrl, key, fetchOptions: { next: { revalidate: 300, tags: [RENTA_TAG] } } }) : null;
+  const { baseUrl, key } = serverStore();
+  cached = createStore({ baseUrl, key, fetchOptions: { next: { revalidate: 300, tags: [RENTA_TAG] } } });
   return cached;
 }
 

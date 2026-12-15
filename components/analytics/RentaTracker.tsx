@@ -4,11 +4,12 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { attribution, startTracking } from "@/lib/renta/renta-store";
 import { TRACE_COOKIE } from "@/lib/renta/trace";
+import { browserStore } from "@/lib/renta/config";
 
 /**
  * Renta's first-party visit tracking (page views, calls, WhatsApp, emails, outbound links, forms, reading to the end),
  * and the visit's attribution kept in a small cookie so the booking and inquiry forms carry it to the office.
- * Renders nothing; needs NEXT_PUBLIC_RENTA_STORE_URL and NEXT_PUBLIC_RENTA_STORE_KEY (a publishable key).
+ * Renders nothing; uses the publishable key (lib/renta/config).
  */
 export function RentaTracker() {
   const pathname = usePathname();
@@ -21,8 +22,7 @@ export function RentaTracker() {
     } catch {
       /* storage blocked: the visit is still counted below */
     }
-    const baseUrl = process.env.NEXT_PUBLIC_RENTA_STORE_URL;
-    const key = process.env.NEXT_PUBLIC_RENTA_STORE_KEY;
+    const { baseUrl, key } = browserStore();
     if (!baseUrl || !key) return;
     if (!tracker.current) tracker.current = startTracking({ baseUrl, key });
     else tracker.current.pageview();

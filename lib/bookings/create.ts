@@ -109,7 +109,7 @@ export async function sendNotificationEmails(
  */
 export async function createBookingRequest(input: BookingRequest, ctx: RequestContext = {}): Promise<{ id: string; whatsapp_url: string | null }> {
   const store = rentaStore();
-  if (!store) throw new Error("Renta store is not set up (RENTA_STORE_URL, RENTA_STORE_KEY)");
+  if (!store) throw new Error("Renta store is not set up");
   const source = input.source ?? "booking_direct";
 
   const vehicle = input.vehicle_id || input.vehicle_slug ? await getVehicle(input.vehicle_slug || input.vehicle_id || "") : null;

@@ -17,21 +17,27 @@ uploads are gone; `/admin` now sends people to Renta's office.
 PostHog, Google Tag Manager, IndexNow, the MCP server, llms.txt, robots, the sitemap and the markdown view for agents
 all work as before.
 
-## Environment variables
+## Address and keys
+
+Built in (`lib/renta/config.ts`), so the site works with no setup:
+
+- API address: `https://server.rentabd.com/api/store/v1`
+- Publishable key: `pk_live_8q26UOPfuQwMT1fg8C0odbqv1bIiEmwo1ttzWvRY` (public by design; it ships to every browser)
+
+Environment variables override them:
 
 | Variable | Where | Value |
 | --- | --- | --- |
-| `RENTA_STORE_URL` | server | The store API, e.g. `https://api.rentabd.com/api/store/v1` |
-| `RENTA_STORE_KEY` | server | The site's **secret** key (`sk_…`): reads, bookings and leads it forwards for visitors, blog writes |
-| `NEXT_PUBLIC_RENTA_STORE_URL` | browser | Same API address |
-| `NEXT_PUBLIC_RENTA_STORE_KEY` | browser | The site's **publishable** key (`pk_…`): visit tracking and 404 reports |
-| `RENTA_WEBHOOK_SECRET` | server | The signing secret of the webhook below |
+| `RENTA_STORE_KEY` | server | Recommended. The site's **secret** key (`sk_…`). Without it the server uses the publishable key: content, bookings and leads still work, but Renta sees this server's address instead of each visitor's (shared limits, less exact traces), and the blog API cannot write posts |
+| `RENTA_STORE_URL`, `NEXT_PUBLIC_RENTA_STORE_URL` | server, browser | Only to use another API address |
+| `NEXT_PUBLIC_RENTA_STORE_KEY` | browser | Only to use another publishable key |
+| `RENTA_WEBHOOK_SECRET` | server | The signing secret of the webhook below (instant refresh; otherwise pages refresh within 5 minutes) |
 | `RENTA_OFFICE_URL` | server | Optional, where `/admin` sends people (default `https://my.rentabd.com`) |
 
 Remove `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and the MinIO variables.
 `RESEND_API_KEY`, `ADMIN_EMAIL`, `RESEND_FROM_EMAIL`, `BLOG_API_KEY`, PostHog and GTM stay as they are.
 
-Without the Renta variables the site still builds and shows its built-in content, as it did without Supabase.
+If Renta does not answer, pages show the site's built-in content.
 
 ## Moving over, once
 
@@ -43,5 +49,10 @@ Without the Renta variables the site still builds and shows its built-in content
 4. Developers > Webhooks: add `https://www.jiniaenterprise.com/api/renta-webhook` and put its secret in `RENTA_WEBHOOK_SECRET`.
 5. Settings > Booking requests: check the cars (link each website vehicle to its car card for estimates), trips and places.
 6. Set the variables above, redeploy, send a test booking and see it in Requests.
-7. Photos: the imported cars and posts keep their current image addresses. Keep the old storage online until they are
-   uploaded to Renta's media library (Online store > Media) and swapped on each vehicle or post.
+7. Pictures: right after the import, the cars, posts, clients and logo still point at the old storage (Supabase/MinIO)
+   and at this site's own `/images/...`. In Renta, Domains: add `www.jiniaenterprise.com` first, then Media >
+   **Move pictures into Renta**. It copies each picture once into the site's media library and points every page,
+   post, vehicle, client and the logo at the copy (run it again any time; pictures it could not fetch are listed).
+   From the backend: `php artisan store:move-pictures <site>`. Once nothing is left outside, the old storage can go.
+8. Booking on this site: Online store > Booking. Choose its trips, cars and places, what the form asks, and the
+   thank-you words. This is separate from the company's booking widget for other people's sites.

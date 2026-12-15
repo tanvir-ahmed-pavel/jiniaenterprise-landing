@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     }
 
     const store = rentaStore();
-    if (!store) throw new Error("Renta store is not set up (RENTA_STORE_URL, RENTA_STORE_KEY)");
+    if (!store) throw new Error("Renta store is not set up");
     const vehicle = vehicle_id ? await getVehicle(String(vehicle_id)) : null;
     const { reference } = await store.lead(
       {
