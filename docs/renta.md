@@ -17,21 +17,27 @@ uploads are gone; `/admin` now sends people to Renta's office.
 PostHog, Google Tag Manager, IndexNow, the MCP server, llms.txt, robots, the sitemap and the markdown view for agents
 all work as before.
 
-## Environment variables
+## Address and keys
+
+Built in (`lib/renta/config.ts`), so the site works with no setup:
+
+- API address: `https://server.rentabd.com/api/store/v1`
+- Publishable key: `pk_live_8q26UOPfuQwMT1fg8C0odbqv1bIiEmwo1ttzWvRY` (public by design; it ships to every browser)
+
+Environment variables override them:
 
 | Variable | Where | Value |
 | --- | --- | --- |
-| `RENTA_STORE_URL` | server | The store API, e.g. `https://api.rentabd.com/api/store/v1` |
-| `RENTA_STORE_KEY` | server | The site's **secret** key (`sk_…`): reads, bookings and leads it forwards for visitors, blog writes |
-| `NEXT_PUBLIC_RENTA_STORE_URL` | browser | Same API address |
-| `NEXT_PUBLIC_RENTA_STORE_KEY` | browser | The site's **publishable** key (`pk_…`): visit tracking and 404 reports |
-| `RENTA_WEBHOOK_SECRET` | server | The signing secret of the webhook below |
+| `RENTA_STORE_KEY` | server | Recommended. The site's **secret** key (`sk_…`). Without it the server uses the publishable key: content, bookings and leads still work, but Renta sees this server's address instead of each visitor's (shared limits, less exact traces), and the blog API cannot write posts |
+| `RENTA_STORE_URL`, `NEXT_PUBLIC_RENTA_STORE_URL` | server, browser | Only to use another API address |
+| `NEXT_PUBLIC_RENTA_STORE_KEY` | browser | Only to use another publishable key |
+| `RENTA_WEBHOOK_SECRET` | server | The signing secret of the webhook below (instant refresh; otherwise pages refresh within 5 minutes) |
 | `RENTA_OFFICE_URL` | server | Optional, where `/admin` sends people (default `https://my.rentabd.com`) |
 
 Remove `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and the MinIO variables.
 `RESEND_API_KEY`, `ADMIN_EMAIL`, `RESEND_FROM_EMAIL`, `BLOG_API_KEY`, PostHog and GTM stay as they are.
 
-Without the Renta variables the site still builds and shows its built-in content, as it did without Supabase.
+If Renta does not answer, pages show the site's built-in content.
 
 ## Moving over, once
 

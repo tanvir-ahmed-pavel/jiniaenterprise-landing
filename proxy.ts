@@ -1,16 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { htmlToMarkdownResponse, wantsMarkdown } from "@/lib/markdown/negotiate";
 import { createStore, matchRedirect, type Redirect } from "@/lib/renta/renta-store";
+import { serverStore } from "@/lib/renta/config";
 
 /** Where the site is managed now: Renta's office (Online store). The old /admin pages send people there. */
 const OFFICE_URL = (process.env.RENTA_OFFICE_URL || "https://my.rentabd.com").replace(/\/+$/, "");
 
 // The office's redirects (Online store > SEO tools > Redirects), read at most every five minutes; a change in the
 // office also refreshes them through the webhook. The last good rules are kept if Renta does not answer.
-const store =
-  process.env.RENTA_STORE_URL && process.env.RENTA_STORE_KEY
-    ? createStore({ baseUrl: process.env.RENTA_STORE_URL, key: process.env.RENTA_STORE_KEY })
-    : null;
+const store: ReturnType<typeof createStore> | null = createStore(serverStore());
 let rules: Redirect[] = [];
 let indexNowKey: string | null = null;
 let loadedAt = 0;
