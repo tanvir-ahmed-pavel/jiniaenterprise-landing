@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { clientService } from "@/lib/supabase/admin-service";
+import { getClients } from "@/lib/data/clients";
 import { createMetadata } from "@/lib/seo/metadata";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CountUp } from "@/components/trip/CountUp";
@@ -31,7 +31,7 @@ function monogram(name: string) {
 }
 
 export default async function ClientsPage() {
-  const clients = await clientService.getActive();
+  const clients = await getClients();
 
   const embassies = clients.filter((c) => c.type === "Embassy");
   const organizations = clients.filter((c) => c.type === "International Organization");

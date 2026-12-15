@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AiReferralCapture } from "@/components/analytics/TrackEvents";
+import { RentaTracker } from "@/components/analytics/RentaTracker";
 import { GoogleTagManager, GoogleTagManagerNoScript } from "@/components/analytics/GoogleTagManager";
 import { getSiteMetadata } from "@/lib/seo/metadata";
 import {
@@ -79,6 +80,7 @@ export default function RootLayout({
       >
         <GoogleTagManagerNoScript />
         <GoogleTagManager />
+        <RentaTracker />
         <AiReferralCapture />
         <SiteShell
           navbar={<Navbar />}

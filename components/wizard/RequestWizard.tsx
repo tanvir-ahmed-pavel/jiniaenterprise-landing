@@ -137,11 +137,8 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
     if (loadingFleet.current) return;
     loadingFleet.current = true;
     try {
-      // Plain REST read (public, RLS allows active vehicles) — avoids shipping
-      // the whole Supabase client to every page just for this list.
-      const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/vehicles?select=id,slug,name,seats,starting_price,image_url,images,sort_order&is_active=eq.true&order=sort_order.asc`;
-      const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
-      const res = await fetch(url, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+      // The site's own small list of the cars (from Renta), so no client library ships to every page.
+      const res = await fetch("/api/fleet");
       const data = res.ok ? await res.json() : [];
       const rows = (data ?? []) as Array<{ id: string; slug: string; name: string; seats: number; starting_price: number | null; image_url: string | null; images: string[] | null }>;
       setFleet(rows.map((r) => {
@@ -285,8 +282,13 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
           phone: s.phone.trim(),
           email: s.email.trim(),
           vehicle_id: s.model?.id ?? null,
+          vehicle_slug: s.model?.slug ?? null,
           vehicle_name: s.model?.name ?? cls.label,
           rental_type: RENTAL[s.type],
+          trip_name: t.label,
+          start_time: fmtClock(s.hour * 60),
+          passengers: s.pax,
+          vehicles: s.type === "delegation" ? s.count : 1,
           pickup_date: s.date,
           return_date: returnDate(s.type, s.date, s.count),
           pickup_location: placeName(s.from),

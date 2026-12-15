@@ -1,5 +1,10 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Data, bookings and admin
+
+Content, bookings and the admin live in Renta's Online store. See [docs/renta.md](docs/renta.md) for the environment
+variables and the one-time move.
+
 ## Getting Started
 
 First, run the development server:

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, CheckCheck, Phone, Plus } from "lucide-react";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
 import { corporateClients, siteConfig, type ClientTestimonial } from "@/lib/config";
-import { clientService } from "@/lib/supabase/admin-service";
+import { getClients } from "@/lib/data/clients";
 import { createMetadata } from "@/lib/seo/metadata";
 import { siteFaqs } from "@/content/faqs";
 import { getFleetRows, toStoreVehicles } from "@/lib/vehicles/store";
@@ -96,7 +96,7 @@ const stats = [
 ];
 
 export default async function Home() {
-  const [rows, activeClients] = await Promise.all([getFleetRows(), clientService.getActive()]);
+  const [rows, activeClients] = await Promise.all([getFleetRows(), getClients()]);
   const clients = activeClients.length > 0 ? activeClients.map((c) => ({ name: c.name, type: c.type as string })) : corporateClients;
 
   const floors = Object.fromEntries(vehicleClasses.map((c) => [c.id, classFloor(c, rows)])) as Record<ClassId, number | null>;

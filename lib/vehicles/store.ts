@@ -1,4 +1,4 @@
-import { createPublicReadClient } from "@/lib/supabase/static";
+import { getVehicles } from "@/lib/data/vehicles";
 import { vehiclePhotos } from "@/lib/vehicles/photos";
 import type { StoreVehicle } from "@/components/trip/FleetStore";
 
@@ -27,14 +27,9 @@ export type FleetRow = {
   show_in_hero?: boolean | null;
 };
 
+/** Every car on the site, from Renta's Online store, in the office's order. */
 export async function getFleetRows(): Promise<FleetRow[]> {
-  const supabase = createPublicReadClient();
-  const { data, error } = await supabase.from("vehicles").select("*").eq("is_active", true).order("sort_order", { ascending: true });
-  if (error) {
-    console.error("Error fetching vehicles:", error);
-    return [];
-  }
-  return (data as FleetRow[]) || [];
+  return getVehicles();
 }
 
 /** Database rows → the white-tile cards FleetStore renders, admin photos first. */

@@ -1,8 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { createPublicReadClient } from "@/lib/supabase/static";
-import { createStaticClient } from "@/lib/supabase/static";
+import { getPost, getPosts } from "@/lib/data/posts";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { siteConfig } from "@/lib/config";
@@ -38,53 +37,16 @@ interface BlogPost {
 
 // Fetch blog post by slug
 async function getBlogPost(slug: string): Promise<BlogPost | null> {
-  const supabase = createPublicReadClient();
-  const { data, error } = await supabase
-    .from("blog_posts")
-    .select("*")
-    .eq("slug", slug)
-    .single();
-
-  if (error || !data) {
-    return null;
-  }
-
-  return data as BlogPost;
+  return getPost(slug);
 }
 
 // Fetch recent posts for sidebar
 async function getRecentPosts(excludeSlug: string): Promise<BlogPost[]> {
-  const supabase = createPublicReadClient();
-  const { data, error } = await supabase
-    .from("blog_posts")
-    .select("*")
-    .neq("slug", excludeSlug)
-    .eq("is_published", true)
-    .order("created_at", { ascending: false })
-    .limit(3);
-
-  if (error) {
-    return [];
-  }
-
-  return (data as BlogPost[]) || [];
+  return (await getPosts()).filter((p) => p.slug !== excludeSlug).slice(0, 3);
 }
 
 export async function generateStaticParams() {
-  const supabase = createStaticClient();
-
-  if (!supabase) return [];
-
-  const { data: posts } = await supabase
-    .from("blog_posts")
-    .select("slug")
-    .eq("is_published", true);
-
-  return (
-    (posts as unknown as { slug: string }[])?.map((post) => ({
-      slug: post.slug,
-    })) || []
-  );
+  return (await getPosts()).map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({

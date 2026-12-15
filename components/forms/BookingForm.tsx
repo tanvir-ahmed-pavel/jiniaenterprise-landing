@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Vehicle } from "@/lib/supabase/admin-service";
+import type { Vehicle } from "@/lib/data/types";
 import { ArrowRight, Check, ChevronDown, Loader2, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";

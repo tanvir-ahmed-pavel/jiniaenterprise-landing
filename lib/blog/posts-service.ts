@@ -1,10 +1,12 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { revalidatePath } from "next/cache";
-import type { Database } from "@/lib/supabase/types";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { SITE_URL } from "@/lib/seo/canonical";
+import { getPosts, toPost } from "@/lib/data/posts";
+import type { BlogPost } from "@/lib/data/types";
+import { RENTA_TAG, rentaStore } from "@/lib/renta/store";
+import { StoreError, type Entry } from "@/lib/renta/renta-store";
 import type { CreateBlogPostInput } from "./validation";
 
-type BlogPostRow = Database["public"]["Tables"]["blog_posts"]["Row"];
+type BlogPostRow = BlogPost;
 
 export type BlogApiPost = {
   id: string;
@@ -53,82 +55,77 @@ export function toApiPostDetail(row: BlogPostRow): BlogApiPostDetail {
   };
 }
 
-/**
- * Service-role client. It bypasses row-level security, so it must only be used
- * by the blog API routes after checkBlogApiAccess has passed. Never import this
- * into a client component.
- */
-function getServiceClient(): SupabaseClient<Database> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) {
-    throw new Error(
-      "Blog API is missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY",
-    );
-  }
-  return createClient<Database>(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+function store() {
+  const s = rentaStore();
+  if (!s) throw new Error("Blog API needs RENTA_STORE_URL and RENTA_STORE_KEY (a secret key)");
+  return s;
 }
 
+/** The posts the blog shows (published in Renta), newest first. Drafts stay in Renta's office. */
 export async function listBlogPosts(): Promise<BlogPostRow[]> {
-  const { data, error } = await getServiceClient()
-    .from("blog_posts")
-    .select("*")
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return data ?? [];
+  store();
+  return getPosts();
 }
 
 export async function findBlogPostBySlug(slug: string): Promise<BlogPostRow | null> {
-  const { data, error } = await getServiceClient()
-    .from("blog_posts")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle();
-  if (error) throw error;
-  return data;
+  const p = await store().post(slug);
+  return p ? toPost(p) : null;
 }
 
 /**
- * Creates a post. A slug that already exists returns "conflict" with the
- * existing post, so a retried request never creates a second copy. The unique
- * constraint on slug is the final guard against two requests racing.
+ * Creates a post in Renta (Online store > Blog), published at once or kept as a draft there. A slug that already
+ * exists returns "conflict" with the existing post, so a retried request never creates a second copy.
  */
 export async function createBlogPost(input: CreateBlogPostInput): Promise<CreateResult> {
   const existing = await findBlogPostBySlug(input.slug);
   if (existing) return { kind: "conflict", post: existing };
 
-  // `as never` matches the existing admin-service.ts inserts: the hand-written
-  // Database type does not line up with supabase-js generics for inserts.
-  const { data, error } = await getServiceClient()
-    .from("blog_posts")
-    .insert({
+  let made: Entry & { uuid?: string; status?: string };
+  try {
+    made = (await store().createPost({
       title: input.title,
       slug: input.slug,
-      excerpt: input.excerpt,
-      content: input.content,
-      author: input.author,
-      cover_image: input.coverImageUrl,
-      is_published: input.published,
-    } as never)
-    .select("*")
-    .single();
-
-  if (error) {
-    // 23505 = unique_violation: another request inserted the same slug first.
-    if (error.code === "23505") {
+      summary: input.excerpt,
+      body: input.content,
+      body_format: /^\s*</.test(input.content) ? "html" : "markdown",
+      author_name: input.author,
+      cover_url: input.coverImageUrl,
+      cover_alt: input.title,
+      publish: input.published,
+    })) as Entry & { uuid?: string; status?: string };
+  } catch (error) {
+    // 409: another request (or a draft in the office) has the slug already
+    if (error instanceof StoreError && error.status === 409) {
+      const now = new Date().toISOString();
       const winner = await findBlogPostBySlug(input.slug);
-      if (winner) return { kind: "conflict", post: winner };
+      return {
+        kind: "conflict",
+        post: winner ?? { id: input.slug, title: input.title, slug: input.slug, excerpt: input.excerpt, content: "", cover_image: null, author: input.author, is_published: false, created_at: now, updated_at: now },
+      };
     }
     throw error;
   }
 
-  // Refresh the pages the admin flow would refresh, so the post shows up now.
+  const now = new Date().toISOString();
+  const post: BlogPostRow = {
+    id: made.uuid ?? made.id ?? input.slug,
+    title: input.title,
+    slug: made.slug ?? input.slug,
+    excerpt: input.excerpt,
+    content: input.content,
+    cover_image: input.coverImageUrl,
+    author: input.author,
+    is_published: input.published,
+    created_at: made.published_at ?? now,
+    updated_at: now,
+  };
+
+  // Refresh the pages that list posts, so the post shows up now.
+  revalidateTag(RENTA_TAG, "max");
   revalidatePath("/");
   revalidatePath("/blog");
-  revalidatePath(`/blog/${input.slug}`);
+  revalidatePath(`/blog/${post.slug}`);
   revalidatePath("/sitemap.xml");
 
-  return { kind: "created", post: data };
+  return { kind: "created", post };
 }

@@ -1,6 +1,6 @@
 import { BookingForm } from "@/components/forms/BookingForm";
 import { siteConfig } from "@/lib/config";
-import { createPublicReadClient } from "@/lib/supabase/static";
+import { getVehicles } from "@/lib/data/vehicles";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Eyebrow } from "@/components/layout/Section";
 import { createMetadata } from "@/lib/seo/metadata";
@@ -31,12 +31,7 @@ export default async function BookingPage({
   searchParams: Promise<{ vehicle?: string | string[] }>;
 }) {
   const params = await searchParams;
-  const supabase = createPublicReadClient();
-  const { data: vehicles } = await supabase
-    .from("vehicles")
-    .select("*")
-    .eq("is_active", true)
-    .order("name");
+  const vehicles = [...(await getVehicles())].sort((a, b) => a.name.localeCompare(b.name));
 
   const requestedVehicle = Array.isArray(params.vehicle) ? params.vehicle[0] : params.vehicle;
   const preselectedVehicle = requestedVehicle

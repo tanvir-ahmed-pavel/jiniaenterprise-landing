@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowRight, CalendarDays, CheckCircle2, MapPin, CarFront, Phone } from "lucide-react";
 import { siteConfig } from "@/lib/config";
 import { Select } from "@/components/ui/select";
-import type { Vehicle } from "@/lib/supabase/admin-service";
+import type { Vehicle } from "@/lib/data/types";
 import { orderVehicleImages } from "@/lib/vehicles/images";
 
 type BookingVehicle = Pick<Vehicle, "name" | "category" | "seats"> & { images?: string[]; image_url?: string | null };
