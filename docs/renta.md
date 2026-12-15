@@ -49,5 +49,10 @@ If Renta does not answer, pages show the site's built-in content.
 4. Developers > Webhooks: add `https://www.jiniaenterprise.com/api/renta-webhook` and put its secret in `RENTA_WEBHOOK_SECRET`.
 5. Settings > Booking requests: check the cars (link each website vehicle to its car card for estimates), trips and places.
 6. Set the variables above, redeploy, send a test booking and see it in Requests.
-7. Photos: the imported cars and posts keep their current image addresses. Keep the old storage online until they are
-   uploaded to Renta's media library (Online store > Media) and swapped on each vehicle or post.
+7. Pictures: right after the import, the cars, posts, clients and logo still point at the old storage (Supabase/MinIO)
+   and at this site's own `/images/...`. In Renta, Domains: add `www.jiniaenterprise.com` first, then Media >
+   **Move pictures into Renta**. It copies each picture once into the site's media library and points every page,
+   post, vehicle, client and the logo at the copy (run it again any time; pictures it could not fetch are listed).
+   From the backend: `php artisan store:move-pictures <site>`. Once nothing is left outside, the old storage can go.
+8. Booking on this site: Online store > Booking. Choose its trips, cars and places, what the form asks, and the
+   thank-you words. This is separate from the company's booking widget for other people's sites.
