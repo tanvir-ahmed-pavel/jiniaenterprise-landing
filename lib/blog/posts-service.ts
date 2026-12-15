@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/seo/canonical";
 import { getPosts, toPost } from "@/lib/data/posts";
 import type { BlogPost } from "@/lib/data/types";
 import { RENTA_TAG, rentaStore } from "@/lib/renta/store";
+import { serverStore } from "@/lib/renta/config";
 import { StoreError, type Entry } from "@/lib/renta/renta-store";
 import type { CreateBlogPostInput } from "./validation";
 
@@ -57,7 +58,7 @@ export function toApiPostDetail(row: BlogPostRow): BlogApiPostDetail {
 
 function store() {
   const s = rentaStore();
-  if (!s) throw new Error("Blog API needs RENTA_STORE_URL and RENTA_STORE_KEY (a secret key)");
+  if (!s) throw new Error("Renta store is not set up");
   return s;
 }
 
@@ -80,6 +81,7 @@ export async function createBlogPost(input: CreateBlogPostInput): Promise<Create
   const existing = await findBlogPostBySlug(input.slug);
   if (existing) return { kind: "conflict", post: existing };
 
+  if (!serverStore().secret) throw new Error("Blog API needs RENTA_STORE_KEY (a secret key) to write posts");
   let made: Entry & { uuid?: string; status?: string };
   try {
     made = (await store().createPost({
