@@ -18,7 +18,10 @@ const copyUpdated: Record<string, string> = {
   "/car-rental-dhaka": "2026-12-24",
   "/car-rental-with-driver": "2026-12-24",
   "/corporate-car-rental": "2026-12-24",
+  "/locations": "2026-12-24",
+  "/long-term-car-rental": "2026-12-24",
   "/monthly-car-rental": "2026-12-24",
+  "/routes": "2026-12-24",
   "/self-drive-car-rental": "2026-12-24",
 };
 

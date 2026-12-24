@@ -7,7 +7,7 @@ import { WhatsAppIcon } from "@/components/brand/WhatsApp";
 export const metadata = createMetadata({
   title: "Customer Reviews and Feedback",
   description:
-    "How Jinia Enterprise collects genuine customer feedback after chauffeur bookings. No fabricated star ratings—share your trip experience with the desk.",
+    "How Jinia Enterprise collects genuine customer feedback after chauffeur bookings. Tell us how your trip went.",
   path: "/reviews",
 });
 
@@ -16,7 +16,7 @@ export default function ReviewsPage() {
     <ContentPageShell
       title="Reviews, done honestly."
       subtitle="Real feedback only"
-      description="We do not publish fake testimonials or invented star counts for search engines."
+      description="Tell us how your trip went. We only show feedback that comes from real customers."
       path="/reviews"
       breadcrumbLabel="Reviews"
       answer="After a completed booking, we welcome honest feedback—what went well and what we should fix. Prefer public platforms you already trust, or message the desk directly. We will never ask you to post a review that isn’t true."
@@ -27,7 +27,7 @@ export default function ReviewsPage() {
         },
         {
           heading: "What we won’t do",
-          body: "• Invent five-star quotes for the website\n• Stuff keyword reviews\n• Display aggregate ratings we cannot verify from a live profile",
+          body: "• Write reviews ourselves\n• Ask you to say something that isn’t true\n• Show a star rating that you can’t check for yourself",
         },
         {
           heading: "Share feedback with us",

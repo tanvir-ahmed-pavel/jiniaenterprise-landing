@@ -5,9 +5,9 @@ import { locations } from "@/content/locations";
 import { ArrowRight } from "lucide-react";
 
 export const metadata = createMetadata({
-  title: "Car Rental Locations in Dhaka",
+  title: "Car Rental Areas in Dhaka, with Driver",
   description:
-    "Chauffeur-driven car rental across Dhaka: Gulshan, Banani, Motijheel, Old Dhaka, Tejgaon, Mohakhali, Shahbagh, Farmgate, Badda, Uttara, Mirpur, and more. Local pickup notes from Jinia Enterprise.",
+    "Rent a car with driver in Gulshan, Banani, Uttara, Motijheel, Mirpur and other parts of Dhaka. Pickup tips, landmarks and airport notes for each area.",
   path: "/locations",
 });
 
@@ -15,9 +15,9 @@ export default function LocationsIndexPage() {
   return (
     <div className="bg-white pb-20 text-ink sm:pb-28">
       <PageHeader
-        title="Dhaka locations."
+        title="Car rental areas in Dhaka."
         subtitle="Where we pick you up"
-        description="Area pages with real pickup context—not copy-paste keyword shells."
+        description="We pick you up at your home, hotel or office anywhere in Dhaka. Open your area for landmarks, pickup tips and how to plan the airport run."
         breadcrumbs={[{ label: "Locations" }]}
       />
       <div className="container grid gap-3 pt-10 sm:grid-cols-2 sm:pt-14 lg:grid-cols-3">

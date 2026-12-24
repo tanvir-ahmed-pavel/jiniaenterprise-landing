@@ -91,7 +91,7 @@ export const pricingPage: PricingPageContent = {
   ],
   whatWeDoNotPublish: [
     "A single fixed price that covers every Dhaka route and hour combination",
-    "Fabricated “average customer savings” or discount badges without a real offer",
+    "“Average savings” figures or discount badges without a real offer",
     "Guaranteed lowest-price claims against unnamed competitors",
     "Outstation package totals without knowing days, vehicle, and overnight needs",
   ],
