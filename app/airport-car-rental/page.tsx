@@ -25,7 +25,7 @@ const faqs = siteFaqs.filter((f) =>
 export default function AirportCarRentalPage() {
   return (
     <SeoPillarPage
-      title="Airport car rental."
+      title="Dhaka airport car rental."
       subtitle="DAC meet & greet"
       description="Pickup and drop for Hazrat Shahjalal International Airport with chauffeur and flight-aware coordination."
       path="/airport-car-rental"

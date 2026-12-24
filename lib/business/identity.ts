@@ -38,9 +38,9 @@ export const businessIdentity: BusinessIdentity = {
   legalName: "Jinia Enterprise",
   brandName: "Jinia Enterprise",
   url: "https://jiniaenterprise.com",
-  phone: "+88 01716 633445",
-  phoneSecondary: "+88 01976 633445",
-  phoneLandline: "+88 02 989 9500",
+  phone: "+880 1716 633445",
+  phoneSecondary: "+880 1976 633445",
+  phoneLandline: "+880 2 989 9500",
   whatsapp: "8801716633445",
   email: "jiniaenterprise.com@gmail.com",
   address: {

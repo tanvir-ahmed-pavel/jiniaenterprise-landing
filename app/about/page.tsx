@@ -8,7 +8,7 @@ import { OpenWizardButton } from "@/components/wizard/OpenWizardButton";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
 
 export const metadata = createMetadata({
-  title: "About Jinia Enterprise — Car Rental in Dhaka",
+  title: "About Us: Car Rental with Driver in Dhaka",
   description:
     "Jinia Enterprise has provided chauffeur-driven car and bus rental in Dhaka since 2014. Learn our story, fleet, and how we serve corporates and embassies.",
   path: "/about",

@@ -5,7 +5,7 @@ import { policies } from "@/content/policies";
 import { ArrowRight } from "lucide-react";
 
 export const metadata = createMetadata({
-  title: "Rental Policies — Jinia Enterprise",
+  title: "Car Rental Policies",
   description:
     "Cancellation, overtime, fuel, privacy, outstation, and rental terms for chauffeur-driven bookings with Jinia Enterprise.",
   path: "/policies",

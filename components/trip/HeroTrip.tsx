@@ -244,9 +244,12 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
       className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-white pb-6 pt-4 sm:pb-8 sm:pt-6 sm:[@media(max-height:800px)]:pb-3 sm:[@media(max-height:800px)]:pt-3"
     >
       <div className="container">
-        <h1 className="type-display text-center font-heading text-[clamp(2.5rem,5.2vw,4.5rem)] text-ink">
-          Where to<span className="type-accent text-gold-deep">, today?</span>
+        <h1 className="text-center text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep sm:text-sm">
+          Car rental in Dhaka with driver
         </h1>
+        <p className="type-display mt-2 text-center font-heading text-[clamp(2.5rem,5.2vw,4.5rem)] text-ink">
+          Where to<span className="type-accent text-gold-deep">, today?</span>
+        </p>
 
         <div className="mt-4 sm:mt-5">
           <CarStage

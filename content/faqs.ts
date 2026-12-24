@@ -46,7 +46,7 @@ export const siteFaqs: FaqItem[] = [
   {
     question: "How do I request a quote or book a vehicle?",
     answer:
-      "Call or WhatsApp +88 01716 633445, email jiniaenterprise.com@gmail.com, or use the booking form on this website. Share pickup location, dates, passenger count, and vehicle preference for a faster quote.",
+      "Call or WhatsApp +880 1716 633445, email jiniaenterprise.com@gmail.com, or use the booking form on this website. Share pickup location, dates, passenger count, and vehicle preference for a faster quote.",
   },
   {
     question: "What types of vehicles are available?",
@@ -59,7 +59,7 @@ export const conversationalFaqs: FaqItem[] = [
   {
     question: "Can I just WhatsApp you to book a car in Dhaka?",
     answer:
-      "Yes. WhatsApp +88 01716 633445 (or call the same number) with your pickup area, date, passenger count, and trip type. You can also use the website booking form or email jiniaenterprise.com@gmail.com.",
+      "Yes. WhatsApp +880 1716 633445 (or call the same number) with your pickup area, date, passenger count, and trip type. You can also use the website booking form or email jiniaenterprise.com@gmail.com.",
   },
   {
     question: "Do I drive the car myself or do you send a driver?",

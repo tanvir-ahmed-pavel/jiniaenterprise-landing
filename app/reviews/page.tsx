@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { WhatsAppIcon } from "@/components/brand/WhatsApp";
 
 export const metadata = createMetadata({
-  title: "Reviews & Feedback — Jinia Enterprise",
+  title: "Customer Reviews and Feedback",
   description:
     "How Jinia Enterprise collects genuine customer feedback after chauffeur bookings. No fabricated star ratings—share your trip experience with the desk.",
   path: "/reviews",

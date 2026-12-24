@@ -11,4 +11,4 @@ export function WhatsAppIcon({ className = "h-4 w-4", mono = false }: { classNam
 }
 
 /** "01716 633445" — the local way people read and dial it. */
-export const whatsappDisplay = siteConfig.phone.replace(/^\+88\s?/, "");
+export const whatsappDisplay = siteConfig.phone.replace(/^\+880\s?/, "0");

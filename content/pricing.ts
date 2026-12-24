@@ -83,7 +83,7 @@ export const pricingPage: PricingPageContent = {
     "Parking, tolls, or access fees where they apply and are not absorbed in the package",
   ],
   howToGetAQuote: [
-    "Call or WhatsApp +88 01716 633445, or email jiniaenterprise.com@gmail.com.",
+    "Call or WhatsApp +880 1716 633445, or email jiniaenterprise.com@gmail.com.",
     "Use the website booking form with pickup area, dates, and passenger count.",
     "Mention vehicle preference if you have one (e.g. Allion, H1, Alphard).",
     "State whether fuel should be included and if the trip leaves Dhaka.",

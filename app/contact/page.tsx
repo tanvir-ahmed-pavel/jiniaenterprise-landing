@@ -13,7 +13,7 @@ import {
 } from "@/lib/business/identity";
 
 export const metadata = createMetadata({
-  title: "Contact Jinia Enterprise — Dhaka Car Rental Desk",
+  title: "Contact Our Car Rental Desk in Gulshan, Dhaka",
   description:
     "Call, WhatsApp, or visit Jinia Enterprise in Gulshan, Dhaka. Request car rental quotes, airport transfers, and corporate fleet support.",
   path: "/contact",
