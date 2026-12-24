@@ -49,6 +49,7 @@ ${hours}
 - [Car rental in Dhaka with driver](${SITE_URL}/car-rental-dhaka): daily chauffeur-driven hire in Dhaka
 - [Airport car rental](${SITE_URL}/airport-car-rental): pickups and drop-offs at Hazrat Shahjalal International Airport, with flight tracking
 - [Corporate car rental](${SITE_URL}/corporate-car-rental): staff and executive transport, with one coordinator
+- [Embassy and delegation transport](${SITE_URL}/embassy-delegation-transport): matched cars with drivers for embassies, NGOs and visiting teams
 - [Monthly car rental](${SITE_URL}/monthly-car-rental): a dedicated car and driver, billed monthly
 - [Long-term car rental](${SITE_URL}/long-term-car-rental): contracts for longer periods
 - [Car rental across Bangladesh](${SITE_URL}/car-rental-bangladesh): intercity and out-of-town trips

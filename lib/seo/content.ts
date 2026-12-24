@@ -47,6 +47,13 @@ export const pillarPages = [
       "Corporate and embassy car rental in Dhaka with professional chauffeurs, monthly fleet options, and dependable scheduling.",
   },
   {
+    slug: "embassy-delegation-transport",
+    title: "Embassy and Delegation Transport in Dhaka",
+    path: "/embassy-delegation-transport",
+    description:
+      "Matched cars with drivers in Dhaka for embassies, NGOs and visiting delegations. One coordinator, airport arrivals with a name board, and one clear quote.",
+  },
+  {
     slug: "monthly-car-rental",
     title: "Monthly Car Rental in Dhaka",
     path: "/monthly-car-rental",

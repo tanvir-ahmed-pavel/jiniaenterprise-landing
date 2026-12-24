@@ -12,7 +12,8 @@ const columns = [
       { href: "/booking", label: "Booking form" },
       { href: "/vehicles", label: "The fleet" },
       { href: "/airport-car-rental", label: "Airport transfers" },
-      { href: "/corporate-car-rental", label: "Corporate & embassy" },
+      { href: "/corporate-car-rental", label: "Corporate car rental" },
+      { href: "/embassy-delegation-transport", label: "Embassy & delegation" },
       { href: "/monthly-car-rental", label: "Monthly with driver" },
       { href: "/car-rental-with-driver", label: "Car rental with driver" },
     ],
@@ -102,7 +103,7 @@ export function Footer() {
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
               <span>{siteConfig.email}</span>
             </a>
-            <p className="pl-7 text-paper/50">Sat–Thu 9am–8pm · Fri 10am–6pm</p>
+            <p className="pl-7 text-paper/50">Every day, 9am–10pm</p>
           </div>
         </div>
 

@@ -12,6 +12,11 @@ import { comparisons } from "@/content/comparisons";
 
 /** Pages whose copy was rewritten, so Google knows to read them again. Change the date when the copy changes. */
 const copyUpdated: Record<string, string> = {
+  "/about": "2026-12-24",
+  "/booking": "2026-12-24",
+  "/contact": "2026-12-24",
+  "/embassy-delegation-transport": "2026-12-24",
+  "/pricing": "2026-12-24",
   "/services": "2026-12-24",
   "/airport-car-rental": "2026-12-24",
   "/car-rental-bangladesh": "2026-12-24",

@@ -65,6 +65,7 @@ export const locations: LocationPage[] = [
       },
     ],
     relatedPaths: [
+      "/embassy-delegation-transport",
       "/car-rental-dhaka",
       "/airport-car-rental",
       "/corporate-car-rental",
@@ -371,6 +372,7 @@ export const locations: LocationPage[] = [
       },
     ],
     relatedPaths: [
+      "/embassy-delegation-transport",
       "/corporate-car-rental",
       "/airport-car-rental",
       "/vehicles",

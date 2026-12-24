@@ -92,7 +92,7 @@ const stats = [
   { v: "2014", l: "Driving Dhaka since" },
   { v: "2,500+", l: "Trips completed" },
   { v: "16", l: "Models in the fleet" },
-  { v: "24/7", l: "Concierge desk" },
+  { v: "7 days", l: "Desk open 9am–10pm" },
 ];
 
 export default async function Home() {
@@ -247,7 +247,7 @@ export default async function Home() {
           <div className="container pb-16 pt-20 sm:pt-28">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">The desk is open 24/7</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">The desk is open 9am–10pm, every day</p>
                 <h2 className="type-display mt-4 font-heading text-[clamp(4.5rem,14vw,12rem)] leading-[0.85]">Let’s <span className="type-accent text-gold-deep">go.</span></h2>
               </div>
               <div className="lg:col-span-5 lg:pb-4">
@@ -279,7 +279,7 @@ export default async function Home() {
               </div>
               <div>
                 <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">Hours</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-ink/70">Sat–Thu 9am–8pm, Fri 10am–6pm<br />Airport and night runs by arrangement</dd>
+                <dd className="mt-2 text-sm leading-relaxed text-ink/70">Every day, 9am–10pm<br />Airport and night runs by arrangement</dd>
               </div>
             </dl>
           </div>

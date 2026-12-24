@@ -260,7 +260,7 @@ export function VehicleDetailsModal({ vehicle, onClose }: VehicleDetailsModalPro
                 <span>All Rentals Include:</span>
               </div>
               <p className="text-[11px] text-gray-600 leading-relaxed">
-                Dedicated licensed chauffeur · Pre-cooled interior · 24/7 Helpline assistance · Transparent fuel policy · Backup replacement car SLA.
+                Dedicated licensed chauffeur · Pre-cooled interior · Helpline 9am–10pm every day · Transparent fuel policy · Backup replacement car SLA.
               </p>
             </div>
 

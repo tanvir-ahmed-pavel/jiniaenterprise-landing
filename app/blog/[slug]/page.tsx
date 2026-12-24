@@ -348,7 +348,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   <ArrowUpRight className="h-3.5 w-3.5 text-ink/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
               </div>
-              <p className="mt-5 text-xs text-ink/50">The desk is open 24/7. No deposit to ask.</p>
+              <p className="mt-5 text-xs text-ink/50">The desk is open 9am–10pm, every day. No deposit to ask.</p>
             </div>
           </aside>
         </div>

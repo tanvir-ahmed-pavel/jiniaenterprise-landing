@@ -8,6 +8,7 @@ const HUB_LINKS: InternalLink[] = [
   { href: "/car-rental-with-driver", label: "With driver" },
   { href: "/airport-car-rental", label: "Airport transfer" },
   { href: "/corporate-car-rental", label: "Corporate rental" },
+  { href: "/embassy-delegation-transport", label: "Embassy and delegation" },
   { href: "/monthly-car-rental", label: "Monthly rental" },
   { href: "/locations", label: "Locations" },
   { href: "/routes", label: "Routes" },
@@ -31,6 +32,7 @@ const PREFIX_LINKS: Array<{ prefix: string; links: InternalLink[] }> = [
   {
     prefix: "/corporate",
     links: [
+      { href: "/embassy-delegation-transport", label: "Embassy and delegation" },
       { href: "/monthly-car-rental", label: "Monthly rental" },
       { href: "/car-rental-with-driver", label: "With driver" },
       { href: "/vehicles", label: "Fleet" },

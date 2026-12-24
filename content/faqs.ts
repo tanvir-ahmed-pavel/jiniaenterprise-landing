@@ -119,7 +119,7 @@ export const conversationalFaqs: FaqItem[] = [
   {
     question: "Are the prices on the website final?",
     answer:
-      "Indicative “from” day rates shown for select vehicles (such as Allion, H1, H1 New, and Alphard) are starting points only. Final quotes vary with hours, fuel, outstation distance, and date.",
+      "Indicative “from” day rates shown for select vehicles (such as Allion, H1, and Alphard) are starting points only. Final quotes vary with hours, fuel, outstation distance, and date.",
   },
   {
     question: "Can you invoice our NGO or embassy?",

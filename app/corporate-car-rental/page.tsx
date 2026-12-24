@@ -77,6 +77,7 @@ export default function CorporateCarRentalPage() {
       faqs={faqs}
       related={[
         { href: "/monthly-car-rental", label: "Monthly rental" },
+        { href: "/embassy-delegation-transport", label: "Embassy and delegation transport" },
         { href: "/airport-car-rental", label: "Airport pickup for visitors" },
         { href: "/pricing", label: "How pricing works" },
         { href: "/clients", label: "Clients" },

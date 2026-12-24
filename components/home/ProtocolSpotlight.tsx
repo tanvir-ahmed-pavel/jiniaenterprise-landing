@@ -39,7 +39,7 @@ export function ProtocolSpotlight() {
       ],
     },
     {
-      title: "24/7 Helpline & Support",
+      title: "Helpline 9am–10pm, Every Day",
       subtitle: "Always Here to Help You",
       icon: Navigation,
       badge: "Fast Response",

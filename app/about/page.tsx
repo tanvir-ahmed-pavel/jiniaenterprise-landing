@@ -18,7 +18,7 @@ const stats = [
   { v: "10+", l: "Years in service" },
   { v: "50+", l: "Vehicles in fleet" },
   { v: "100%", l: "Verified drivers" },
-  { v: "24/7", l: "Customer helpline" },
+  { v: "7 days", l: "Desk open 9am–10pm" },
 ];
 
 const guides = [

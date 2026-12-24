@@ -40,6 +40,7 @@ const serviceLinks: Record<string, string> = {
 const serviceGuides = [
   { href: "/services/airport-transfer", label: "Airport transfer" },
   { href: "/services/corporate-transport", label: "Corporate and staff transport" },
+  { href: "/embassy-delegation-transport", label: "Embassy and delegation transport" },
   { href: "/services/event-transport", label: "Event transport" },
   { href: "/services/tourist-transport", label: "Tourist trips" },
   { href: "/services/wedding-car-rental", label: "Wedding cars" },

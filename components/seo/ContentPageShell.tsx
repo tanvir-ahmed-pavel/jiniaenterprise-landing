@@ -240,7 +240,7 @@ export function ClosingCta({
     <section className="rounded-[2rem] bg-tile-sand p-6 text-ink sm:p-12">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">The desk is open 24/7</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">The desk is open 9am–10pm, every day</p>
           <AccentHeading text={title} className="mt-4 text-[clamp(2.4rem,7vw,4.4rem)]" />
           <p className="mt-4 max-w-md text-base leading-relaxed text-ink/65">{lede}</p>
         </div>

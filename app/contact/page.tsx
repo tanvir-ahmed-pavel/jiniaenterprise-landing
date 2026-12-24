@@ -108,8 +108,7 @@ export default function ContactPage() {
               <div>
                 <dt className={label}>Hours</dt>
                 <dd className="mt-2 space-y-1 text-sm leading-relaxed text-ink/70">
-                  <p><span className="font-semibold text-ink">Sat–Thu</span> 9am–8pm</p>
-                  <p><span className="font-semibold text-ink">Fri</span> 10am–6pm</p>
+                  <p><span className="font-semibold text-ink">Every day</span> 9am–10pm</p>
                   <p className="text-ink/55">Airport and night runs by arrangement</p>
                 </dd>
               </div>

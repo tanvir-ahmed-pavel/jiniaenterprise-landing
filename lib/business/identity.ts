@@ -58,9 +58,7 @@ export const businessIdentity: BusinessIdentity = {
   priceRange: "$$",
   paymentMethods: ["Visa", "Mastercard", "American Express", "bKash", "Cash"],
   openingHours: [
-    "Mo-Th 09:00-20:00",
-    "Sa-Su 09:00-20:00",
-    "Fr 10:00-18:00",
+    "Mo-Su 09:00-22:00",
   ],
   sameAs: [
     "https://facebook.com/jiniaenterprise",
