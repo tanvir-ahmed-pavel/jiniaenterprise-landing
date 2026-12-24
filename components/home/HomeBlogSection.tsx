@@ -1,4 +1,5 @@
 import React from "react";
+import { TrackCards } from "@/components/analytics/TrackCards";
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock, BookOpen, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -72,9 +73,11 @@ export async function HomeBlogSection() {
 
         {/* 3 Column Blog Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          <TrackCards placement="home" />
           {posts.map((post) => (
             <article
               key={post.id}
+              data-renta-post={post.slug}
               className="group/blog flex flex-col h-full rounded-3xl overflow-hidden border border-white/80 bg-white/80 hover:bg-white hover:border-emerald-300/80 transition-all duration-300 shadow-[0_4px_24px_-4px_rgba(10,25,18,0.05)] hover:shadow-[0_20px_40px_-12px_rgba(16,185,129,0.15)] transform-gpu"
             >
               {/* Cover Image */}

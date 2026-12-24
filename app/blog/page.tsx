@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { OpenWizardButton } from "@/components/wizard/OpenWizardButton";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
 import { siteConfig } from "@/lib/config";
+import { TrackCards } from "@/components/analytics/TrackCards";
 import { createMetadata } from "@/lib/seo/metadata";
 
 // Refresh the fleet and blog data every minute while still serving prerendered HTML.
@@ -127,7 +128,8 @@ export default async function BlogPage() {
             {/* Lead story */}
             {featuredPost && (
               <section aria-labelledby="featured-post">
-                <Link href={`/blog/${featuredPost.slug}`} className="group grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-14">
+                <TrackCards placement="blog_index" />
+                <Link href={`/blog/${featuredPost.slug}`} data-renta-post={featuredPost.slug} className="group grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-14">
                   <span className="relative block aspect-[4/3] overflow-hidden rounded-[2rem] bg-tile-sand sm:aspect-[16/10] lg:col-span-7">
                     <Cover
                       src={featuredPost.cover_image}
@@ -170,8 +172,9 @@ export default async function BlogPage() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                  <TrackCards placement="blog_index" />
                   {otherPosts.map((post, idx) => (
-                    <Link key={post.id} href={`/blog/${post.slug}`} className="group flex h-full flex-col">
+                    <Link key={post.id} href={`/blog/${post.slug}`} data-renta-post={post.slug} className="group flex h-full flex-col">
                       <span className={`relative block aspect-[16/10] overflow-hidden rounded-[1.6rem] ${TINTS[(idx + 1) % TINTS.length]}`}>
                         <Cover
                           src={post.cover_image}
