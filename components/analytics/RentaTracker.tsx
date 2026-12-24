@@ -12,6 +12,9 @@ import { isUncounted, postSlugOf, setSiteTracker } from "@/lib/renta/tracker";
  * and the visit's attribution kept in a small cookie so the booking and inquiry forms carry it to the office.
  * Renders nothing; uses the publishable key (lib/renta/config).
  */
+/** A developer's own machine or a preview is not a visitor: nothing is counted there (set NEXT_PUBLIC_RENTA_TRACK_LOCAL=1 to test the tracker). */
+const isLocal = () => /^(localhost|127\.|0\.0\.0\.0|\[::1\]|.*\.local)/.test(location.hostname) && process.env.NEXT_PUBLIC_RENTA_TRACK_LOCAL !== "1";
+
 export function RentaTracker() {
   const pathname = usePathname();
   const tracker = useRef<ReturnType<typeof startTracking> | null>(null);
@@ -25,8 +28,7 @@ export function RentaTracker() {
       /* storage blocked: the visit is still counted below */
     }
     const { baseUrl, key } = browserStore();
-    if (!baseUrl || !key) return;
-    if (isUncounted()) return;
+    if (!baseUrl || !key || isLocal() || isUncounted()) return;
     if (!tracker.current) {
       // A post sends its own view (with the post); every other page is counted here, once per path (never twice in
       // React's development double run).

@@ -1,7 +1,7 @@
 /**
  * Blog tracking, end to end, in a real browser (F-249). Starts a local fake of Renta's store API (posts and the events
  * endpoint), loads the site (already running: BASE_URL, default http://127.0.0.1:3100, started with
- * NEXT_PUBLIC_RENTA_STORE_URL / RENTA_STORE_URL=http://127.0.0.1:4010/api/store/v1 and the PostHog variables pointing at the
+ * NEXT_PUBLIC_RENTA_TRACK_LOCAL=1 (the tracker ignores localhost otherwise), NEXT_PUBLIC_RENTA_STORE_URL / RENTA_STORE_URL=http://127.0.0.1:4010/api/store/v1 and the PostHog variables pointing at the
  * same fake), and checks the exact events a reader produces. Never talks to the real Renta server.
  *   node scripts/blog-tracking-e2e.cjs            the fake API and the checks together
  *   node scripts/blog-tracking-e2e.cjs --mock    only the fake API (to build or start the site against it)

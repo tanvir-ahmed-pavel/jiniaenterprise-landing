@@ -23,5 +23,5 @@ Not counted: previews and drafts (Next.js draft cookies, `?preview`, `?draft`), 
 server). The site has no consent banner or Do-Not-Track switch today, so blog events follow the same rule as the rest of
 the first-party tracking.
 
-Test: with the site running against a local fake of the store API, `node scripts/blog-tracking-e2e.cjs` drives a real
+Test: with the site running (built or started with `NEXT_PUBLIC_RENTA_TRACK_LOCAL=1`, because nothing is counted on localhost otherwise) against a local fake of the store API, `node scripts/blog-tracking-e2e.cjs` drives a real
 browser through a reader's visit and checks the exact events (see the header of the script for how to start the site).

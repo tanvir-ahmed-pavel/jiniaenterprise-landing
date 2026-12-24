@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // plain Node test scripts
     "scripts/*.cjs",
+    "docs/analytics-audit/*.js",
   ]),
 ]);
 

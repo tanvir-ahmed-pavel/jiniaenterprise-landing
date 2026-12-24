@@ -401,9 +401,10 @@ export function attribution(): Attribution {
   const external = document.referrer && new URL(document.referrer).host !== window.location.host ? document.referrer : ''
   const touch = { referrer: external || undefined, landing_page: url.pathname, ...campaign, at: new Date(now).toISOString() }
   if (!read(FIRST, ls)) write(FIRST, JSON.stringify(touch), ls)
-  if (external || Object.keys(campaign).length || session !== sid) {
-    if (external || Object.keys(campaign).length || !read(LAST, ss)) write(LAST, JSON.stringify(touch), ss)
-  }
+  // the latest touch changes when a new visit starts, new campaign tags arrive, or a different site sent the visitor; moving
+  // between the pages of a single-page site (the browser's referrer never changes, the address has no tags) keeps it
+  const stored = JSON.parse(read(LAST, ss) ?? 'null') as Record<string, string> | null
+  if (!stored || session !== sid || Object.keys(campaign).length || (external && external !== stored.referrer)) write(LAST, JSON.stringify(touch), ss)
   const last = JSON.parse(read(LAST, ss) ?? '{}') as Record<string, string>
   const first = JSON.parse(read(FIRST, ls) ?? '{}') as Attribution['first_touch']
   return { visitor_id: visitor, session_id: session, page: url.pathname, ...last, landing_page: last.landing_page ?? url.pathname, first_touch: first }
@@ -431,7 +432,17 @@ export function startTracking(options: { key: string; baseUrl: string; /** false
     clearTimeout(timer)
     timer = setTimeout(flush, 2000)
   }
-  const pageview = (extra: Partial<StoreEvent> = {}) => track({ type: 'page_view', ...extra } as StoreEvent)
+  // one page view per page: the same page asked for twice within a second (a framework re-running its effect) counts once, and
+  // reading to the end is counted again on each new page of a single-page site
+  let read90 = false
+  let lastView = { path: '', at: 0 }
+  const pageview = (extra: Partial<StoreEvent> = {}) => {
+    const now = Date.now()
+    if (window.location.pathname === lastView.path && now - lastView.at < 1000) return
+    lastView = { path: window.location.pathname, at: now }
+    read90 = false
+    track({ type: 'page_view', ...extra } as StoreEvent)
+  }
 
   document.addEventListener('click', (ev) => {
     const a = (ev.target as Element | null)?.closest?.('a')
@@ -451,7 +462,6 @@ export function startTracking(options: { key: string; baseUrl: string; /** false
       track({ type: 'form_start', name: form.getAttribute('name') ?? form.id ?? undefined })
     }
   })
-  let read90 = false
   window.addEventListener('scroll', () => {
     if (read90) return
     const h = document.documentElement
