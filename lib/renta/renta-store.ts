@@ -202,11 +202,23 @@ export type Attribution = {
   first_touch?: { referrer?: string; landing_page?: string; utm_source?: string; utm_medium?: string; utm_campaign?: string; at?: string }
 }
 
+export type StorePlacement = 'blog_index' | 'home' | 'related' | 'sidebar' | 'search' | 'category' | 'tag' | 'newsletter' | 'other'
+
 export type StoreEvent = {
+  /** `impression`, `read`, `share` and `cta_click` are blog events (F-249); with `entry` the others belong to a post too */
   type: 'page_view' | 'click' | 'call_click' | 'whatsapp_click' | 'email_click' | 'form_start' | 'form_submit' | 'search' | 'scroll' | 'outbound' | 'download' | 'custom'
+    | 'impression' | 'read' | 'share' | 'cta_click'
   path?: string
+  /** a custom event's name, a share's channel (facebook, x, whatsapp, linkedin, telegram, email, copy, native, other), a call to action's label */
   name?: string
+  /** read: engaged seconds so far (cumulative); scroll with `entry`: 25, 50, 75 or 90 */
   value?: number
+  /** the post this event is about: its slug (with `locale`) or uuid */
+  entry?: string
+  /** where a post's card was shown (impression, click) */
+  placement?: StorePlacement
+  /** a retried event is kept once when it carries the same id (6 to 64 characters) */
+  event_id?: string
   props?: Record<string, string | number | boolean | null>
   occurred_at?: string
 } & Omit<Attribution, 'first_touch'>
@@ -324,6 +336,9 @@ export function createStore(options: StoreOptions) {
     /** Book natively: a booking request in the inbox, kept as a website lead with the visit's trace. */
     book: async (input: BookingInput, visitor?: { ip?: string | null; userAgent?: string | null; country?: string | null }) =>
       (await post<{ reference: string; estimate: BookingEstimate | null; whatsapp_url: string | null }>('/bookings', input, { headers: visitorHeaders(visitor) })).data,
+    /** Email sign-up for the site's news (the site must have sign-ups on in Renta). `pending` means the visitor must press the link we email. */
+    subscribe: async (input: { email: string; name?: string; locale?: string; page?: string }) =>
+      (await post<{ status: 'pending' | 'subscribed' }>('/subscribe', input)).data,
     events: async (events: StoreEvent[]) => {
       await post('/events', { events })
     },
@@ -399,8 +414,8 @@ export function attribution(): Attribution {
  * started and sent, reading to the end. Events go in batches with sendBeacon (never slowing a page). The key must be
  * a publishable key. Returns `track` for custom events and `pageview` for single-page navigation.
  */
-export function startTracking(options: { key: string; baseUrl: string }) {
-  if (typeof window === 'undefined') return { track: () => undefined, pageview: () => undefined }
+export function startTracking(options: { key: string; baseUrl: string; /** false: the page sends its own view (post pages send it with `entry`) */ autoPageview?: boolean }) {
+  if (typeof window === 'undefined') return { track: () => undefined, pageview: (_extra?: Partial<StoreEvent>) => undefined }
   const url = `${options.baseUrl.replace(/\/+$/, '')}/events?key=${encodeURIComponent(options.key)}`
   const queue: StoreEvent[] = []
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -416,7 +431,7 @@ export function startTracking(options: { key: string; baseUrl: string }) {
     clearTimeout(timer)
     timer = setTimeout(flush, 2000)
   }
-  const pageview = () => track({ type: 'page_view' })
+  const pageview = (extra: Partial<StoreEvent> = {}) => track({ type: 'page_view', ...extra } as StoreEvent)
 
   document.addEventListener('click', (ev) => {
     const a = (ev.target as Element | null)?.closest?.('a')
@@ -447,7 +462,7 @@ export function startTracking(options: { key: string; baseUrl: string }) {
   }, { passive: true })
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush())
   window.addEventListener('pagehide', flush)
-  pageview()
+  if (options.autoPageview !== false) pageview()
 
   return { track, pageview }
 }
@@ -499,3 +514,100 @@ export async function verifyWebhook(rawBody: string, signature: string | null, s
   for (let i = 0; i < mac.length; i++) diff |= mac.charCodeAt(i) ^ want.charCodeAt(i)
   return diff === 0
 }
+
+// ---- blog insights (F-249): what readers do with a post
+
+type Track = (e: StoreEvent) => void
+
+/**
+ * On a post's page: the depth reached (25, 50, 75, 90) and the seconds actually read (only while the tab is visible).
+ * Call once per post page (in a client component's effect) and run the returned function when the page is left.
+ * `track` and `pageview` are the ones `startTracking` returned. The post's view is the page view that carries the post:
+ * start tracking with `autoPageview: false` and call `pageview({ entry: slug, locale })` on a post page (a plain
+ * `pageview()` on every other page), so a view is never counted twice.
+ */
+export function watchPost(track: Track, entry: string, options: { locale?: string } = {}): () => void {
+  if (typeof window === 'undefined') return () => undefined
+  const base = { entry, ...(options.locale ? { locale: options.locale } : {}) }
+  const reached = new Set<number>()
+  const onScroll = () => {
+    const h = document.documentElement
+    const depth = ((h.scrollTop + window.innerHeight) / Math.max(1, h.scrollHeight)) * 100
+    for (const d of [25, 50, 75, 90]) {
+      if (depth >= d && !reached.has(d)) {
+        reached.add(d)
+        track({ type: 'scroll', value: d, ...base })
+      }
+    }
+  }
+  let seconds = 0
+  let sent = 0
+  const sendRead = () => {
+    if (seconds > sent) {
+      sent = seconds
+      track({ type: 'read', value: seconds, ...base })
+    }
+  }
+  const timer = setInterval(() => {
+    if (document.visibilityState === 'visible') seconds += 1
+    if (seconds === 10 || seconds === 30 || (seconds >= 60 && seconds % 60 === 0)) sendRead()
+  }, 1000)
+  const onHide = () => document.visibilityState === 'hidden' && sendRead()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  document.addEventListener('visibilitychange', onHide)
+  window.addEventListener('pagehide', sendRead)
+  onScroll()
+
+  return () => {
+    clearInterval(timer)
+    window.removeEventListener('scroll', onScroll)
+    document.removeEventListener('visibilitychange', onHide)
+    window.removeEventListener('pagehide', sendRead)
+    sendRead()
+  }
+}
+
+/**
+ * Post cards in a list: an impression when a card has been at least half on screen for a second, and a click when it is
+ * tapped. Mark every card (or its link) with `data-renta-post="<slug>"`. Run the returned function to stop.
+ *   const stop = watchCards(track, 'blog_index')
+ */
+export function watchCards(track: Track, placement: StorePlacement, root: ParentNode = document): () => void {
+  if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return () => undefined
+  const timers = new Map<Element, ReturnType<typeof setTimeout>>()
+  const seen = new WeakSet<Element>()
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const slug = (e.target as HTMLElement).dataset.rentaPost
+      if (!slug || seen.has(e.target)) continue
+      if (e.isIntersecting) {
+        timers.set(e.target, setTimeout(() => {
+          seen.add(e.target)
+          io.unobserve(e.target)
+          track({ type: 'impression', entry: slug, placement })
+        }, 1000))
+      } else {
+        clearTimeout(timers.get(e.target))
+        timers.delete(e.target)
+      }
+    }
+  }, { threshold: 0.5 })
+  root.querySelectorAll('[data-renta-post]').forEach((el) => io.observe(el))
+  const onClick = (ev: Event) => {
+    const card = (ev.target as Element | null)?.closest?.('[data-renta-post]') as HTMLElement | null
+    if (card?.dataset.rentaPost && root.contains(card)) track({ type: 'click', entry: card.dataset.rentaPost, placement })
+  }
+  root.addEventListener('click', onClick)
+
+  return () => {
+    io.disconnect()
+    timers.forEach((t) => clearTimeout(t))
+    root.removeEventListener('click', onClick)
+  }
+}
+
+/** A share button: `trackShare(track, 'airport-guide', 'whatsapp')`. */
+export const trackShare = (track: Track, entry: string, channel: NonNullable<StoreEvent['name']>) => track({ type: 'share', entry, name: channel })
+
+/** A call-to-action button inside a post: `trackCta(track, 'airport-guide', 'Book a transfer')`. */
+export const trackCta = (track: Track, entry: string, label: string) => track({ type: 'cta_click', entry, name: label })

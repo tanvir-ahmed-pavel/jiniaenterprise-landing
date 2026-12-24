@@ -10,6 +10,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { OpenWizardButton } from "@/components/wizard/OpenWizardButton";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
 import { RelatedLinks } from "@/components/seo/RelatedLinks";
+import { BlogPostTracking } from "@/components/analytics/BlogPostTracking";
+import { TrackCards } from "@/components/analytics/TrackCards";
 import {
   getArticleSchema,
   getBreadcrumbSchema,
@@ -201,13 +203,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { head, tail } = accentTitle(post.title);
 
   const shareLinks = [
-    { label: "WhatsApp", href: `https://wa.me/?text=${shareText}%20${encodeURIComponent(shareUrl)}` },
-    { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}` },
-    { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}` },
+    { label: "WhatsApp", channel: "whatsapp", href: `https://wa.me/?text=${shareText}%20${encodeURIComponent(shareUrl)}` },
+    { label: "LinkedIn", channel: "linkedin", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}` },
+    { label: "Facebook", channel: "facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}` },
   ];
 
   return (
     <div className="bg-white pb-24 pt-24 text-ink sm:pt-32">
+      <BlogPostTracking slug={post.slug} />
       <JsonLd
         data={[
           getArticleSchema({
@@ -283,6 +286,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   <a
                     key={link.label}
                     href={link.href}
+                    data-renta-share={link.channel}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="group inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold ring-1 ring-ink/15 transition-colors hover:ring-ink"
@@ -318,7 +322,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 Sedan, Prado or microbus with a professional driver. Tell us the trip and a person replies with one fixed price.
               </p>
               <div className="mt-6 grid gap-3">
-                <OpenWizardButton className="group flex h-12 w-full items-center justify-between gap-3 rounded-full bg-ink pl-5 pr-1.5 text-sm font-semibold text-paper transition-colors hover:bg-forest-soft">
+                <OpenWizardButton cta="Request a car" className="group flex h-12 w-full items-center justify-between gap-3 rounded-full bg-ink pl-5 pr-1.5 text-sm font-semibold text-paper transition-colors hover:bg-forest-soft">
                   Request a car
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold text-ink transition-transform duration-300 group-hover:translate-x-0.5">
                     <ArrowRight className="h-4 w-4" />
@@ -329,6 +333,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`WhatsApp ${whatsappDisplay} (opens WhatsApp)`}
+                  data-renta-cta="WhatsApp"
                   className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold transition-colors hover:bg-paper"
                 >
                   <WhatsAppIcon className="h-[1.1rem] w-[1.1rem]" />
@@ -371,8 +376,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               </Link>
             </div>
             <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-3">
+              <TrackCards placement="related" />
               {relatedPosts.map((relatedPost, idx) => (
-                <Link key={relatedPost.id} href={`/blog/${relatedPost.slug}`} className="group flex flex-col">
+                <Link key={relatedPost.id} href={`/blog/${relatedPost.slug}`} data-renta-post={relatedPost.slug} className="group flex flex-col">
                   <span className={`relative block aspect-[16/10] overflow-hidden rounded-[1.6rem] ${TINTS[idx % TINTS.length]}`}>
                     {relatedPost.cover_image ? (
                       <Image
