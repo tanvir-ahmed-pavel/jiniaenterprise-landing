@@ -13,8 +13,11 @@ import { comparisons } from "@/content/comparisons";
 /** Pages whose copy was rewritten, so Google knows to read them again. Change the date when the copy changes. */
 const copyUpdated: Record<string, string> = {
   "/services": "2026-12-24",
+  "/airport-car-rental": "2026-12-24",
+  "/car-rental-bangladesh": "2026-12-24",
   "/car-rental-dhaka": "2026-12-24",
   "/car-rental-with-driver": "2026-12-24",
+  "/corporate-car-rental": "2026-12-24",
   "/monthly-car-rental": "2026-12-24",
   "/self-drive-car-rental": "2026-12-24",
 };
