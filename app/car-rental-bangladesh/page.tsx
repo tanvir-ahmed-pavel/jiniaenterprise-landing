@@ -45,6 +45,9 @@ export default function CarRentalBangladeshPage() {
       related={[
         { href: "/car-rental-dhaka", label: "Car rental Dhaka" },
         { href: "/routes", label: "Outstation routes" },
+        { href: "/routes/dhaka-to-chattogram", label: "Dhaka to Chattogram" },
+        { href: "/routes/dhaka-to-sylhet", label: "Dhaka to Sylhet" },
+        { href: "/routes/dhaka-to-sreemangal", label: "Dhaka to Sreemangal" },
         { href: "/car-rental-with-driver", label: "With driver" },
         { href: "/booking", label: "Book now" },
       ]}

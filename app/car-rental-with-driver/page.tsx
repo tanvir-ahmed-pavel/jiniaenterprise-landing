@@ -51,6 +51,8 @@ export default function CarRentalWithDriverPage() {
         { href: "/car-rental-dhaka", label: "Car rental Dhaka" },
         { href: "/monthly-car-rental", label: "Monthly rental" },
         { href: "/booking", label: "Book now" },
+        { href: "/services/tourist-transport", label: "Tourist trips" },
+        { href: "/services/wedding-car-rental", label: "Wedding cars" },
         { href: "/faq", label: "FAQ" },
       ]}
     />

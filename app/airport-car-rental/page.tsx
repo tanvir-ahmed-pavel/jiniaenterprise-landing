@@ -51,6 +51,7 @@ export default function AirportCarRentalPage() {
         { href: "/car-rental-dhaka", label: "Car rental Dhaka" },
         { href: "/vehicles", label: "Fleet" },
         { href: "/booking", label: "Book transfer" },
+        { href: "/services/airport-transfer", label: "Airport transfer guide" },
         { href: "/contact", label: "Contact" },
       ]}
     />

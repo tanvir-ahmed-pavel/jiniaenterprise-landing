@@ -6,6 +6,7 @@ import { createMetadata } from "@/lib/seo/metadata";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OpenWizardButton } from "@/components/wizard/OpenWizardButton";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
+import { PillLinks } from "@/components/seo/ContentPageShell";
 
 export const metadata = createMetadata({
   title: "Car Rental Services in Dhaka",
@@ -34,6 +35,15 @@ const serviceLinks: Record<string, string> = {
   "Microbus & AC Bus Rental": "/car-rental-bangladesh",
   "24/7 Roadside Assistance": "/contact",
 };
+
+/** The five service guides. Without these links nothing on the site points to them. */
+const serviceGuides = [
+  { href: "/services/airport-transfer", label: "Airport transfer" },
+  { href: "/services/corporate-transport", label: "Corporate and staff transport" },
+  { href: "/services/event-transport", label: "Event transport" },
+  { href: "/services/tourist-transport", label: "Tourist trips" },
+  { href: "/services/wedding-car-rental", label: "Wedding cars" },
+];
 
 const tints = ["bg-tile-sand", "bg-tile-mist", "bg-tile-sage", "bg-tile-stone", "bg-tile-butter"];
 
@@ -126,6 +136,10 @@ export default function ServicesPage() {
                 </span>
               </Link>
             ))}
+          </div>
+
+          <div className="mt-10">
+            <PillLinks links={serviceGuides} title="Service guides" />
           </div>
         </div>
       </section>

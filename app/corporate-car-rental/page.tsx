@@ -50,6 +50,8 @@ export default function CorporateCarRentalPage() {
         { href: "/monthly-car-rental", label: "Monthly rental" },
         { href: "/clients", label: "Clients" },
         { href: "/vehicles", label: "Fleet" },
+        { href: "/services/corporate-transport", label: "Staff transport" },
+        { href: "/services/event-transport", label: "Event transport" },
         { href: "/contact", label: "Talk to sales" },
       ]}
     />

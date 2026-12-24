@@ -87,6 +87,8 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
   const [vehicle, rows] = await Promise.all([getVehicle(slug), getFleetRows()]);
 
   if (!vehicle) {
+    // No cars at all means Renta did not answer. Throwing keeps the last good page up; a 404 would drop it from Google.
+    if (!(await getVehicles()).length) throw new Error(`Vehicle list unavailable for ${slug}`);
     notFound();
   }
 

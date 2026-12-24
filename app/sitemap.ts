@@ -11,8 +11,6 @@ import { policies } from "@/content/policies";
 import { comparisons } from "@/content/comparisons";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-
   const staticRoutes: Array<{
     path: string;
     priority: number;
@@ -68,7 +66,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticPages: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
     url: `${SITE_URL}${route.path}`,
-    lastModified: now,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));
@@ -92,7 +89,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (vehicleRows.length) {
       vehiclePages = vehicleRows.map((v) => ({
         url: `${SITE_URL}/vehicles/${v.slug}`,
-        lastModified: v.updated_at ? new Date(v.updated_at) : now,
+        lastModified: v.updated_at ? new Date(v.updated_at) : undefined,
         changeFrequency: "weekly",
         priority: 0.7,
       }));
@@ -105,7 +102,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ? new Date(p.updated_at)
           : p.created_at
             ? new Date(p.created_at)
-            : now,
+            : undefined,
         changeFrequency: "monthly",
         priority: 0.55,
       }));
@@ -117,7 +114,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((v) => v.is_active !== false && v.slug)
       .map((v) => ({
         url: `${SITE_URL}/vehicles/${v.slug}`,
-        lastModified: now,
         changeFrequency: "weekly" as const,
         priority: 0.7,
       }));
@@ -128,7 +124,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((p) => p.is_published)
       .map((p) => ({
         url: `${SITE_URL}/blog/${p.slug}`,
-        lastModified: p.updated_at ? new Date(p.updated_at) : now,
+        lastModified: p.updated_at ? new Date(p.updated_at) : undefined,
         changeFrequency: "monthly" as const,
         priority: 0.55,
       }));

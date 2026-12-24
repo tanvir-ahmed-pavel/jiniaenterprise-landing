@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { fromRenta } from "@/lib/renta/store";
+import { fromRenta, rentaStore } from "@/lib/renta/store";
 import type { Entry, EntryCard } from "@/lib/renta/renta-store";
 import type { BlogPost } from "./types";
 
@@ -35,10 +35,15 @@ export const getPosts = cache(async (): Promise<BlogPost[]> =>
   }, [], "posts"),
 );
 
-/** One published post with its body, or null. */
-export const getPost = cache(async (slug: string): Promise<BlogPost | null> =>
-  fromRenta(async (store) => {
-    const p = await store.post(slug);
-    return p ? toPost(p) : null;
-  }, null, `post ${slug}`),
-);
+/**
+ * One published post with its body, or null when Renta says there is none.
+ *
+ * If Renta does not answer, this throws: Next then keeps serving the last good page. Answering null would turn a live
+ * post into a 404, and Google drops pages that answer 404.
+ */
+export const getPost = cache(async (slug: string): Promise<BlogPost | null> => {
+  const store = rentaStore();
+  if (!store) return null;
+  const p = await store.post(slug);
+  return p ? toPost(p) : null;
+});

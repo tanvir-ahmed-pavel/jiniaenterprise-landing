@@ -25,6 +25,12 @@ export default async function LocationDetailPage({ params }: Props) {
   const loc = getLocationBySlug(slug);
   if (!loc) notFound();
 
+  // The next four areas in the list, so every area page is linked from others and not only from /locations.
+  const at = locations.indexOf(loc);
+  const nextAreas = [1, 2, 3, 4]
+    .map((step) => locations[(at + step) % locations.length])
+    .filter((l) => !loc.relatedPaths.includes(`/locations/${l.slug}`));
+
   return (
     <ContentPageShell
       title={`Car rental in ${loc.name}.`}
@@ -57,6 +63,7 @@ export default async function LocationDetailPage({ params }: Props) {
           href,
           label: href.replace(/^\//, "").replace(/-/g, " "),
         })),
+        ...nextAreas.map((l) => ({ href: `/locations/${l.slug}`, label: l.name })),
         { href: "/locations", label: "All locations" },
         { href: "/airport-car-rental", label: "Airport transfer" },
       ]}

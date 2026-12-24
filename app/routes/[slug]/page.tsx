@@ -25,6 +25,10 @@ export default async function RouteDetailPage({ params }: Props) {
   const route = getRouteBySlug(slug);
   if (!route) notFound();
 
+  // The next four routes in the list, so every route page is linked from others and not only from /routes.
+  const at = routes.indexOf(route);
+  const nextRoutes = [1, 2, 3, 4].map((step) => routes[(at + step) % routes.length]);
+
   return (
     <ContentPageShell
       title={route.title.replace(" Car Rental with Driver", ".")}
@@ -55,6 +59,10 @@ export default async function RouteDetailPage({ params }: Props) {
       ]}
       faqs={route.faqs}
       related={[
+        ...nextRoutes.map((r) => ({
+          href: `/routes/${r.slug}`,
+          label: r.title.replace(" Car Rental with Driver", ""),
+        })),
         { href: "/routes", label: "All routes" },
         { href: "/car-rental-with-driver", label: "With driver" },
         { href: "/vehicles", label: "Fleet" },
