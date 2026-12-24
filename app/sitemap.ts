@@ -10,6 +10,15 @@ import { serviceDetails } from "@/content/service-details";
 import { policies } from "@/content/policies";
 import { comparisons } from "@/content/comparisons";
 
+/** Pages whose copy was rewritten, so Google knows to read them again. Change the date when the copy changes. */
+const copyUpdated: Record<string, string> = {
+  "/services": "2026-12-24",
+  "/car-rental-dhaka": "2026-12-24",
+  "/car-rental-with-driver": "2026-12-24",
+  "/monthly-car-rental": "2026-12-24",
+  "/self-drive-car-rental": "2026-12-24",
+};
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: Array<{
     path: string;
@@ -66,6 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticPages: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
     url: `${SITE_URL}${route.path}`,
+    lastModified: copyUpdated[route.path] ? new Date(copyUpdated[route.path]) : undefined,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));
