@@ -213,7 +213,7 @@ export default async function BlogPage() {
             </div>
             <div className="lg:col-span-5">
               <p className="max-w-sm text-base leading-relaxed text-ink/65">
-                Tell us the trip in four taps. A person replies with one fixed price, usually inside the hour.
+                Tell us the trip in three taps, or just message us. A person replies with one fixed price, usually inside the hour.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <OpenWizardButton className="group inline-flex h-12 items-center gap-3 rounded-full bg-ink pl-5 pr-1.5 text-sm font-semibold text-paper transition-colors hover:bg-forest-soft">

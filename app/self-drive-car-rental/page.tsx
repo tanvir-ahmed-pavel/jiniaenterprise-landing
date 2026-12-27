@@ -1,6 +1,10 @@
 import { createMetadata } from "@/lib/seo/metadata";
 import { SeoPillarPage } from "@/components/seo/SeoPillarPage";
 import type { FaqItem } from "@/lib/seo/types";
+import { QuickContact } from "@/components/contact/QuickContact";
+import { getGuideCars } from "@/lib/vehicles/price-guide";
+
+export const revalidate = 60;
 
 export const metadata = createMetadata({
   title: "Self-Drive Car Rental in Dhaka: What You Can Book",
@@ -32,11 +36,15 @@ const faqs: FaqItem[] = [
   },
 ];
 
-export default function SelfDrivePage() {
+export default async function SelfDrivePage() {
+  const cars = await getGuideCars();
+  // The lowest published day rate, so the headline never promises a price the fleet no longer has.
+  const from = cars[0]?.price;
   return (
     <SeoPillarPage
-      title="Self-drive car rental in Dhaka."
-      subtitle="What you can book with us"
+      title={from ? `Same freedom, with a driver, from ৳${from.toLocaleString("en-US")} a day.` : "Same freedom, with a driver."}
+      subtitle="Self-drive car rental in Dhaka"
+      lead={<div className="max-w-3xl"><QuickContact page="self_drive" start="day" id="prices" cars={cars} /></div>}
       description="Our cars come with a driver. You still choose the car, the hours and every stop."
       path="/self-drive-car-rental"
       breadcrumbLabel="Self-drive"

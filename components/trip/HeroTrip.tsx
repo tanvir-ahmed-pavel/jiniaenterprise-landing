@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, X } from "lucide-react";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
+import { WhatsAppSend } from "@/components/brand/WhatsAppSend";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { article, estimate, outstations, places, tripTypes, vehicleClasses, type ClassId } from "@/lib/trip/data";
 import { brief, fmtDate, placeShort } from "@/lib/trip/brief";
@@ -44,11 +45,11 @@ function GlideText({ text }: { text: string }) {
   );
 }
 
-function Slot({ label, display, children, glide }: { label: string; display: string; children: React.ReactNode; glide?: boolean }) {
+function Slot({ label, display, children, glide, mask }: { label: string; display: string; children: React.ReactNode; glide?: boolean; mask?: boolean }) {
   return (
     <span className="jx-slot group/slot relative inline-flex items-baseline whitespace-nowrap" aria-label={label}>
       <span className="relative inline-flex items-baseline gap-1 pb-0.5 text-ink transition-[transform,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/slot:-translate-y-0.5 group-hover/slot:text-forest-soft group-focus-within/slot:-translate-y-0.5">
-        {glide ? <GlideText text={display} /> : <span key={display} className="jx-fade inline-block">{display}</span>}
+        {glide ? <GlideText text={display} /> : <span key={display} className={`jx-fade inline-block ${mask ? "ph-mask" : ""}`}>{display}</span>}
         <ChevronDown className="h-[0.5em] w-[0.5em] self-center text-gold-deep transition-transform duration-300 group-hover/slot:translate-y-[0.12em] group-hover/slot:rotate-180 group-focus-within/slot:rotate-180" strokeWidth={3} />
         {/* the underline: rests gold, sweeps darker from the left on hover */}
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-gold" />
@@ -62,7 +63,7 @@ const overlay = "absolute inset-0 cursor-pointer appearance-none opacity-0";
 
 function PlaceSelect({ label, value, onChange, exclude, outstationOnly, allowOutstation }: { label: string; value: string; onChange: (v: string) => void; exclude?: string; outstationOnly?: boolean; allowOutstation?: boolean }) {
   return (
-    <Slot label={label} display={placeShort(value)}>
+    <Slot label={label} display={placeShort(value)} mask>
       <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={overlay}>
         {!outstationOnly && (
           <optgroup label="Dhaka">
@@ -292,12 +293,12 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
             }
             actions={
               <>
-                <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${whatsappDisplay} (opens WhatsApp)`} className="group flex h-12 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-[#128C4B] ring-1 ring-ink/15 transition-colors hover:bg-[#25D366]/10 hover:ring-[#128C4B]">
+                <WhatsAppSend number={whatsapp} message={waText} aria-label={`WhatsApp ${whatsappDisplay} (opens WhatsApp)`} className="group flex h-12 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-[#128C4B] ring-1 ring-ink/15 transition-colors hover:bg-[#25D366]/10 hover:ring-[#128C4B]">
                   <WhatsAppIcon className="h-[1.1rem] w-[1.1rem]" />
                   <span className="hidden tabular-nums text-ink sm:inline">{whatsappDisplay}</span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-ink/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </a>
-                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("jinia:open-wizard", { detail: { step: req.date ? 3 : 1 } }))} className="group flex h-12 flex-1 items-center justify-between gap-3 rounded-full bg-ink pl-5 pr-1.5 text-sm font-semibold text-paper transition-colors hover:bg-forest-soft lg:flex-none">
+                </WhatsAppSend>
+                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("jinia:open-wizard", { detail: { step: 2 } }))} className="group flex h-12 flex-1 items-center justify-between gap-3 rounded-full bg-ink pl-5 pr-1.5 text-sm font-semibold text-paper transition-colors hover:bg-forest-soft lg:flex-none">
                   Request a quote
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold text-ink transition-transform duration-300 group-hover:translate-x-0.5"><ArrowRight className="h-4 w-4" /></span>
                 </button>

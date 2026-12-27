@@ -14,7 +14,7 @@ import posthog from "posthog-js";
 const bookingSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   phone: z.string().min(10, "Please enter a valid phone number"),
-  email: z.string().email("Please enter a valid email address"),
+  email: z.string().email("Please enter a valid email address").or(z.literal("")),
   vehicle_id: z.string().optional(),
   rental_type: z.string().min(1, "Please select a rental type"),
   pickup_date: z.string().min(1, "Please select a pickup date"),
@@ -375,7 +375,7 @@ export function BookingForm({ preselectedVehicle, vehicles = [] }: BookingFormPr
               {...register("phone")}
             />
           </Field>
-          <Field label="Email" error={errors.email?.message}>
+          <Field label="Email" hint="optional" error={errors.email?.message}>
             <input
               type="email"
               autoComplete="email"

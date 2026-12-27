@@ -4,8 +4,9 @@ import { useId, useState } from "react";
 import { ArrowRight, Check, Loader2, Phone } from "lucide-react";
 import posthog from "posthog-js";
 import { WhatsAppIcon } from "@/components/brand/WhatsApp";
+import { WhatsAppSend } from "@/components/brand/WhatsAppSend";
 import { pushEvent } from "@/lib/analytics/datalayer";
-import { businessIdentity, getTelHref, getWhatsAppHref } from "@/lib/business/identity";
+import { businessIdentity, getTelHref } from "@/lib/business/identity";
 import type { GuideCar } from "@/lib/vehicles/price-guide";
 import { useDesk } from "./DeskStatus";
 import { EMPTY_GUIDE, guideLines, PriceGuide, type Guide } from "./PriceGuide";
@@ -26,12 +27,13 @@ const NOTHING_PICKED = { line: "I need a car with a driver.", hint: "Add a date 
  * The whole of "contact us" in one card. Tap what you need, see the cars that fit with their day rates, and either send it on WhatsApp
  * (no form at all) or leave a phone number for a call back. Nothing but the phone number is ever required.
  *
- * `id="closing"` tells the floating request bar (RequestWizard) to stay away while this card is on screen.
+ * `data-own-request` tells the floating request bar (RequestWizard) to stay away while this card is on screen. `start` opens the card with
+ * a need already chosen, so its prices show at once.
  */
-export function QuickContact({ page, cars }: { page: "contact" | "about"; cars: GuideCar[] }) {
+export function QuickContact({ page, cars, start, id = "closing" }: { page: "contact" | "about" | "home" | "self_drive"; cars: GuideCar[]; start?: string; id?: string }) {
   const uid = useId();
   const desk = useDesk();
-  const [topic, setTopic] = useState<Topic | null>(null);
+  const [topic, setTopic] = useState<Topic | null>(() => TOPICS.find((t) => t.id === start) ?? null);
   const [guide, setGuide] = useState<Guide>(EMPTY_GUIDE);
   const [details, setDetails] = useState("");
   const [phone, setPhone] = useState("");
@@ -43,7 +45,6 @@ export function QuickContact({ page, cars }: { page: "contact" | "about"; cars: 
   const guided = topic !== null && topic.id !== "other";
   const chosen = guided ? guideLines(guide) : [];
   const message = [said.line, ...chosen, details.trim()].filter(Boolean).join("\n");
-  const whatsapp = getWhatsAppHref(`Hi Jinia, ${message}`);
 
   const track = (event: string, extra: Record<string, unknown> = {}) => {
     const data = { source: `${page}_page`, topic: topic?.id ?? "none", people: (guided && guide.group) || "none", car: (guided && guide.car?.name) || "none", ...extra };
@@ -97,7 +98,7 @@ export function QuickContact({ page, cars }: { page: "contact" | "about"; cars: 
   };
 
   return (
-    <div id="closing" className="scroll-mt-24 rounded-[2rem] bg-tile-sage p-5 text-ink sm:p-8" data-test="quick-contact">
+    <div id={id} data-own-request className="scroll-mt-24 rounded-[2rem] bg-tile-sage p-5 text-ink sm:p-8" data-test="quick-contact">
       <fieldset>
         <legend className="font-heading text-xl font-semibold tracking-[-0.03em] sm:text-2xl">What do you need?</legend>
         <div className="mt-3 flex flex-wrap gap-2 sm:mt-4">
@@ -132,16 +133,15 @@ export function QuickContact({ page, cars }: { page: "contact" | "about"; cars: 
 
       {/* Stays in reach while the price guide above it grows. */}
       <div className="sticky bottom-0 z-10 -mx-5 bg-gradient-to-t from-tile-sage from-80% to-transparent px-5 pb-3 pt-4 sm:-mx-8 sm:px-8">
-        <a
-          href={whatsapp}
-          target="_blank"
-          rel="noopener noreferrer"
+        <WhatsAppSend
+          number={businessIdentity.whatsapp}
+          message={`Hi Jinia, ${message}`}
           data-renta-cta="contact_whatsapp"
-          onClick={() => track("whatsapp_clicked", { has_details: Boolean(details.trim()) })}
+          onSend={() => track("whatsapp_clicked", { has_details: Boolean(details.trim()) })}
           className="flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-ink px-6 text-base font-semibold text-paper transition-colors hover:bg-forest-soft"
         >
           <WhatsAppIcon className="h-5 w-5" /> Send on WhatsApp
-        </a>
+        </WhatsAppSend>
       </div>
 
       <div className="mt-3 border-t border-ink/15 pt-5">
@@ -149,7 +149,7 @@ export function QuickContact({ page, cars }: { page: "contact" | "about"; cars: 
           <div role="status" className="flex items-start gap-4">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white"><Check className="h-5 w-5" /></span>
             <div>
-              <p className="font-heading text-xl font-semibold tracking-[-0.03em]">Got it. We will call {phone.trim()}.</p>
+              <p className="font-heading text-xl font-semibold tracking-[-0.03em]">Got it. We will call <span className="ph-mask">{phone.trim()}</span>.</p>
               <p className="mt-1 text-sm leading-relaxed text-ink/70">
                 {desk && !desk.open ? `The office opens ${desk.opens}. In a hurry? Send it on WhatsApp too.` : "Keep your phone close. Wrong number? "}
                 <button type="button" onClick={() => setState("idle")} className="min-h-11 pl-1 font-semibold underline underline-offset-4">Change it</button>

@@ -52,8 +52,8 @@ export async function POST(request: Request) {
       source,
     };
 
-    // A dated request is a booking: book it natively.
-    if (start_date && !bookingProblem(booking)) {
+    // A dated request is a booking: book it natively. Someone who asked for a call gets a call.
+    if (start_date && !callback && !bookingProblem(booking)) {
       try {
         await createBookingRequest(booking, { headers });
         return NextResponse.json({ success: true, message: "Inquiry submitted successfully" }, { status: 200 });

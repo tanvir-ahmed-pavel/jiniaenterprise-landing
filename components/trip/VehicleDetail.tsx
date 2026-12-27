@@ -50,7 +50,7 @@ export function VehicleActions({ v, whatsapp, phone }: { v: StoreVehicle; whatsa
   const plan = () => {
     if (!chosen) chooseModel({ id: v.id, slug: v.slug, name: clean(v.name), image: v.cutout?.side ?? v.fallback ?? undefined, classId: c?.id });
     // Open the request panel here, with this car, instead of leaving the page.
-    window.setTimeout(() => window.dispatchEvent(new CustomEvent("jinia:open-wizard", { detail: { step: req.date ? 3 : 1 } })), 60);
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent("jinia:open-wizard", { detail: { step: req.date ? 2 : 1 } })), 60);
   };
   const msg = `Hi Jinia Enterprise, I would like a quote for the ${clean(v.name)} with driver.`;
   return (

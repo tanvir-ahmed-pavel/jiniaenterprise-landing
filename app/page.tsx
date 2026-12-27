@@ -7,6 +7,8 @@ import { createMetadata } from "@/lib/seo/metadata";
 import { siteFaqs } from "@/content/faqs";
 import { getFleetRows, toStoreVehicles } from "@/lib/vehicles/store";
 import { classFloor, vehicleClasses, type ClassId } from "@/lib/trip/data";
+import { QuickContact } from "@/components/contact/QuickContact";
+import { getGuideCars } from "@/lib/vehicles/price-guide";
 import { RequestProvider } from "@/components/trip/RequestProvider";
 import { Convoy } from "@/components/trip/Convoy";
 import { HeroTrip, type HeroCar } from "@/components/trip/HeroTrip";
@@ -96,7 +98,7 @@ const stats = [
 ];
 
 export default async function Home() {
-  const [rows, activeClients] = await Promise.all([getFleetRows(), getClients()]);
+  const [rows, activeClients, guideCars] = await Promise.all([getFleetRows(), getClients(), getGuideCars()]);
   const clients = activeClients.length > 0 ? activeClients.map((c) => ({ name: c.name, type: c.type as string })) : corporateClients;
 
   const floors = Object.fromEntries(vehicleClasses.map((c) => [c.id, classFloor(c, rows)])) as Record<ClassId, number | null>;
@@ -130,6 +132,17 @@ export default async function Home() {
 
         {/* 1 ── Trip builder */}
         <div id="plan"><HeroTrip floors={floors} whatsapp={siteConfig.whatsapp} heroCars={heroCars} /></div>
+
+        {/* Prices, right after the planner: most visitors never scroll further than this. */}
+        <section className="bg-white py-14 sm:py-24">
+          <div className="container grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-14">
+            <div className="lg:col-span-5 lg:pt-6">
+              <h2 className="type-display font-heading text-[clamp(2.6rem,5.5vw,5rem)]">See the <span className="type-accent text-gold-deep">price.</span></h2>
+              <p className="mt-4 max-w-sm text-base text-ink/70">Tap how many people are coming. You see the cars that fit and their day rates, every one with a driver.</p>
+            </div>
+            <div className="min-w-0 lg:col-span-7"><QuickContact page="home" start="day" id="prices" cars={guideCars} /></div>
+          </div>
+        </section>
 
         {/* 2 ── Velocity marquee */}
         <section aria-label="Services" className="border-y border-ink/10 bg-white py-6 sm:py-8">
@@ -251,7 +264,7 @@ export default async function Home() {
                 <h2 className="type-display mt-4 font-heading text-[clamp(4.5rem,14vw,12rem)] leading-[0.85]">Let’s <span className="type-accent text-gold-deep">go.</span></h2>
               </div>
               <div className="lg:col-span-5 lg:pb-4">
-                <p className="max-w-sm text-base text-ink/65">Tell us the trip in four taps. A person replies with one fixed price, usually inside the hour. No deposit to ask.</p>
+                <p className="max-w-sm text-base text-ink/65">Tell us the trip in three taps, or just message us. A person replies with one fixed price, usually inside the hour. No deposit to ask.</p>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <Magnetic strength={0.25}><OpenTrip /></Magnetic>
                   <a href={`https://wa.me/${siteConfig.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${whatsappDisplay} (opens WhatsApp)`} className="group inline-flex h-14 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-ink/20 transition-colors hover:bg-white">
