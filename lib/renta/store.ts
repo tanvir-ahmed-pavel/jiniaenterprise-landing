@@ -1,5 +1,6 @@
 import { createStore, type Store } from "./renta-store";
 import { serverStore } from "./config";
+import { storeFetch } from "./media";
 
 /**
  * The Renta Online Store this site reads its content from and books into (Renta > Online store).
@@ -16,7 +17,7 @@ let cached: Store | null | undefined;
 export function rentaStore(): Store | null {
   if (cached !== undefined) return cached;
   const { baseUrl, key } = serverStore();
-  cached = createStore({ baseUrl, key, fetchOptions: { next: { revalidate: 300, tags: [RENTA_TAG] } } });
+  cached = createStore({ baseUrl, key, fetch: storeFetch(baseUrl), fetchOptions: { next: { revalidate: 300, tags: [RENTA_TAG] } } });
   return cached;
 }
 
