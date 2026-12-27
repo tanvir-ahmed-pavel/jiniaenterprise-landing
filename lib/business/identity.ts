@@ -38,9 +38,9 @@ export const businessIdentity: BusinessIdentity = {
   legalName: "Jinia Enterprise",
   brandName: "Jinia Enterprise",
   url: "https://jiniaenterprise.com",
-  phone: "+88 01716 633445",
-  phoneSecondary: "+88 01976 633445",
-  phoneLandline: "+88 02 989 9500",
+  phone: "+880 1716 633445",
+  phoneSecondary: "+880 1976 633445",
+  phoneLandline: "+880 2 989 9500",
   whatsapp: "8801716633445",
   email: "jiniaenterprise.com@gmail.com",
   address: {
@@ -58,9 +58,7 @@ export const businessIdentity: BusinessIdentity = {
   priceRange: "$$",
   paymentMethods: ["Visa", "Mastercard", "American Express", "bKash", "Cash"],
   openingHours: [
-    "Mo-Th 09:00-20:00",
-    "Sa-Su 09:00-20:00",
-    "Fr 10:00-18:00",
+    "Mo-Su 09:00-22:00",
   ],
   sameAs: [
     "https://facebook.com/jiniaenterprise",

@@ -51,7 +51,7 @@ export const locations: LocationPage[] = [
       {
         question: "Where is Jinia Enterprise located in Gulshan?",
         answer:
-          "The head office is at 40/2, Unicorn Plaza (Level-2), Shop-9,10, Gulshan, Dhaka 1212. Call +88 01716 633445 or WhatsApp to confirm pickup timing from your Gulshan address.",
+          "The head office is at 40/2, Unicorn Plaza (Level-2), Shop-9,10, Gulshan, Dhaka 1212. Call +880 1716 633445 or WhatsApp to confirm pickup timing from your Gulshan address.",
       },
       {
         question: "Can I book a car for meetings only within Gulshan and Banani?",
@@ -65,6 +65,7 @@ export const locations: LocationPage[] = [
       },
     ],
     relatedPaths: [
+      "/embassy-delegation-transport",
       "/car-rental-dhaka",
       "/airport-car-rental",
       "/corporate-car-rental",
@@ -316,7 +317,7 @@ export const locations: LocationPage[] = [
       {
         question: "How do I get a quote for Mohammadpur service?",
         answer:
-          "Call or WhatsApp +88 01716 633445, or use the booking form. Include pickup address, date, duration, and passenger count.",
+          "Call or WhatsApp +880 1716 633445, or use the booking form. Include pickup address, date, duration, and passenger count.",
       },
     ],
     relatedPaths: [
@@ -371,6 +372,7 @@ export const locations: LocationPage[] = [
       },
     ],
     relatedPaths: [
+      "/embassy-delegation-transport",
       "/corporate-car-rental",
       "/airport-car-rental",
       "/vehicles",

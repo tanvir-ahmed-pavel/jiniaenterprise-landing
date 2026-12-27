@@ -6,11 +6,12 @@ import { createMetadata } from "@/lib/seo/metadata";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OpenWizardButton } from "@/components/wizard/OpenWizardButton";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
+import { PillLinks, ProseSections } from "@/components/seo/ContentPageShell";
 
 export const metadata = createMetadata({
   title: "Car Rental Services in Dhaka",
   description:
-    "Daily, monthly, corporate, chauffeur, bus rental, and airport transfer services in Dhaka from Jinia Enterprise.",
+    "Every way to rent a car or bus with driver in Dhaka: by the day, by the month, for the airport, for staff, for events and for trips across Bangladesh.",
   path: "/services",
 });
 
@@ -34,6 +35,28 @@ const serviceLinks: Record<string, string> = {
   "Microbus & AC Bus Rental": "/car-rental-bangladesh",
   "24/7 Roadside Assistance": "/contact",
 };
+
+/** The five service guides. Without these links nothing on the site points to them. */
+const serviceGuides = [
+  { href: "/services/airport-transfer", label: "Airport transfer" },
+  { href: "/services/corporate-transport", label: "Corporate and staff transport" },
+  { href: "/embassy-delegation-transport", label: "Embassy and delegation transport" },
+  { href: "/services/event-transport", label: "Event transport" },
+  { href: "/services/tourist-transport", label: "Tourist trips" },
+  { href: "/services/wedding-car-rental", label: "Wedding cars" },
+];
+
+/** Plain guidance for visitors who are not sure which service they need. */
+const choosingSections = [
+  {
+    heading: "Which service fits your trip?",
+    body: "For one busy day in the city, book a car with driver by the day. The car stays with you between stops. For a flight, book an airport pickup or drop and send the flight number so the driver can follow delays.\n\nIf you need a car on most working days, a monthly rental is simpler than booking each day. For a team, a conference or a wedding party, one microbus or coach often does the work of three cars.",
+  },
+  {
+    heading: "What to send for a price",
+    body: "The date, the pickup point, where you are going, how many people and how many bags. For a company booking, add the billing name. The quote sets out the car, the hours, fuel, tolls and overtime before you agree to anything.",
+  },
+];
 
 const tints = ["bg-tile-sand", "bg-tile-mist", "bg-tile-sage", "bg-tile-stone", "bg-tile-butter"];
 
@@ -62,7 +85,7 @@ export default function ServicesPage() {
   return (
     <div className="overflow-x-clip bg-white text-ink">
       <PageHeader
-        title="What we run."
+        title="Car rental services in Dhaka."
         subtitle="Services"
         description="Daily and monthly chauffeur hire, corporate fleets, airport movement, and group transport — arranged by a desk that answers."
         breadcrumbs={[{ label: "Services" }]}
@@ -126,6 +149,14 @@ export default function ServicesPage() {
                 </span>
               </Link>
             ))}
+          </div>
+
+          <div className="mt-16">
+            <ProseSections sections={choosingSections} />
+          </div>
+
+          <div className="mt-14">
+            <PillLinks links={serviceGuides} title="Service guides" />
           </div>
         </div>
       </section>

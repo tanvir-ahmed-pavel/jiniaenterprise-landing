@@ -106,10 +106,22 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     return Math.ceil(words / wordsPerMinute);
   };
 
-  // Helper to format inline bold formatting **text**
+  // Inline formatting: **bold** and [links to our own pages](/path)
   const formatInlineText = (text: string) => {
-    const parts = text.split(/(\*\*.*?\*\*)/g);
+    const parts = text.split(/(\*\*.*?\*\*|\[[^\]]+\]\(\/(?!\/)[^)\s]*\))/g);
     return parts.map((part, i) => {
+      const link = part.match(/^\[([^\]]+)\]\((\/(?!\/)[^)\s]*)\)$/);
+      if (link) {
+        return (
+          <Link
+            key={i}
+            href={link[2]}
+            className="font-semibold text-ink underline decoration-gold decoration-2 underline-offset-4"
+          >
+            {link[1]}
+          </Link>
+        );
+      }
       if (part.startsWith("**") && part.endsWith("**")) {
         return (
           <strong key={i} className="font-semibold text-ink">
@@ -341,7 +353,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   <ArrowUpRight className="h-3.5 w-3.5 text-ink/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
               </div>
-              <p className="mt-5 text-xs text-ink/50">The desk is open 24/7. No deposit to ask.</p>
+              <p className="mt-5 text-xs text-ink/50">The desk is open 9am–10pm, every day. No deposit to ask.</p>
             </div>
           </aside>
         </div>

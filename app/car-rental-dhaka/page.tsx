@@ -3,9 +3,9 @@ import { SeoPillarPage } from "@/components/seo/SeoPillarPage";
 import { siteFaqs } from "@/lib/seo/content";
 
 export const metadata = createMetadata({
-  title: "Car Rental in Dhaka with Driver",
+  title: "Rent a Car in Dhaka: Sedans, SUVs, Microbuses",
   description:
-    "Chauffeur-driven car rental across Dhaka for daily commute, corporate travel, and outstation trips. Request a quote from Jinia Enterprise.",
+    "Rent a car in Dhaka with a driver: sedans, SUVs, microbuses and AC coaches for the day, the airport or the month. Pickup from Gulshan, Banani, Uttara and more.",
   path: "/car-rental-dhaka",
   keywords: [
     "car rental Dhaka",
@@ -57,6 +57,10 @@ export default function CarRentalDhakaPage() {
         { href: "/airport-car-rental", label: "Airport transfer" },
         { href: "/corporate-car-rental", label: "Corporate rental" },
         { href: "/vehicles", label: "View fleet" },
+        { href: "/locations/gulshan", label: "Gulshan" },
+        { href: "/locations/banani", label: "Banani" },
+        { href: "/locations/uttara", label: "Uttara" },
+        { href: "/locations", label: "All areas" },
         { href: "/faq", label: "FAQ" },
       ]}
     />

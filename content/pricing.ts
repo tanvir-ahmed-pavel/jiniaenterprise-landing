@@ -28,15 +28,15 @@ export type PricingPageContent = {
 /** Only vehicles that already declare starting_price in lib/config.ts sampleVehicles */
 export const indicativeFromPrices: IndicativeVehiclePrice[] = [
   {
-    name: "Hyundai H1",
-    slug: "hyundai-h1",
-    startingPriceBdt: 4500,
+    name: "Hyundai H1 (2017-18)",
+    slug: "hyundai-h1-new",
+    startingPriceBdt: 7000,
     priceLabel: "per day",
   },
   {
-    name: "Hyundai H1 (New)",
-    slug: "hyundai-h1-new",
-    startingPriceBdt: 6000,
+    name: "Hyundai H1 (2019-20)",
+    slug: "hyundai-h1",
+    startingPriceBdt: 8000,
     priceLabel: "per day",
   },
   {
@@ -68,7 +68,7 @@ export const pricingPage: PricingPageContent = {
   ],
   indicativeFromPrices,
   priceDisclaimer:
-    "The BDT figures below are indicative starting points taken from our published fleet samples (Hyundai H1 from ৳4,500/day, H1 New from ৳6,000/day, Toyota Alphard from ৳12,000/day, Toyota Allion from ৳3,500/day). They are not guaranteed final prices. Fuel, overtime, outstation distance, night duty, waiting, and date-specific availability can change the total. Always request a quote for your dates.",
+    "The BDT figures below are indicative starting points taken from our published fleet samples (Hyundai H1 from ৳7,000/day, varying by model year, Toyota Alphard from ৳12,000/day, Toyota Allion from ৳3,500/day). They are not guaranteed final prices. Fuel, overtime, outstation distance, night duty, waiting, and date-specific availability can change the total. Always request a quote for your dates.",
   factorsAffectingPrice: [
     "Vehicle class and specific unit availability on your date",
     "Trip type: airport transfer, in-city day hire, or outstation highway journey",
@@ -83,7 +83,7 @@ export const pricingPage: PricingPageContent = {
     "Parking, tolls, or access fees where they apply and are not absorbed in the package",
   ],
   howToGetAQuote: [
-    "Call or WhatsApp +88 01716 633445, or email jiniaenterprise.com@gmail.com.",
+    "Call or WhatsApp +880 1716 633445, or email jiniaenterprise.com@gmail.com.",
     "Use the website booking form with pickup area, dates, and passenger count.",
     "Mention vehicle preference if you have one (e.g. Allion, H1, Alphard).",
     "State whether fuel should be included and if the trip leaves Dhaka.",
@@ -91,7 +91,7 @@ export const pricingPage: PricingPageContent = {
   ],
   whatWeDoNotPublish: [
     "A single fixed price that covers every Dhaka route and hour combination",
-    "Fabricated “average customer savings” or discount badges without a real offer",
+    "“Average savings” figures or discount badges without a real offer",
     "Guaranteed lowest-price claims against unnamed competitors",
     "Outstation package totals without knowing days, vehicle, and overnight needs",
   ],
