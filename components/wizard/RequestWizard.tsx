@@ -193,7 +193,7 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
     let endIn = false;
     let scrolled = false;
     let nearEnd = false;
-    const update = () => setShow(plan ? !planIn && !endIn : scrolled && !nearEnd);
+    const update = () => setShow(plan ? !planIn && !endIn : scrolled && !nearEnd && !endIn);
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (e.target === plan) planIn = e.isIntersecting;

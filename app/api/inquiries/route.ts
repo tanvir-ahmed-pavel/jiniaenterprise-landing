@@ -16,24 +16,25 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     const {
-      name,
       phone,
-      email,
       rental_type,
       start_date,
       end_date,
-      message,
       vehicle_id,
       vehicle_name,
       pickup_location,
       destination,
+      callback = false,
       source = "contact_page",
     } = body;
 
-    // Validate required fields
-    if (!name || !phone || !email || !message) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    // A phone number is all we need to answer someone. Everything else helps, and is optional.
+    if (typeof phone !== "string" || !/^\+?\d{7,15}$/.test(phone.replace(/[\s\-()]/g, ""))) {
+      return NextResponse.json({ error: "Enter a valid phone number" }, { status: 400 });
     }
+    const name = String(body.name ?? "").trim() || "Website visitor";
+    const email = String(body.email ?? "").trim();
+    const message = String(body.message ?? "").trim() || "Please contact me about a car.";
 
     const headers = new Headers(request.headers);
     const booking = {
@@ -66,10 +67,10 @@ export async function POST(request: Request) {
     const vehicle = vehicle_id ? await getVehicle(String(vehicle_id)) : null;
     const { reference } = await store.lead(
       {
-        type: source === "hero_widget" || source === "home_booking_rail" ? "quote" : "inquiry",
+        type: callback ? "callback" : source === "hero_widget" || source === "home_booking_rail" ? "quote" : "inquiry",
         name,
         phone,
-        email,
+        email: email || undefined,
         message,
         listing: vehicle?.slug,
         locale: "en",
