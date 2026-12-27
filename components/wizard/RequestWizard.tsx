@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, ArrowUpRight, CarFront, Check, Minus, Phone, Plus, X } from "lucide-react";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
+import { WhatsAppSend } from "@/components/brand/WhatsAppSend";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fmtClock, outstations, places, tripTypes, vehicleClasses, type ClassId, type TripTypeId } from "@/lib/trip/data";
@@ -38,21 +39,25 @@ type State = {
   pax: number;
   name: string;
   phone: string;
-  email: string;
   note: string;
 };
 
-const START: State = { type: "transfer", from: "dac", to: "gulshan", cls: "sedan", model: null, hour: 9, date: "", count: 1, pax: 1, name: "", phone: "", email: "", note: "" };
-const STEPS = ["What do you need?", "Where and when?", "Which car?", "Your details"];
+const START: State = { type: "transfer", from: "dac", to: "gulshan", cls: "sedan", model: null, hour: 9, date: "", count: 1, pax: 1, name: "", phone: "", note: "" };
+const STEPS = ["What do you need?", "Where and when?", "Your number"];
+const LAST = STEPS.length - 1;
+const PHONE = /^\+?\d{7,15}$/;
 
 function todayDhaka() {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
 }
 
-const shortStep = ["Trip", "Where & when", "Car", "Details"];
+const shortStep = ["Trip", "Where & when", "Your number"];
 
 /** The planner's trip types mapped onto the bookings table's rental_type. */
 const RENTAL: Record<TripTypeId, string> = { transfer: "airport", day: "daily", monthly: "monthly", delegation: "corporate", outstation: "daily" };
+
+/** A place from our list by its id; a typed address stays out of analytics. */
+const listed = (place: string) => (placeName(place) !== place ? place : "typed");
 
 function addDays(iso: string, days: number) {
   const d = new Date(`${iso}T00:00:00`);
@@ -74,14 +79,16 @@ function returnDate(type: TripTypeId, date: string, count: number) {
 /**
  * The request dock: one floating element for the whole site. Closed, it is a
  * slim bar with the current request and a quote button. Edit it and the same
- * bar grows upward into four short steps, keeping its bottom row as the
- * footer (live summary, back, next or send). Close it and it folds back down.
+ * bar grows upward into three short steps, keeping its bottom row as the
+ * footer (WhatsApp, back, next or send). Only the phone number is required:
+ * the car can be changed from the last step, and everything else can wait. Close it and it folds back down.
  * It shares the trip request with the home planner and the fleet pages.
  */
 export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: string }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
+  const [picking, setPicking] = useState(false); // choosing the car, from the last step
   const [s, setS] = useState<State>(START);
   const [touched, setTouched] = useState(false);
   const [min, setMin] = useState("");
@@ -163,7 +170,8 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
     void loadFleet();
     opener.current = document.activeElement as HTMLElement | null;
     setMin(todayDhaka());
-    setStep(start);
+    setStep(Math.min(Math.max(start, 0), LAST));
+    setPicking(false);
     setSent(false);
     setErr("");
     setTouched(true);
@@ -188,21 +196,23 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
   // closing section are both out of view; elsewhere, after the header.
   useEffect(() => {
     const plan = document.getElementById("plan");
-    const end = document.getElementById("closing");
+    // The closing section and every card that takes a request itself.
+    const own = [...document.querySelectorAll("#closing, [data-own-request]")];
+    const ownIn = new Set<Element>();
     let planIn = !!plan;
-    let endIn = false;
     let scrolled = false;
     let nearEnd = false;
-    const update = () => setShow(plan ? !planIn && !endIn : scrolled && !nearEnd && !endIn);
+    const update = () => setShow(plan ? !planIn && !ownIn.size : scrolled && !nearEnd && !ownIn.size);
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (e.target === plan) planIn = e.isIntersecting;
-        if (e.target === end) endIn = e.isIntersecting;
+        else if (e.isIntersecting) ownIn.add(e.target);
+        else ownIn.delete(e.target);
       }
       update();
     }, { threshold: 0.05 });
     if (plan) io.observe(plan);
-    if (end) io.observe(end);
+    own.forEach((el) => io.observe(el));
     const onScroll = () => {
       scrolled = window.scrollY > 480;
       nearEnd = window.innerHeight + window.scrollY > document.body.scrollHeight - 520;
@@ -247,6 +257,8 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
 
   const t = tripTypes.find((x) => x.id === s.type)!;
   const cls = vehicleClasses.find((c) => c.id === s.cls)!;
+  // "Any sedan", but "Any SUV"
+  const anyCar = `Any ${cls.label === cls.label.toUpperCase() ? cls.label : cls.label.toLowerCase()}`;
   const destinations = s.type === "outstation" ? outstations.map((o) => ({ id: o.id, label: o.label })) : places.map((p) => ({ id: p.id, label: p.label }));
 
   const chooseType = (type: TripTypeId) => {
@@ -261,26 +273,35 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
 
   const input = { ...s, modelName: s.model?.name };
   useEffect(() => {
-    if (open) pushEvent("wizard_step", { step: step + 1, step_name: STEPS[step] });
+    if (!open) return;
+    pushEvent("wizard_step", { step: step + 1, step_name: STEPS[step] });
+    posthog.capture("request_form_step", { step: step + 1, step_name: STEPS[step] });
   }, [open, step]);
 
-  const waClick = () => pushEvent("whatsapp_click", { method: "dock", trip_type: s.type });
+  const waClick = () => {
+    pushEvent("whatsapp_click", { method: "dock", trip_type: s.type });
+    posthog.capture("whatsapp_clicked", { source: open ? "request_form" : "dock", step: sent ? "sent" : open ? step + 1 : 0, trip_type: s.type });
+  };
 
-  const detailsOk = s.name.trim().length >= 2 && s.phone.replace(/\D/g, "").length >= 10 && /^\S+@\S+\.\S+$/.test(s.email.trim());
-  const canNext = step !== 1 || (!!s.date && !!s.from.trim() && !!s.to.trim());
 
-  const submit = async () => {
-    if (!detailsOk || sending) return;
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (sending) return;
+    if (!PHONE.test(s.phone.replace(/[\s\-()]/g, ""))) {
+      setErr("Please check the phone number.");
+      panel.current?.querySelector<HTMLElement>("input[type=tel]")?.focus();
+      return;
+    }
     setSending(true);
     setErr("");
     try {
-      const res = await fetch("/api/bookings", {
+      // A booking needs a date. Without one it goes to the desk as a quote request, with the same message.
+      const res = await fetch(s.date ? "/api/bookings" : "/api/inquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: s.name.trim(),
           phone: s.phone.trim(),
-          email: s.email.trim(),
           vehicle_id: s.model?.id ?? null,
           vehicle_slug: s.model?.slug ?? null,
           vehicle_name: s.model?.name ?? cls.label,
@@ -304,9 +325,10 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
         passenger_count: s.pax,
         trip_count: s.count,
         has_selected_vehicle: Boolean(s.model?.id),
+        has_date: Boolean(s.date),
       });
       setSent(true);
-      pushEvent("generate_lead", { method: "booking_wizard", trip_type: s.type, vehicle_class: s.cls, from: s.from, to: s.to, passengers: s.pax });
+      pushEvent("generate_lead", { method: "booking_wizard", trip_type: s.type, vehicle_class: s.cls, from: listed(s.from), to: listed(s.to), passengers: s.pax });
     } catch {
       setErr("That did not go through. Please try again, send it on WhatsApp, or call the desk.");
     } finally {
@@ -314,7 +336,8 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
     }
   };
 
-  const waHref = `https://wa.me/${whatsapp}?text=${encodeURIComponent(brief(input))}`;
+  // Until something is chosen, the message claims nothing.
+  const waMessage = (open ? step === 0 : !touched) ? "Hi Jinia, I need a car with a driver." : brief(input);
   const visible = open || (show && overlays === 0);
   const image = s.model?.image ?? cls.image;
 
@@ -339,7 +362,7 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
         {/* Steps: grow out of the bar */}
         <div className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
           <div className="min-h-0 overflow-hidden">
-            <div className="flex max-h-[calc(92dvh-5rem)] flex-col sm:max-h-[calc(88dvh-5rem)]">
+            <div className="flex max-h-[calc(94dvh-9rem)] flex-col sm:max-h-[calc(90dvh-9rem)]">
               {/* Header: the car you're asking for, on its tint, with the trip so far. */}
               <div className="relative shrink-0 overflow-hidden transition-[background-color] duration-700" style={{ backgroundImage: `linear-gradient(180deg, color-mix(in oklch, ${cls.tint} 66%, transparent), color-mix(in oklch, ${cls.tint} 34%, transparent) 62%, transparent)` }}
                 onPointerDown={(e) => { dragY.current = e.clientY; }}
@@ -354,10 +377,10 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
                 </div>
                 <div className="grid grid-cols-[minmax(0,1fr)_44%] items-end gap-2 px-5 pb-3 sm:px-6">
                   <div className="min-w-0 pb-2">
-                    <p className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-ink/50">{sent ? "Sent to the desk" : `Step ${step + 1} of 4`}</p>
-                    <h2 className="type-display mt-1 font-heading text-[1.7rem] leading-[1.05]">{sent ? "All set." : STEPS[step]}</h2>
-                    <p className="mt-2 truncate text-xs font-semibold text-ink/70">{s.model?.name ?? `Any ${cls.label.toLowerCase()}`} · {cls.seats}</p>
-                    <p className="truncate text-xs text-ink/55">{placeShortName(s.from)} → {placeShortName(s.to)}{s.date ? ` · ${fmtDate(s.date)}` : ""}</p>
+                    <p className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-ink/50">{sent ? "Sent to the desk" : `Step ${step + 1} of ${STEPS.length}`}</p>
+                    <h2 className="type-display mt-1 font-heading text-[1.7rem] leading-[1.05]">{sent ? "All set." : picking ? "Which car?" : STEPS[step]}</h2>
+                    <p className="mt-2 truncate text-xs font-semibold text-ink/70">{s.model?.name ?? anyCar} · {cls.seats}</p>
+                    <p className="ph-mask truncate text-xs text-ink/55">{placeShortName(s.from)} → {placeShortName(s.to)}{s.date ? ` · ${fmtDate(s.date)}` : ""}</p>
                   </div>
                   <span className="relative -mr-3 block aspect-[3/2]">
                     <Image key={image} src={image} alt="" fill sizes="220px" className="jx-car-in object-contain object-bottom" />
@@ -387,7 +410,7 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
                     <PlaceField label="Pick-up" value={s.from} options={places.map((p) => ({ id: p.id, label: p.label }))} onChange={(from) => set({ from })} placeholder="Hotel, house and road, or a landmark" />
                     <PlaceField label={s.type === "outstation" ? "Destination" : s.type === "day" || s.type === "monthly" ? "Mostly around" : "Drop-off"} value={s.to} options={destinations} onChange={(to) => set({ to })} placeholder={s.type === "outstation" ? "Town or resort" : "Area, address or landmark"} />
                     <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
-                      <Field label="Date">
+                      <Field label="Date (if you know it)">
                         <input type="date" min={min || undefined} value={s.date} onChange={(e) => set({ date: e.target.value })} className="wz-input wz-date" />
                       </Field>
                       <Field label="Leave around">
@@ -400,7 +423,7 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
                   </div>
                 )}
 
-                {step === 2 && (
+                {picking && (
                   <div>
                     <p className="mb-2 text-xs font-semibold text-ink/60">Type</p>
                     <div role="radiogroup" aria-label="Vehicle class" className="scrollbar-none -mx-5 flex gap-1.5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
@@ -424,7 +447,7 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
                         <button type="button" role="radio" aria-checked={!s.model} onClick={() => set({ model: null })} className="flex w-full items-center gap-3 py-2.5 text-left">
                           <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded-lg bg-paper-deep text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-ink/50">Any</span>
                           <span className="min-w-0 flex-1">
-                            <span className={`block text-sm ${!s.model ? "font-semibold" : ""}`}>Any {cls.label.toLowerCase()}</span>
+                            <span className={`block text-sm ${!s.model ? "font-semibold" : ""}`}>{anyCar}</span>
                             <span className="block text-xs text-ink/50">The desk picks the best available</span>
                           </span>
                           <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ring-1 ${!s.model ? "bg-ink text-paper ring-ink" : "ring-ink/25"}`}>{!s.model && <Check className="h-3 w-3" />}</span>
@@ -453,42 +476,38 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
                   </div>
                 )}
 
-                {step === 3 && !sent && (
-                  <div className="grid gap-4">
-                    <Field label="Your name">
-                      <input value={s.name} onChange={(e) => set({ name: e.target.value })} autoComplete="name" required className="wz-input" />
+                {step === LAST && !picking && !sent && (
+                  <form id="jx-request" noValidate onSubmit={submit} className="grid gap-4">
+                    <Field label="Phone or WhatsApp">
+                      <input type="tel" value={s.phone} onChange={(e) => { set({ phone: e.target.value }); if (err) setErr(""); }} autoComplete="tel" inputMode="tel" placeholder="Your phone number" aria-invalid={err ? true : undefined} aria-describedby={err ? "jx-request-problem" : undefined} required className="wz-input" />
                     </Field>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <Field label="Phone or WhatsApp">
-                        <input type="tel" value={s.phone} onChange={(e) => set({ phone: e.target.value })} autoComplete="tel" inputMode="tel" placeholder="+880…" required className="wz-input" />
-                      </Field>
-                      <Field label="Email">
-                        <input type="email" value={s.email} onChange={(e) => set({ email: e.target.value })} autoComplete="email" required className="wz-input" />
-                      </Field>
-                    </div>
+                    {err && <p id="jx-request-problem" role="alert" className="-mt-2 text-sm font-medium text-[oklch(0.5_0.15_30)]">{err}</p>}
+                    <Field label="Name (optional)">
+                      <input value={s.name} onChange={(e) => set({ name: e.target.value })} autoComplete="name" maxLength={120} className="wz-input" />
+                    </Field>
                     <Field label="Anything else (optional)">
-                      <textarea value={s.note} onChange={(e) => set({ note: e.target.value })} rows={2} placeholder="Flight number, stops, luggage, child seat…" className="wz-input resize-none py-3" />
+                      <textarea value={s.note} onChange={(e) => set({ note: e.target.value })} rows={2} placeholder="Flight number, stops, luggage, child seat…" className="wz-input resize-none py-3!" />
                     </Field>
                     <div className="rounded-2xl p-4" style={{ backgroundColor: `color-mix(in oklch, ${cls.tint} 58%, transparent)` }}>
-                      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-                        <dt className="text-ink/55">Trip</dt><dd className="font-semibold">{t.label}{t.count ? ` · ${s.count} ${s.count === 1 ? t.count.unit[0] : t.count.unit[1]}` : ""}</dd>
-                        <dt className="text-ink/55">Route</dt><dd className="font-semibold">{placeName(s.from)} → {placeName(s.to)}</dd>
-                        <dt className="text-ink/55">When</dt><dd className="font-semibold">{fmtDate(s.date)}, {fmtClock(s.hour * 60)}</dd>
-                        <dt className="text-ink/55">Car</dt><dd className="font-semibold">{s.model?.name ?? cls.label} · {s.pax} {s.pax === 1 ? "passenger" : "passengers"}</dd>
+                      <dl className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 text-sm">
+                        <SumRow label="Trip" onChange={() => setStep(0)}>{t.label}{t.count ? ` · ${s.count} ${s.count === 1 ? t.count.unit[0] : t.count.unit[1]}` : ""}</SumRow>
+                        <SumRow label="Route" onChange={() => setStep(1)}>{placeName(s.from)} → {placeName(s.to)}</SumRow>
+                        <SumRow label="When" onChange={() => setStep(1)}>{s.date ? `${fmtDate(s.date)}, ${fmtClock(s.hour * 60)}` : "Date to confirm"}</SumRow>
+                        <SumRow label="Car" onChange={() => setPicking(true)}>{s.model?.name ?? anyCar} · {s.pax} {s.pax === 1 ? "passenger" : "passengers"}</SumRow>
                       </dl>
                     </div>
-                    {err ? <p role="alert" className="text-sm font-medium text-[oklch(0.5_0.15_30)]">{err}</p> : <p className="text-xs text-ink/50">Nothing is charged. The desk replies with one fixed price, usually inside the hour.</p>}
-                  </div>
+                    <p className="text-xs text-ink/60">Nothing is charged. The desk replies with one fixed price, usually inside the hour.</p>
+                  </form>
                 )}
 
                 {sent && (
                   <div className="py-2 text-center" role="status">
                     <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[oklch(0.9_0.05_150)] text-forest"><Check className="h-6 w-6" /></span>
                     <p className="type-display mt-4 font-heading text-[1.8rem]">Request sent.</p>
-                    <p className="mx-auto mt-2 max-w-xs text-sm text-ink/60">Thanks{s.name ? `, ${s.name.split(" ")[0]}` : ""}. The desk will reply with a fixed quote, usually inside the hour{s.email ? `, and a copy is on its way to ${s.email}` : ""}.</p>
-                    <a href={waHref} target="_blank" rel="noopener noreferrer" onClick={waClick} className="mt-5 inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-ink/15 hover:ring-ink">
-                      <WhatsAppIcon className="h-4 w-4 text-[#128C4B]" /> Also WhatsApp {whatsappDisplay} <ArrowUpRight className="h-3.5 w-3.5 text-ink/40" />
-                    </a>
+                    <p className="mx-auto mt-2 max-w-xs text-sm text-ink/60">Thanks. The desk will reply to <span className="ph-mask font-semibold text-ink">{s.phone.trim()}</span> with a fixed quote, usually inside the hour.</p>
+                    <WhatsAppSend number={whatsapp} message={waMessage} onSend={waClick} className="mt-5 inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-ink/15 hover:ring-ink">
+                      <WhatsAppIcon className="h-4 w-4 text-[#128C4B]" /> Send it on WhatsApp too <ArrowUpRight className="h-3.5 w-3.5 text-ink/40" />
+                    </WhatsAppSend>
                   </div>
                 )}
               </div>
@@ -496,11 +515,20 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
           </div>
         </div>
 
+        {/* WhatsApp is how most people reach the desk, so it is one tap away on every step. */}
+        {open && !sent && (
+          <div className="border-t border-white/40 px-4 pt-3 sm:px-3">
+            <WhatsAppSend number={whatsapp} message={waMessage} onSend={waClick} data-test="wizard-whatsapp" className="flex h-13 w-full items-center justify-center gap-2.5 rounded-full bg-[#0f7a41] px-5 text-base font-semibold text-white transition-colors hover:bg-[#0c6636]">
+              <WhatsAppIcon mono className="h-5 w-5" /> {step === 0 ? "Ask on WhatsApp" : "Send on WhatsApp"}
+            </WhatsAppSend>
+          </div>
+        )}
+
         {/* The bar: folded it is the whole dock; open it is the footer. */}
-        <div className={`flex items-center gap-2 p-2 transition-colors duration-500 ${open ? "border-t border-white/40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-2 sm:pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pt-2" : "pl-2"}`}>
+        <div className={`flex items-center gap-2 p-2 transition-colors duration-500 ${open ? "px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-2 sm:pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pt-2" : "pl-2"}`}>
           {open ? (
-            step > 0 ? (
-              <button type="button" onClick={() => setStep(step - 1)} aria-label="Back" className="flex h-12 w-12 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-full ring-1 ring-ink/15 hover:ring-ink"><ArrowLeft className="h-4 w-4" /></button>
+            step > 0 && !sent ? (
+              <button type="button" onClick={() => (picking ? setPicking(false) : setStep(step - 1))} aria-label="Back" className="flex h-12 w-12 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-full ring-1 ring-ink/15 hover:ring-ink"><ArrowLeft className="h-4 w-4" /></button>
             ) : (
               <a href={`tel:${phone.replace(/\s/g, "")}`} aria-label="Call the desk instead" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-1 ring-ink/15 hover:ring-ink"><Phone className="h-4 w-4" /></a>
             )
@@ -510,33 +538,30 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
             </span>
           )}
 
-          <button type="button" onClick={open ? undefined : () => openWizard(touched ? 1 : 0)} disabled={open} className={`min-h-11 min-w-0 flex-1 px-2 text-left disabled:cursor-default ${open ? "max-sm:hidden" : ""}`}>
+          <button type="button" onClick={open ? undefined : () => openWizard(touched ? 1 : 0)} disabled={open} className={`ph-sensitive min-h-11 min-w-0 flex-1 px-2 text-left disabled:cursor-default ${open ? "max-sm:hidden" : ""}`}>
             <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-gold-deep">
-              {open ? (sent ? "Sent to the desk" : `Step ${step + 1} of 4 · ${shortStep[step]}`) : touched ? "Your request" : "Need a car?"}
+              {open ? (sent ? "Sent to the desk" : `Step ${step + 1} of ${STEPS.length} · ${shortStep[step]}`) : touched ? "Your request" : "Need a car?"}
             </span>
-            <span className="block truncate text-sm font-semibold">{touched || open ? summary(input) : "Plan the trip in four taps"}</span>
+            <span className="ph-mask ph-sensitive block truncate text-sm font-semibold">{touched || open ? summary(input) : "Three taps, or just WhatsApp us"}</span>
           </button>
 
           {open ? (
             sent ? (
               <button type="button" onClick={shut} className="ml-auto flex h-12 flex-1 items-center justify-center gap-2 rounded-full jx-btn-forest px-5 text-sm font-semibold text-paper sm:h-11 sm:flex-none">Done</button>
-            ) : step === 0 ? null : step < 3 ? (
-              <button type="button" onClick={() => canNext && setStep(step + 1)} disabled={!canNext} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full jx-btn-forest px-5 sm:h-11 sm:flex-none text-sm font-semibold text-paper disabled:opacity-40" title={canNext ? undefined : "Pick a date first"}>
-                {canNext ? "Next" : !s.date ? "Pick a date" : "Add the place"} <ArrowRight className="h-4 w-4" />
-              </button>
+            ) : picking ? (
+              <button type="button" onClick={() => setPicking(false)} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full jx-btn-forest px-5 text-sm font-semibold text-paper sm:h-11 sm:flex-none">Use this car <Check className="h-4 w-4" /></button>
+            ) : step === 0 ? null : step < LAST ? (
+              <button type="button" onClick={() => setStep(step + 1)} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full jx-btn-forest px-5 text-sm font-semibold text-paper sm:h-11 sm:flex-none">Next <ArrowRight className="h-4 w-4" /></button>
             ) : (
-              <>
-                <a href={waHref} target="_blank" rel="noopener noreferrer" onClick={waClick} aria-label={`Send on WhatsApp instead, ${whatsappDisplay}`} title="Send on WhatsApp instead" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#128C4B] ring-1 ring-ink/15 hover:ring-[#128C4B]"><WhatsAppIcon className="h-[1.1rem] w-[1.1rem]" /></a>
-                <button type="button" onClick={submit} disabled={!detailsOk || sending} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full jx-btn-gold px-5 sm:h-11 sm:flex-none text-sm font-semibold text-ink disabled:opacity-40">
-                  {sending ? "Sending…" : "Send request"} {!sending && <ArrowRight className="h-4 w-4" />}
-                </button>
-              </>
+              <button type="submit" form="jx-request" disabled={sending} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full jx-btn-gold px-5 text-sm font-semibold text-ink disabled:opacity-60 sm:h-11 sm:flex-none">
+                {sending ? "Sending…" : "Send request"} {!sending && <ArrowRight className="h-4 w-4" />}
+              </button>
             )
           ) : (
             <>
-              <a href={waHref} target="_blank" rel="noopener noreferrer" onClick={waClick} aria-label={`WhatsApp ${whatsappDisplay} (opens WhatsApp)`} title={`WhatsApp ${whatsappDisplay}`} className="flex h-11 shrink-0 items-center gap-2 rounded-full px-3 text-[#25D366] jx-btn-frost">
+              <WhatsAppSend number={whatsapp} message={waMessage} onSend={waClick} aria-label={`WhatsApp ${whatsappDisplay} (opens WhatsApp)`} title={`WhatsApp ${whatsappDisplay}`} className="flex h-11 shrink-0 items-center gap-2 rounded-full px-3 text-[#25D366] jx-btn-frost">
                 <WhatsAppIcon className="h-[1.1rem] w-[1.1rem]" /><span className="hidden text-sm font-semibold tabular-nums text-ink lg:inline">{whatsappDisplay}</span>
-              </a>
+              </WhatsAppSend>
               <button type="button" onClick={() => openWizard(touched ? 1 : 0)} className="flex h-11 shrink-0 items-center gap-2 rounded-full jx-btn-gold jx-glow px-4 text-sm font-semibold text-ink sm:px-5">
                 <CarFront className="h-4 w-4" /><span className="hidden sm:inline">Request a quote</span><span className="sm:hidden">Request</span>
               </button>
@@ -544,6 +569,17 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
           )}
         </div>
       </div>
+    </>
+  );
+}
+
+/** One line of the summary, with its own way back. */
+function SumRow({ label, onChange, children }: { label: string; onChange: () => void; children: React.ReactNode }) {
+  return (
+    <>
+      <dt className="text-ink/60">{label}</dt>
+      <dd className="ph-mask min-w-0 py-1 font-semibold">{children}</dd>
+      <dd><button type="button" onClick={onChange} aria-label={`Change ${label.toLowerCase()}`} className="-mr-2 min-h-11 px-2 text-xs font-semibold underline underline-offset-4">Change</button></dd>
     </>
   );
 }

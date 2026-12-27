@@ -174,7 +174,7 @@ const TOOLS: Tool[] = [
         source: "mcp_agent",
       };
 
-      const problem = bookingProblem(input);
+      const problem = input.email ? bookingProblem(input) : "Missing required fields";
       if (problem) return fail(problem);
 
       try {

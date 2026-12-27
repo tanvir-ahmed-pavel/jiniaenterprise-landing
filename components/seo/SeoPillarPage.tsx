@@ -27,6 +27,8 @@ type SeoPillarPageProps = {
   faqs?: FaqItem[];
   related?: RelatedLink[];
   serviceName: string;
+  /** shown right under the headline, before the answer */
+  lead?: React.ReactNode;
 };
 
 export function SeoPillarPage({
@@ -40,6 +42,7 @@ export function SeoPillarPage({
   faqs = [],
   related = [],
   serviceName,
+  lead,
 }: SeoPillarPageProps) {
   const schemas = [
     getServiceSchema({
@@ -68,6 +71,7 @@ export function SeoPillarPage({
       />
 
       <div className="container space-y-16 pt-10 sm:space-y-20 sm:pt-14">
+        {lead}
         <div className="max-w-4xl">
           <AnswerCard answer={answer} whatsappMessage={whatsappMessage} bookingLabel="Request booking" />
         </div>

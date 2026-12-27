@@ -9,6 +9,8 @@ import { StoreError } from "@/lib/renta/renta-store";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    // Only the phone number and the date are needed; the office's inbox still needs something to call the visitor.
+    body.name = String(body.name ?? "").trim() || "Website visitor";
 
     // Same rules for the website form and the MCP tool.
     const problem = bookingProblem(body);

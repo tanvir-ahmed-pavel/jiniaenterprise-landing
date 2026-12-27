@@ -10,7 +10,8 @@ import type { Attribution } from "@/lib/renta/renta-store";
 export type BookingRequest = {
   name: string;
   phone: string;
-  email: string;
+  /** optional: a phone number is enough to answer someone */
+  email?: string | null;
   pickup_date: string;
   return_date?: string | null;
   rental_type?: string | null;
@@ -55,9 +56,9 @@ function todayInDhaka(): string {
 
 /** The first problem with a request, or null when it can be sent. Shared by the form and MCP. */
 export function bookingProblem(b: Partial<BookingRequest>): string | null {
-  if (!b.name || !b.phone || !b.email || !b.pickup_date) return "Missing required fields";
+  if (!b.name || !b.phone || !b.pickup_date) return "Missing required fields";
   if (b.name.trim().length < 2 || b.name.length > 120) return "Name must be between 2 and 120 characters";
-  if (!EMAIL.test(b.email) || b.email.length > 254) return "Enter a valid email address";
+  if (b.email && (!EMAIL.test(b.email) || b.email.length > 254)) return "Enter a valid email address";
   if (!/^\+?\d{7,15}$/.test(b.phone.replace(/[\s\-()]/g, ""))) return "Enter a valid phone number";
   if (!DATE.test(b.pickup_date)) return "Pickup date must be in YYYY-MM-DD format";
   if (b.pickup_date < todayInDhaka()) return "Pickup date cannot be in the past";
@@ -151,7 +152,7 @@ export async function createBookingRequest(input: BookingRequest, ctx: RequestCo
       source: source as EmailSourceType,
       name: input.name,
       phone: input.phone,
-      email: input.email,
+      email: input.email ?? "",
       rental_type: input.rental_type ?? undefined,
       start_date: input.pickup_date,
       end_date: input.return_date ?? undefined,
