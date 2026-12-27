@@ -6,6 +6,7 @@ import { conversationalFaqs, operationsFaqs } from "@/content/faqs";
 import { createMetadata } from "@/lib/seo/metadata";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getBreadcrumbSchema, getLocalBusinessSchema } from "@/lib/seo/schema";
+import { getGuideCars } from "@/lib/vehicles/price-guide";
 import { businessIdentity, getFormattedAddress, getTelHref } from "@/lib/business/identity";
 
 export const metadata = createMetadata({
@@ -30,7 +31,10 @@ const ASKED = [
 ];
 const faqs = [...conversationalFaqs, ...operationsFaqs].filter((f) => ASKED.includes(f.question));
 
-export default function ContactPage() {
+export const revalidate = 60;
+
+export default async function ContactPage() {
+  const cars = await getGuideCars();
   return (
     <div className="overflow-x-clip bg-white text-ink">
       <JsonLd
@@ -52,14 +56,14 @@ export default function ContactPage() {
               Where can we <span className="type-accent text-gold-deep">take you?</span>
             </h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-ink/70 sm:text-lg">
-              Tap what you need. We reply with a car and a price.
+              Tap what you need. See the cars and their prices, then send it.
             </p>
             <div className="mt-8 hidden lg:block">
               <DirectLines />
             </div>
           </div>
           <div className="min-w-0 lg:col-span-7">
-            <QuickContact page="contact" />
+            <QuickContact page="contact" cars={cars} />
             <div className="mt-8 lg:hidden">
               <DirectLines />
             </div>
