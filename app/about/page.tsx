@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { createMetadata } from "@/lib/seo/metadata";
 import { companyHistory, teamMembers } from "@/lib/config";
 import { getClients } from "@/lib/data/clients";
+import { getGuideCars } from "@/lib/vehicles/price-guide";
 import { getWhatsAppHref } from "@/lib/business/identity";
 import { CountUp } from "@/components/trip/CountUp";
 import { QuickContact } from "@/components/contact/QuickContact";
-import { OpenWizardButton } from "@/components/wizard/OpenWizardButton";
 import { WhatsAppIcon } from "@/components/brand/WhatsApp";
 
 export const revalidate = 60;
@@ -59,7 +59,7 @@ const TRIPS = [
 const director = teamMembers[0];
 
 export default async function AboutPage() {
-  const clients = await getClients();
+  const [clients, cars] = await Promise.all([getClients(), getGuideCars()]);
 
   return (
     <div className="overflow-x-clip bg-white text-ink">
@@ -84,9 +84,9 @@ export default async function AboutPage() {
               >
                 <WhatsAppIcon className="h-5 w-5" /> Ask on WhatsApp
               </a>
-              <OpenWizardButton cta="about_request_car" className="inline-flex min-h-14 items-center gap-2 rounded-full px-6 text-base font-semibold ring-1 ring-ink/20 transition-colors hover:bg-paper-deep">
-                Get a price <ArrowRight className="h-4 w-4" />
-              </OpenWizardButton>
+              <a href="#closing" data-renta-cta="about_see_prices" className="inline-flex min-h-14 items-center gap-2 rounded-full px-6 text-base font-semibold ring-1 ring-ink/20 transition-colors hover:bg-paper-deep">
+                See prices <ArrowDown className="h-4 w-4" />
+              </a>
             </div>
           </div>
           <div className="relative -mx-4 aspect-[1304/514] lg:col-span-6 lg:mx-0">
@@ -212,9 +212,9 @@ export default async function AboutPage() {
             <h2 className="type-display font-heading text-[clamp(2.4rem,5vw,4.2rem)]">
               Tell us the trip. <span className="type-accent text-gold-deep">We do the rest.</span>
             </h2>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-ink/70 sm:text-lg">Tap what you need. We reply with a car and a price.</p>
+            <p className="mt-4 max-w-md text-base leading-relaxed text-ink/70 sm:text-lg">Tap what you need. See the cars and their prices, then send it.</p>
           </div>
-          <div className="min-w-0 lg:col-span-7"><QuickContact page="about" /></div>
+          <div className="min-w-0 lg:col-span-7"><QuickContact page="about" cars={cars} /></div>
         </div>
       </section>
     </div>

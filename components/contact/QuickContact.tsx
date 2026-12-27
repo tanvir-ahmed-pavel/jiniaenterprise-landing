@@ -6,7 +6,9 @@ import posthog from "posthog-js";
 import { WhatsAppIcon } from "@/components/brand/WhatsApp";
 import { pushEvent } from "@/lib/analytics/datalayer";
 import { businessIdentity, getTelHref, getWhatsAppHref } from "@/lib/business/identity";
+import type { GuideCar } from "@/lib/vehicles/price-guide";
 import { useDesk } from "./DeskStatus";
+import { EMPTY_GUIDE, guideLines, PriceGuide, type Guide } from "./PriceGuide";
 
 type Topic = { id: string; label: string; line: string; hint: string; rental?: string };
 
@@ -21,15 +23,16 @@ const TOPICS: Topic[] = [
 const NOTHING_PICKED = { line: "I need a car with a driver.", hint: "Add a date or a place, or leave it empty…" };
 
 /**
- * The whole of "contact us" in one card. Tap what you need, add a detail if you like, and either send it on WhatsApp
+ * The whole of "contact us" in one card. Tap what you need, see the cars that fit with their day rates, and either send it on WhatsApp
  * (no form at all) or leave a phone number for a call back. Nothing but the phone number is ever required.
  *
  * `id="closing"` tells the floating request bar (RequestWizard) to stay away while this card is on screen.
  */
-export function QuickContact({ page }: { page: "contact" | "about" }) {
+export function QuickContact({ page, cars }: { page: "contact" | "about"; cars: GuideCar[] }) {
   const uid = useId();
   const desk = useDesk();
   const [topic, setTopic] = useState<Topic | null>(null);
+  const [guide, setGuide] = useState<Guide>(EMPTY_GUIDE);
   const [details, setDetails] = useState("");
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
@@ -37,11 +40,13 @@ export function QuickContact({ page }: { page: "contact" | "about" }) {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
 
   const said = topic ?? NOTHING_PICKED;
-  const message = [said.line, details.trim()].filter(Boolean).join("\n");
+  const guided = topic !== null && topic.id !== "other";
+  const chosen = guided ? guideLines(guide) : [];
+  const message = [said.line, ...chosen, details.trim()].filter(Boolean).join("\n");
   const whatsapp = getWhatsAppHref(`Hi Jinia, ${message}`);
 
   const track = (event: string, extra: Record<string, unknown> = {}) => {
-    const data = { source: `${page}_page`, topic: topic?.id ?? "none", ...extra };
+    const data = { source: `${page}_page`, topic: topic?.id ?? "none", people: (guided && guide.group) || "none", car: (guided && guide.car?.name) || "none", ...extra };
     pushEvent(event, data);
     posthog.capture(event, data);
   };
@@ -49,6 +54,11 @@ export function QuickContact({ page }: { page: "contact" | "about" }) {
   const pick = (t: Topic) => {
     setTopic(t);
     pushEvent("contact_topic", { source: `${page}_page`, topic: t.id });
+  };
+
+  const changeGuide = (g: Guide, step: "when" | "people" | "car") => {
+    setGuide(g);
+    pushEvent("price_guide", { source: `${page}_page`, topic: topic?.id, step, people: g.group ?? "none", car: g.car?.name ?? "none" });
   };
 
   const callMe = async (e: React.FormEvent) => {
@@ -69,6 +79,8 @@ export function QuickContact({ page }: { page: "contact" | "about" }) {
           name: name.trim(),
           phone: phone.trim(),
           rental_type: topic?.rental,
+          start_date: (guided && guide.date) || undefined,
+          vehicle_id: guided ? guide.car?.id : undefined,
           message: `Please call me back. ${message}`,
           callback: true,
           source: "contact_page",
@@ -92,7 +104,7 @@ export function QuickContact({ page }: { page: "contact" | "about" }) {
           {TOPICS.map((t) => (
             <label key={t.id} className="cursor-pointer">
               <input type="radio" name={`${uid}-topic`} value={t.id} checked={topic?.id === t.id} onChange={() => pick(t)} className="peer sr-only" />
-              <span className="flex h-11 items-center rounded-full bg-white px-4 text-sm font-semibold transition-colors hover:bg-paper-deep peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-2 peer-focus-visible:ring-ink peer-focus-visible:ring-offset-2">
+              <span className="flex h-11 items-center rounded-full bg-white px-4 text-sm font-semibold transition-colors hover:bg-paper-deep peer-checked:bg-ink peer-checked:text-paper peer-checked:hover:bg-ink peer-focus-visible:ring-2 peer-focus-visible:ring-ink peer-focus-visible:ring-offset-2">
                 {t.label}
               </span>
             </label>
@@ -100,9 +112,12 @@ export function QuickContact({ page }: { page: "contact" | "about" }) {
         </div>
       </fieldset>
 
+      {guided && <PriceGuide cars={cars} guide={guide} topic={topic.id} onChange={changeGuide} />}
+
       {/* The message itself: what you see is what we receive. */}
       <div className="mt-4 rounded-[1.4rem] rounded-br-md bg-white p-4 focus-within:shadow-[inset_0_0_0_2px_var(--color-ink)]">
         <p className="text-base font-semibold" aria-live="polite">Hi Jinia, {said.line}</p>
+        {chosen.map((line) => <p key={line} className="mt-0.5 text-base">{line}</p>)}
         <label htmlFor={`${uid}-details`} className="sr-only">Add details (optional)</label>
         <textarea
           id={`${uid}-details`}
@@ -110,23 +125,26 @@ export function QuickContact({ page }: { page: "contact" | "about" }) {
           maxLength={1500}
           value={details}
           onChange={(e) => setDetails(e.target.value)}
-          placeholder={said.hint}
-          className="mt-1 block w-full resize-none bg-transparent text-base leading-relaxed outline-none placeholder:text-ink/55"
+          placeholder={chosen.length ? "Anything else? Flight number, address…" : said.hint}
+          className="mt-1 block w-full scroll-mb-28 resize-none bg-transparent text-base leading-relaxed outline-none placeholder:text-ink/55"
         />
       </div>
 
-      <a
-        href={whatsapp}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-renta-cta="contact_whatsapp"
-        onClick={() => track("whatsapp_clicked", { has_details: Boolean(details.trim()) })}
-        className="mt-3 flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-ink px-6 text-base font-semibold text-paper transition-colors hover:bg-forest-soft"
-      >
-        <WhatsAppIcon className="h-5 w-5" /> Send on WhatsApp
-      </a>
+      {/* Stays in reach while the price guide above it grows. */}
+      <div className="sticky bottom-0 z-10 -mx-5 bg-gradient-to-t from-tile-sage from-80% to-transparent px-5 pb-3 pt-4 sm:-mx-8 sm:px-8">
+        <a
+          href={whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-renta-cta="contact_whatsapp"
+          onClick={() => track("whatsapp_clicked", { has_details: Boolean(details.trim()) })}
+          className="flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-ink px-6 text-base font-semibold text-paper transition-colors hover:bg-forest-soft"
+        >
+          <WhatsAppIcon className="h-5 w-5" /> Send on WhatsApp
+        </a>
+      </div>
 
-      <div className="mt-6 border-t border-ink/15 pt-5">
+      <div className="mt-3 border-t border-ink/15 pt-5">
         {state === "sent" ? (
           <div role="status" className="flex items-start gap-4">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white"><Check className="h-5 w-5" /></span>
