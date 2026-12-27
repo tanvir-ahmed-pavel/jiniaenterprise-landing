@@ -12,14 +12,16 @@ import posthog from "posthog-js";
 
 const inquirySchema = z.object({
   name: z.string().min(2, "Please tell us your name."),
-  phone: z.string().min(10, "Please enter a phone number we can reach."),
-  email: z.string().email("Please enter a valid email address."),
+  phone: z
+    .string()
+    .refine((v) => /^\+?\d{7,15}$/.test(v.replace(/[\s\-()]/g, "")), "Please enter a phone number we can reach."),
+  email: z.union([z.literal(""), z.string().email("Please check the email address.")]).optional(),
   rental_type: z.string().optional(),
   start_date: z.string().optional(),
   end_date: z.string().optional(),
   pickup_location: z.string().optional(),
   destination: z.string().optional(),
-  message: z.string().min(10, "A sentence or two about the trip helps us quote it."),
+  message: z.string().optional(),
 });
 
 type InquiryFormData = z.infer<typeof inquirySchema>;
@@ -63,6 +65,7 @@ function Field({
 export function InquiryForm({ vehicleName, vehicleId, source }: InquiryFormProps) {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const {
     register,
@@ -78,6 +81,7 @@ export function InquiryForm({ vehicleName, vehicleId, source }: InquiryFormProps
 
   const onSubmit = async (data: InquiryFormData) => {
     setIsSubmitting(true);
+    setFailed(false);
     try {
       const response = await fetch("/api/inquiries", {
         method: "POST",
@@ -90,17 +94,17 @@ export function InquiryForm({ vehicleName, vehicleId, source }: InquiryFormProps
         }),
       });
 
-      if (response.ok) {
-        posthog.capture("inquiry_submitted", {
-          source: source || (vehicleId ? "vehicle_page" : "contact_page"),
-          rental_type: data.rental_type || "unspecified",
-          has_selected_vehicle: Boolean(vehicleId),
-        });
-        setIsSubmitted(true);
-        reset();
-      }
+      if (!response.ok) throw new Error(String(response.status));
+      posthog.capture("inquiry_submitted", {
+        source: source || (vehicleId ? "vehicle_page" : "contact_page"),
+        rental_type: data.rental_type || "unspecified",
+        has_selected_vehicle: Boolean(vehicleId),
+      });
+      setIsSubmitted(true);
+      reset();
     } catch (error) {
       console.error("Error submitting inquiry:", error);
+      setFailed(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -167,7 +171,7 @@ export function InquiryForm({ vehicleName, vehicleId, source }: InquiryFormProps
         </Field>
       </div>
 
-      <Field label="Email" error={errors.email?.message}>
+      <Field label="Email" hint="optional" error={errors.email?.message}>
         <input
           type="email"
           autoComplete="email"
@@ -205,7 +209,7 @@ export function InquiryForm({ vehicleName, vehicleId, source }: InquiryFormProps
         </Field>
       </div>
 
-      <Field label="About the trip" error={errors.message?.message}>
+      <Field label="About the trip" hint="optional" error={errors.message?.message}>
         <textarea
           rows={4}
           placeholder="Passengers, hours, anything the driver should know."
@@ -214,6 +218,16 @@ export function InquiryForm({ vehicleName, vehicleId, source }: InquiryFormProps
           className={cn("wz-input min-h-32! resize-y py-3! leading-relaxed", invalidRing)}
         />
       </Field>
+
+      {failed && (
+        <p role="alert" className={cn("text-sm font-semibold", errorText)}>
+          That did not go through. Please try again, or{" "}
+          <a href={`https://wa.me/${siteConfig.whatsapp}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+            send it on WhatsApp
+          </a>
+          .
+        </p>
+      )}
 
       <div className="flex flex-col-reverse gap-4 pt-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ink/55">No deposit. A reply inside the hour.</p>
