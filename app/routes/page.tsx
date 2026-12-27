@@ -5,9 +5,9 @@ import { routes } from "@/content/routes";
 import { ArrowRight } from "lucide-react";
 
 export const metadata = createMetadata({
-  title: "Outstation Car Rental Routes from Dhaka",
+  title: "Car Rental from Dhaka to Other Cities, with Driver",
   description:
-    "Chauffeur-driven routes from Dhaka to Cox’s Bazar, Sylhet, Rajshahi, Khulna, Barishal, Bandarban, Kuakata, and more. Journey notes and booking steps for each.",
+    "Rent a car with driver from Dhaka to Cox’s Bazar, Sylhet, Sreemangal, Rajshahi, Khulna and other cities. Travel times, car choices and booking steps for each trip.",
   path: "/routes",
 });
 
@@ -15,9 +15,9 @@ export default function RoutesIndexPage() {
   return (
     <div className="bg-white pb-20 text-ink sm:pb-28">
       <PageHeader
-        title="Outstation routes."
+        title="Car rental from Dhaka to other cities."
         subtitle="Dhaka departures"
-        description="Practical route pages for trips we actually arrange—with approximate durations, not fantasy ETAs."
+        description="One way or round trip, with a driver. Open your route to see the usual travel time, the cars that suit it and what to send us for a price."
         breadcrumbs={[{ label: "Routes" }]}
       />
       <div className="container grid gap-3 pt-10 sm:grid-cols-2 sm:pt-14">

@@ -9,7 +9,7 @@ import { getBreadcrumbSchema, getLocalBusinessSchema } from "@/lib/seo/schema";
 import { businessIdentity, getFormattedAddress, getTelHref } from "@/lib/business/identity";
 
 export const metadata = createMetadata({
-  title: "Contact Jinia Enterprise — Dhaka Car Rental Desk",
+  title: "Contact Our Car Rental Desk in Gulshan, Dhaka",
   description:
     "Call, WhatsApp, or visit Jinia Enterprise in Gulshan, Dhaka. Request car rental quotes, airport transfers, and corporate fleet support.",
   path: "/contact",
@@ -98,7 +98,7 @@ export default function ContactPage() {
               Or come <span className="type-accent text-gold-deep">say hello.</span>
             </h2>
             <address className="mt-5 max-w-md text-base not-italic leading-relaxed text-ink/70">{getFormattedAddress()}</address>
-            <p className="mt-2 text-base text-ink/70">Sat–Thu 9am–8pm, Fri 10am–6pm. Often 20–40 minutes from the airport in light traffic.</p>
+            <p className="mt-2 text-base text-ink/70">Open every day, 9am–10pm. Often 20–40 minutes from the airport in light traffic.</p>
             <a
               href={mapHref}
               target="_blank"

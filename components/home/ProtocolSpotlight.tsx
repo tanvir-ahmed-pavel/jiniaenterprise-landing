@@ -39,7 +39,7 @@ export function ProtocolSpotlight() {
       ],
     },
     {
-      title: "24/7 Helpline & Support",
+      title: "Helpline 9am–10pm, Every Day",
       subtitle: "Always Here to Help You",
       icon: Navigation,
       badge: "Fast Response",
@@ -138,7 +138,7 @@ export function ProtocolSpotlight() {
               <a href="tel:+8801716633445">
                 <Button variant="outline" size="sm" className="h-11 px-5 rounded-xl border-white/20 text-white hover:bg-white/10 gap-2 font-medium text-xs uppercase tracking-wider">
                   <PhoneCall className="h-3.5 w-3.5 text-emerald-400" />
-                  <span>+88 01716 633445</span>
+                  <span>+880 1716 633445</span>
                 </Button>
               </a>
             </div>

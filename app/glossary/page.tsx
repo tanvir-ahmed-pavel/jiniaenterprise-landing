@@ -23,7 +23,7 @@ export default function GlossaryPage() {
       />
       <PageHeader
         title="Definitions."
-        subtitle="No jargon traps"
+        subtitle="Car rental terms in plain words"
         description="What we mean when we say full-day, outstation, or with driver."
         breadcrumbs={[{ label: "Glossary" }]}
       />

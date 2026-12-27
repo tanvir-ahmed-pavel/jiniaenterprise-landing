@@ -44,7 +44,7 @@ export default function PricingPage() {
         { href: "/monthly-car-rental", label: "Monthly packages" },
         { href: "/faq", label: "FAQ" },
       ]}
-      updatedAt="2026-08-21"
+      updatedAt="2026-12-24"
     >
       <section>
         <h2 className="type-display font-heading text-[clamp(1.8rem,4.5vw,2.6rem)] text-ink">

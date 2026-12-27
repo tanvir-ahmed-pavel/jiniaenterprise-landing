@@ -96,7 +96,7 @@ export const routes: RoutePage[] = [
       "State passenger/luggage count and vehicle preference.",
       "Clarify one-way, round-trip, or multi-day local use in Sylhet.",
       "Confirm fuel, overtime, and overnight terms on the quote.",
-      "Book via phone, WhatsApp (+88 01716 633445), or the online form.",
+      "Book via phone, WhatsApp (+880 1716 633445), or the online form.",
     ],
     faqs: [
       {

@@ -26,11 +26,12 @@ const NAV: Group[] = [
     label: "Services",
     items: [
       { label: "Airport transfers", description: "Flight-tracked pickups at Hazrat Shahjalal, name board at arrivals.", href: "/airport-car-rental" },
-      { label: "Corporate & embassy", description: "Daily, monthly and delegation transport with one coordinator.", href: "/corporate-car-rental" },
+      { label: "Corporate", description: "Daily and monthly cars for companies, with one coordinator.", href: "/corporate-car-rental" },
+      { label: "Embassy & delegation", description: "Matched cars with drivers for embassies, NGOs and visiting teams.", href: "/embassy-delegation-transport" },
       { label: "Monthly with driver", description: "A dedicated car and driver, billed monthly.", href: "/monthly-car-rental" },
       { label: "Car rental in Dhaka", description: "City hire by the day, with a driver who knows the roads.", href: "/car-rental-dhaka" },
     ],
-    feature: { title: "Delegations", body: "Matched vehicles moving together on protocol time.", image: "/images/services/delegation.webp", tint: "var(--color-tile-stone)", href: "/services" },
+    feature: { title: "Delegations", body: "Matched vehicles moving together on protocol time.", image: "/images/services/delegation.webp", tint: "var(--color-tile-stone)", href: "/embassy-delegation-transport" },
   },
   {
     label: "Travel",

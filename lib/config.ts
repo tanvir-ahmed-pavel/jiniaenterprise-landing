@@ -8,9 +8,9 @@ export const siteConfig = {
     "We don't just rent vehicles — we deliver reliable, comfortable, and safe journeys for every passenger.",
   experience: "10+",
   managingDirector: "MD. Shahab Uddin",
-  phone: "+88 01716 633445",
-  phone2: "+88 01976 633445",
-  phone3: "+88 02 989 9500",
+  phone: "+880 1716 633445",
+  phone2: "+880 1976 633445",
+  phone3: "+880 2 989 9500",
   whatsapp: "8801716633445",
   email: "jiniaenterprise.com@gmail.com",
   website: "www.jiniaenterprise.com",
@@ -50,7 +50,7 @@ export const teamMembers = [
     name: "Customer Support Desk",
     role: "Booking & Inquiries",
     description:
-      "Available 24/7 on call and WhatsApp to assist you with quick bookings, price estimates, and custom route plans.",
+      "Available 9am to 10pm every day on call and WhatsApp to assist you with quick bookings, price estimates, and custom route plans.",
     image: "",
   },
   {
@@ -77,7 +77,7 @@ export const trustIndicators = [
     description: "Experienced, licensed, and on time",
   },
   {
-    title: "24/7 Phone & WhatsApp Help",
+    title: "Phone & WhatsApp Help, 9am–10pm",
     description: "Fast response whenever you need us",
   },
 ];
@@ -253,7 +253,7 @@ With years of experience, a wide vehicle fleet, and the ability to respond quick
 export const sampleVehicles = [
   {
     id: "1",
-    name: "Hyundai H1",
+    name: "Hyundai H1 (2019-20)",
     slug: "hyundai-h1",
     category: "Economy" as const,
     seats: 9,
@@ -270,12 +270,12 @@ export const sampleVehicles = [
     is_active: true,
     image_url: "/vehicles/hyundai-h1.jpg",
     images: ["/vehicles/hyundai-h1.jpg"],
-    starting_price: 4500,
+    starting_price: 8000,
     price_label: "per day",
   },
   {
     id: "2",
-    name: "Hyundai H1 (New)",
+    name: "Hyundai H1 (2017-18)",
     slug: "hyundai-h1-new",
     category: "Luxury" as const,
     seats: 9,
@@ -288,11 +288,11 @@ export const sampleVehicles = [
     ],
     rental_types: ["Daily", "Weekly", "Monthly", "Corporate"],
     description:
-      "The latest model Hyundai H1 with premium features. First-hand vehicle maintained in excellent condition.",
+      "A Hyundai H1 with premium features. First-hand vehicle maintained in excellent condition.",
     is_active: true,
     image_url: "/vehicles/hyundai-h1-new.jpg",
     images: ["/vehicles/hyundai-h1-new.jpg"],
-    starting_price: 6000,
+    starting_price: 7000,
     price_label: "per day",
   },
   {
@@ -563,7 +563,7 @@ Monthly rentals eliminate the need for large capital investments in vehicle purc
 Easily scale your fleet up or down based on business needs without long-term commitments.
 
 ## Professional Service
-Get access to professional chauffeurs and 24/7 support included in your rental package.
+Get access to professional chauffeurs and daily support included in your rental package.
 
 ## Hassle-Free Maintenance
 All maintenance, insurance, and documentation are handled by the rental company.

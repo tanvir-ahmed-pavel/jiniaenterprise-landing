@@ -111,8 +111,7 @@ export default async function BookingPage({
               <div>
                 <Eyebrow>Hours</Eyebrow>
                 <div className="mt-4 text-sm leading-relaxed text-ink/65">
-                  <p>Saturday to Thursday, 9:00 AM – 8:00 PM</p>
-                  <p>Friday, 10:00 AM – 6:00 PM</p>
+                  <p>Every day, 9:00 AM – 10:00 PM</p>
                 </div>
               </div>
             </div>

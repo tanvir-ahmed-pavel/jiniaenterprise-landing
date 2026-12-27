@@ -10,9 +10,27 @@ import { serviceDetails } from "@/content/service-details";
 import { policies } from "@/content/policies";
 import { comparisons } from "@/content/comparisons";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
+/** Pages whose copy was rewritten, so Google knows to read them again. Change the date when the copy changes. */
+const copyUpdated: Record<string, string> = {
+  "/about": "2026-12-24",
+  "/booking": "2026-12-24",
+  "/contact": "2026-12-24",
+  "/embassy-delegation-transport": "2026-12-24",
+  "/pricing": "2026-12-24",
+  "/services": "2026-12-24",
+  "/airport-car-rental": "2026-12-24",
+  "/car-rental-bangladesh": "2026-12-24",
+  "/car-rental-dhaka": "2026-12-24",
+  "/car-rental-with-driver": "2026-12-24",
+  "/corporate-car-rental": "2026-12-24",
+  "/locations": "2026-12-24",
+  "/long-term-car-rental": "2026-12-24",
+  "/monthly-car-rental": "2026-12-24",
+  "/routes": "2026-12-24",
+  "/self-drive-car-rental": "2026-12-24",
+};
 
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: Array<{
     path: string;
     priority: number;
@@ -68,7 +86,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticPages: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
     url: `${SITE_URL}${route.path}`,
-    lastModified: now,
+    lastModified: copyUpdated[route.path] ? new Date(copyUpdated[route.path]) : undefined,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));
@@ -92,7 +110,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (vehicleRows.length) {
       vehiclePages = vehicleRows.map((v) => ({
         url: `${SITE_URL}/vehicles/${v.slug}`,
-        lastModified: v.updated_at ? new Date(v.updated_at) : now,
+        lastModified: v.updated_at ? new Date(v.updated_at) : undefined,
         changeFrequency: "weekly",
         priority: 0.7,
       }));
@@ -105,7 +123,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ? new Date(p.updated_at)
           : p.created_at
             ? new Date(p.created_at)
-            : now,
+            : undefined,
         changeFrequency: "monthly",
         priority: 0.55,
       }));
@@ -117,7 +135,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((v) => v.is_active !== false && v.slug)
       .map((v) => ({
         url: `${SITE_URL}/vehicles/${v.slug}`,
-        lastModified: now,
         changeFrequency: "weekly" as const,
         priority: 0.7,
       }));
@@ -128,7 +145,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((p) => p.is_published)
       .map((p) => ({
         url: `${SITE_URL}/blog/${p.slug}`,
-        lastModified: p.updated_at ? new Date(p.updated_at) : now,
+        lastModified: p.updated_at ? new Date(p.updated_at) : undefined,
         changeFrequency: "monthly" as const,
         priority: 0.55,
       }));

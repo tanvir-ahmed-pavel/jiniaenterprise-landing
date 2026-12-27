@@ -19,7 +19,7 @@ export function DeskStatus({ className = "" }: { className?: string }) {
   return (
     <p className={`inline-flex min-h-9 items-center gap-2.5 rounded-full bg-paper-deep px-4 text-sm font-semibold ${className}`}>
       <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${!desk || desk.open ? "bg-[#1FAF5A]" : "bg-gold"}`} />
-      {!desk ? "Sat–Thu 9am–8pm, Fri 10am–6pm" : desk.open ? `Office open now, until ${desk.closes}` : `Office opens ${desk.opens}. Message us now`}
+      {!desk ? "Open every day, 9am–10pm" : desk.open ? `Office open now, until ${desk.closes}` : `Office opens ${desk.opens}. Message us now`}
     </p>
   );
 }
