@@ -66,6 +66,8 @@ export default function EmbassyDelegationTransportPage() {
         { href: "/airport-car-rental", label: "Airport car rental" },
         { href: "/monthly-car-rental", label: "Monthly rental" },
         { href: "/locations/baridhara", label: "Baridhara" },
+        { href: "/locations/gulshan", label: "Gulshan" },
+        { href: "/services/event-transport", label: "Event transport" },
         { href: "/clients", label: "Clients" },
       ]}
     />

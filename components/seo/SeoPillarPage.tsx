@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/layout/PageHeader";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { guidesFor } from "@/lib/seo/guides";
 import {
   AnswerCard,
   ClosingCta,
@@ -81,6 +82,7 @@ export function SeoPillarPage({
         )}
 
         <PillLinks links={related} title="Related services" />
+        <PillLinks links={guidesFor(path)} title="Guides to read first" />
 
         <ClosingCta whatsappMessage={whatsappMessage} />
       </div>
