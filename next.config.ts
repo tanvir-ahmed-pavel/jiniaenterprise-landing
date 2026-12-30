@@ -109,6 +109,17 @@ const nextConfig: NextConfig = {
         destination: "/vehicles",
         permanent: true,
       },
+      // Two old car pages that are no longer in the fleet but that Google still lists.
+      {
+        source: "/vehicles/sedan",
+        destination: "/vehicles",
+        permanent: true,
+      },
+      {
+        source: "/vehicles/micro-bus",
+        destination: "/vehicles",
+        permanent: true,
+      },
       {
         source: "/journal",
         destination: "/blog",

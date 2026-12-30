@@ -1,5 +1,6 @@
 import { createMetadata } from "@/lib/seo/metadata";
 import { SeoPillarPage } from "@/components/seo/SeoPillarPage";
+import { locations } from "@/content/locations";
 import { siteFaqs } from "@/lib/seo/content";
 
 export const metadata = createMetadata({
@@ -57,9 +58,7 @@ export default function CarRentalDhakaPage() {
         { href: "/airport-car-rental", label: "Airport transfer" },
         { href: "/corporate-car-rental", label: "Corporate rental" },
         { href: "/vehicles", label: "View fleet" },
-        { href: "/locations/gulshan", label: "Gulshan" },
-        { href: "/locations/banani", label: "Banani" },
-        { href: "/locations/uttara", label: "Uttara" },
+        ...locations.map((l) => ({ href: `/locations/${l.slug}`, label: l.name })),
         { href: "/locations", label: "All areas" },
         { href: "/faq", label: "FAQ" },
       ]}

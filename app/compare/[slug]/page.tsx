@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { createMetadata } from "@/lib/seo/metadata";
+import { pageLabel } from "@/lib/seo/guides";
 import { ContentPageShell } from "@/components/seo/ContentPageShell";
 import { getComparisonBySlug, comparisons } from "@/content/comparisons";
 
@@ -63,8 +64,9 @@ export default async function ComparisonDetailPage({ params }: Props) {
       related={[
         ...comparison.relatedPaths.map((href) => ({
           href,
-          label: href.replace(/^\//, "").replace(/-/g, " "),
+          label: pageLabel(href),
         })),
+        ...comparisons.filter((c) => c !== comparison).map((c) => ({ href: `/compare/${c.slug}`, label: pageLabel(`/compare/${c.slug}`) })),
         { href: "/compare", label: "All comparisons" },
       ]}
       updatedAt="2026-08-21"

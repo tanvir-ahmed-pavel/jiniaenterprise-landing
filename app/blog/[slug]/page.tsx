@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { OpenWizardButton } from "@/components/wizard/OpenWizardButton";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
 import { RelatedLinks } from "@/components/seo/RelatedLinks";
+import { pagesForGuide } from "@/lib/seo/guides";
 import { BlogPostTracking } from "@/components/analytics/BlogPostTracking";
 import { TrackCards } from "@/components/analytics/TrackCards";
 import {
@@ -42,9 +43,11 @@ async function getBlogPost(slug: string): Promise<BlogPost | null> {
   return getPost(slug);
 }
 
-// Fetch recent posts for sidebar
-async function getRecentPosts(excludeSlug: string): Promise<BlogPost[]> {
-  return (await getPosts()).filter((p) => p.slug !== excludeSlug).slice(0, 3);
+/** The next three posts in the list, going round to the start, so every post is linked from three others. */
+async function getNextPosts(slug: string): Promise<BlogPost[]> {
+  const posts = await getPosts();
+  const at = posts.findIndex((p) => p.slug === slug);
+  return [...posts.slice(at + 1), ...posts.slice(0, Math.max(at, 0))].slice(0, 3);
 }
 
 export async function generateStaticParams() {
@@ -90,7 +93,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
-  const relatedPosts = await getRecentPosts(slug);
+  const relatedPosts = await getNextPosts(slug);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-US", {
@@ -378,11 +381,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <RelatedLinks
             title="Plan your trip"
             links={[
+              ...pagesForGuide(post.slug),
               { href: "/vehicles", label: "See the fleet" },
               { href: "/pricing", label: "Pricing" },
-              { href: "/car-rental-dhaka", label: "Car rental in Dhaka" },
-              { href: "/airport-car-rental", label: "Airport transfers" },
-              { href: "/routes", label: "Routes out of Dhaka" },
               { href: "/booking", label: "Request a quote" },
             ]}
           />

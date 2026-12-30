@@ -2,6 +2,7 @@ import type { FaqItem } from "@/lib/seo/types";
 import type { RateSpan } from "@/lib/vehicles/rates";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { guidesFor } from "@/lib/seo/guides";
 import {
   getBreadcrumbSchema,
   getFAQSchema,
@@ -377,6 +378,7 @@ export function ContentPageShell({
         )}
 
         <PillLinks links={related} />
+        <PillLinks links={guidesFor(path)} title="Guides to read first" />
 
         <ClosingCta whatsappMessage={whatsappMessage} />
       </div>

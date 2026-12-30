@@ -1,5 +1,6 @@
 import { createMetadata } from "@/lib/seo/metadata";
 import { SeoPillarPage } from "@/components/seo/SeoPillarPage";
+import { routes } from "@/content/routes";
 import { conversationalFaqs } from "@/content/faqs";
 import { siteFaqs } from "@/lib/seo/content";
 import type { FaqItem } from "@/lib/seo/types";
@@ -73,9 +74,7 @@ export default function CarRentalBangladeshPage() {
       related={[
         { href: "/car-rental-dhaka", label: "Car rental Dhaka" },
         { href: "/routes", label: "Outstation routes" },
-        { href: "/routes/dhaka-to-chattogram", label: "Dhaka to Chattogram" },
-        { href: "/routes/dhaka-to-sylhet", label: "Dhaka to Sylhet" },
-        { href: "/routes/dhaka-to-sreemangal", label: "Dhaka to Sreemangal" },
+        ...routes.map((r) => ({ href: `/routes/${r.slug}`, label: r.title.replace(" Car Rental with Driver", "") })),
         { href: "/car-rental-with-driver", label: "With driver" },
         { href: "/airport-car-rental", label: "Airport pickup" },
         { href: "/services/tourist-transport", label: "Tourist trips" },

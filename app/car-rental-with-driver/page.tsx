@@ -80,6 +80,8 @@ export default function CarRentalWithDriverPage() {
         { href: "/self-drive-car-rental", label: "Looking for self-drive?" },
         { href: "/car-rental-dhaka", label: "Car rental Dhaka" },
         { href: "/monthly-car-rental", label: "Monthly rental" },
+        { href: "/compare/daily-vs-monthly", label: "Daily or monthly" },
+        { href: "/compare/noah-vs-hiace", label: "Noah or Hiace" },
         { href: "/pricing", label: "How pricing works" },
         { href: "/airport-car-rental", label: "Airport transfer" },
         { href: "/routes", label: "Trips out of Dhaka" },
