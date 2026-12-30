@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { TRAFFIC, driveMinutes, fmtClock, fmtDuration, trafficLabel, vehicleClasses, type ClassId, type Outstation } from "@/lib/trip/data";
 import type { ChosenModel } from "./RequestProvider";
 
@@ -164,7 +164,7 @@ export function CarStage({
               pointerEvents: d === 0 || far > 2 ? "none" : undefined,
             }}
           >
-            <Image src={src} alt={d === 0 ? name : ""} fill loading="lazy" fetchPriority={d === 0 ? "high" : "auto"} sizes="(max-width: 1024px) 78vw, 520px" className="object-contain object-bottom" />
+            <Image src={src} alt={d === 0 ? name : ""} fill loading={d === 0 ? "eager" : "lazy"} fetchPriority={d === 0 ? "high" : "auto"} sizes="(max-width: 1024px) 78vw, 520px" className="object-contain object-bottom" />
           </button>
         );
       })}
@@ -181,7 +181,7 @@ export function CarStage({
       {tabs && <div className="mx-auto flex max-w-full justify-center">{tabs}</div>}
 
       {/* The sentence is wider than the card and rests across its top edge. */}
-      {sentence && <div className="relative z-10 mx-auto mt-4 max-w-4xl px-1 sm:mt-6 sm:text-center sm:[@media(max-height:800px)]:mt-3">{sentence}</div>}
+      {sentence && <div className="relative z-10 mx-auto mt-3 max-w-5xl text-center sm:mt-6 sm:px-1 sm:[@media(max-height:800px)]:mt-3">{sentence}</div>}
 
       <div
         className="relative mx-auto mt-3 w-full rounded-[1.75rem] pb-[calc((100vw-3rem)*0.22+1rem)] pt-5 sm:pb-[calc((100vw-3rem)*0.147+1rem)] lg:pb-[calc(var(--stage)*0.0881+1rem)] transition-[background-color] duration-700 sm:mt-3 sm:w-[78%] sm:rounded-[2rem] sm:pt-10 lg:w-[64%] lg:pt-8"
@@ -193,10 +193,10 @@ export function CarStage({
             <p key={name} className="jx-fade truncate font-heading text-lg font-semibold tracking-[-0.03em] sm:mt-1 sm:text-xl">{name}</p>
             <p className="mt-0.5 text-[0.8rem] text-ink/65 sm:text-sm">{C.seats} · {rate ? <>from <span className="font-semibold text-ink tabular-nums">৳{rate.toLocaleString("en-US")}</span>/day</> : "rate on request"} · with driver</p>
           </div>
-          {actions && <div className="flex w-full items-center gap-2 sm:w-auto">{actions}</div>}
+          {actions && <div className="flex w-full items-center gap-2 max-sm:flex-wrap sm:w-auto">{actions}</div>}
         </div>
 
-        <div className="relative z-20 mt-4 grid gap-1.5 border-t border-ink/10 px-4 pt-3 sm:mt-5 sm:gap-2 sm:px-8 sm:pt-4">
+        <div className="relative z-20 mt-5 hidden gap-2 border-t border-ink/10 sm:grid sm:px-8 sm:pt-4">
           <div className="flex items-center justify-between gap-3">
             <p className="min-w-0 truncate whitespace-nowrap text-[0.8rem] tabular-nums text-ink/65 sm:text-sm">
               Leave {fmtClock(hour * 60)} <span className="sm:hidden">→</span><span className="hidden sm:inline">, arrive around</span> <span className="font-heading text-base font-semibold text-ink sm:text-lg">{fmtClock(hour * 60 + likely)}</span>
@@ -228,17 +228,19 @@ export function CarStage({
       {ring}
 
       <div className="mt-1 flex items-center justify-center gap-1">
+        <button type="button" onClick={() => go(-1)} aria-label="Previous car" className="mr-1 flex h-11 w-11 items-center justify-center rounded-full ring-1 ring-ink/12 active:bg-paper-deep sm:hidden"><ChevronLeft aria-hidden className="h-5 w-5" /></button>
         {onTogglePlay && (
-          <button type="button" data-autoplay-toggle onClick={onTogglePlay} aria-label={playing ? "Pause the car tour" : "Play the car tour"} aria-pressed={playing} className="tap-expand mr-1.5 flex h-7 w-7 items-center justify-center rounded-full text-ink/65 ring-1 ring-ink/15 transition-colors hover:bg-ink hover:text-paper">
+          <button type="button" data-autoplay-toggle onClick={onTogglePlay} aria-label={playing ? "Pause the car tour" : "Play the car tour"} aria-pressed={playing} className="tap-expand mr-1.5 hidden h-7 w-7 items-center justify-center rounded-full text-ink/65 ring-1 ring-ink/15 transition-colors hover:bg-ink hover:text-paper md:flex">
             {playing ? <Pause className="h-3 w-3" /> : <Play className="ml-px h-3 w-3" />}
           </button>
         )}
         {items.map((c, i) => (
-          <button key={c.key} type="button" onClick={() => onPick(i)} aria-label={`Show ${c.label}`} aria-pressed={i === active} className="tap-expand flex h-6 w-7 items-center justify-center">
+          <button key={c.key} type="button" onClick={() => onPick(i)} aria-label={`Show ${c.label}`} aria-pressed={i === active} className="tap-expand flex h-6 w-5 items-center justify-center sm:w-7">
             {/* fixed slot; only scale animates, so the row never reflows */}
             <span className={`block h-1.5 w-6 rounded-full transition-[transform,background-color] duration-300 ${i === active ? "scale-x-100 bg-ink" : "scale-x-[0.25] bg-ink/20 hover:bg-ink/40"}`} />
           </button>
         ))}
+        <button type="button" onClick={() => go(1)} aria-label="Next car" className="ml-1 flex h-11 w-11 items-center justify-center rounded-full ring-1 ring-ink/12 active:bg-paper-deep sm:hidden"><ChevronRight aria-hidden className="h-5 w-5" /></button>
       </div>
     </div>
   );

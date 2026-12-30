@@ -5,11 +5,10 @@ import { ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, X } from "lucide-re
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
 import { WhatsAppSend } from "@/components/brand/WhatsAppSend";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { article, estimate, outstations, places, tripTypes, vehicleClasses, type ClassId } from "@/lib/trip/data";
+import { article, estimate, outstations, places, tripTypes, vehicleClasses, type ClassId, type TripTypeId } from "@/lib/trip/data";
 import { brief, fmtDate, placeShort } from "@/lib/trip/brief";
-import { Planner } from "@/components/mobile/Planner";
+import { countWhatsApp } from "@/components/mobile/TabBar";
 import { CarStage } from "./CarStage";
-import { AutoPan } from "./AutoPan";
 import { classById, useRequest, type ChosenModel } from "./RequestProvider";
 import type { RingItem } from "./CarStage";
 
@@ -60,6 +59,9 @@ function Slot({ label, display, children, glide, mask }: { label: string; displa
     </span>
   );
 }
+/** Shorter names for the phone, so all five kinds of trip are in view without swiping. */
+const PHONE_LABELS: Record<TripTypeId, string> = { transfer: "Airport", day: "Full day", monthly: "Monthly", delegation: "Group", outstation: "Out of town" };
+
 const overlay = "absolute inset-0 cursor-pointer appearance-none opacity-0";
 
 function PlaceSelect({ label, value, onChange, exclude, outstationOnly, allowOutstation }: { label: string; value: string; onChange: (v: string) => void; exclude?: string; outstationOnly?: boolean; allowOutstation?: boolean }) {
@@ -138,7 +140,7 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
 
   // Autoplay: the turntable turns by itself until the visitor interacts with the
   // hero, and only while the hero is on screen. The class in the sentence turns
-  // with it. Never on phones: there the visitor sees the form, not the turntable.
+  // with it. Never on phones: a sentence that rewrites itself is hard to tap.
   const hero = useRef<HTMLElement>(null);
   const [auto, setAuto] = useState(true);
   const [side, setSide] = useState<"left" | "right" | null>(null);
@@ -222,17 +224,20 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
     : <PlaceSelect label="To" value={req.to} exclude={req.from} onChange={(v) => set({ to: v })} />;
   const dateSlot = (
     <Slot label="Date" display={dateLabel}>
-      <input type="date" aria-label="Date" min={today || undefined} value={req.date} onChange={(e) => set({ date: e.target.value })} className={overlay} />
+      <input type="date" aria-label="Date" min={today || undefined} value={req.date} onChange={(e) => set({ date: e.target.value })} onClick={(e) => { try { e.currentTarget.showPicker(); } catch {} }} className={overlay} />
     </Slot>
   );
   const art = req.model ? "the" : article(carWord);
 
+  // A comma or full stop stays with its word, never alone on the next line.
+  const mark = (slot: React.ReactNode, sign: string) => <span className="whitespace-nowrap">{slot}{sign}</span>;
+
   const sentence = {
-    transfer: <>Pick me up at {from} and take me to {to} in {art} {classSlot}, on {dateSlot}.</>,
-    day: <>{art === "the" ? "The" : art === "an" ? "An" : "A"} {classSlot} with driver for {countSlot}, starting at {from}, to {to}, from {dateSlot}.</>,
-    monthly: <>{art === "the" ? "The" : art === "an" ? "An" : "A"} {classSlot} and driver for {countSlot}, for the daily run from {from} to {to}, starting {dateSlot}.</>,
-    delegation: <>{countSlot} matched {classSlot} moving together from {from} to {to}, on {dateSlot}.</>,
-    outstation: <>Take me from {from} to {to} in {art} {classSlot} for {countSlot}, leaving {dateSlot}.</>,
+    transfer: <>Pick me up at {from} and take me to {to} in {art} {mark(classSlot, ",")} on {mark(dateSlot, ".")}</>,
+    day: <>{art === "the" ? "The" : art === "an" ? "An" : "A"} {classSlot} with driver for {mark(countSlot, ",")} starting at {mark(from, ",")} to {mark(to, ",")} from {mark(dateSlot, ".")}</>,
+    monthly: <>{art === "the" ? "The" : art === "an" ? "An" : "A"} {classSlot} and driver for {mark(countSlot, ",")} for the daily run from {from} to {mark(to, ",")} starting {mark(dateSlot, ".")}</>,
+    delegation: <>{countSlot} matched {classSlot} moving together from {from} to {mark(to, ",")} on {mark(dateSlot, ".")}</>,
+    outstation: <>Take me from {from} to {to} in {art} {classSlot} for {mark(countSlot, ",")} leaving {mark(dateSlot, ".")}</>,
   }[req.type];
 
   const waText = brief({ ...req, modelName: req.model?.name });
@@ -255,15 +260,14 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
       className="relative isolate flex flex-col justify-center overflow-hidden bg-white pb-6 pt-3 md:min-h-[calc(100svh-4rem)] sm:pt-4 sm:pb-8 sm:pt-6 sm:[@media(max-height:800px)]:pb-3 sm:[@media(max-height:800px)]:pt-3"
     >
       <div className="container">
-        <h1 className="max-md:mb-4 max-md:font-heading max-md:text-[2.45rem] max-md:font-semibold max-md:leading-[0.98] max-md:tracking-[-0.045em] md:text-center md:text-sm md:font-semibold md:uppercase md:tracking-[0.16em] md:text-gold-text">
-          Rent a car in Dhaka <span className="max-md:whitespace-nowrap max-md:font-normal max-md:italic max-md:tracking-[-0.01em] max-md:text-gold-deep max-md:[font-family:var(--font-accent)]">with driver.</span>
+        <h1 className="text-center text-[0.8rem] font-semibold text-gold-text md:text-sm md:uppercase md:tracking-[0.16em]">
+          Rent a car in Dhaka with driver
         </h1>
-        <Planner floors={floors} />
-        <p className="type-display mt-2 hidden text-center md:block font-heading text-[clamp(2.5rem,5.2vw,4.5rem)] text-ink">
+        <p className="type-display mt-1 text-center font-heading text-[clamp(2.2rem,12.5vw,3.4rem)] text-ink sm:text-[clamp(2.5rem,5.2vw,4.5rem)] md:mt-2">
           Where to<span className="type-accent text-gold-deep">, today?</span>
         </p>
 
-        <div className="mt-4 hidden sm:mt-5 md:block">
+        <div className="mt-3 sm:mt-5">
           <CarStage
             cls={req.model ? req.cls : itemClass[focus] ?? req.cls}
             model={req.model}
@@ -279,21 +283,20 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
             playing={auto}
             onTogglePlay={() => setAuto((a) => !a)}
             tabs={
-              <div role="tablist" aria-label="Kind of trip" className="scrollbar-none -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+              <div role="tablist" aria-label="Kind of trip" className="-mx-4 flex flex-wrap justify-center gap-1 sm:mx-0 sm:gap-1.5">
                 {tripTypes.map((x) => (
-                  <button key={x.id} type="button" role="tab" aria-selected={req.type === x.id} onClick={() => setType(x.id)} className={`h-11 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[0.8rem] font-semibold transition-colors sm:h-10 sm:px-4 sm:text-sm ${req.type === x.id ? "bg-ink text-paper" : "bg-paper-deep text-ink/65 hover:text-ink"}`}>
-                    {x.label}
+                  <button key={x.id} type="button" role="tab" aria-selected={req.type === x.id} onClick={() => setType(x.id)} className={`h-11 shrink-0 whitespace-nowrap rounded-full px-[0.55rem] text-[0.8rem] font-semibold tracking-[-0.01em] sm:tracking-normal transition-colors sm:h-10 sm:px-4 sm:text-sm ${req.type === x.id ? "bg-ink text-paper" : "bg-paper-deep text-ink/65 hover:text-ink"}`}>
+                    <span className="sm:hidden">{PHONE_LABELS[x.id]}</span>
+                    <span className="max-sm:hidden">{x.label}</span>
                   </button>
                 ))}
               </div>
             }
             sentence={
               <>
-                <AutoPan>
-                  <p key={req.type} className="jx-car-in w-max whitespace-nowrap pb-1 font-heading text-[1.35rem] font-medium leading-[1.6] tracking-[-0.03em] text-ink/65 sm:min-h-[3lh] sm:w-auto sm:whitespace-normal sm:pb-0 lg:min-h-[2lh] sm:text-[clamp(1.3rem,2.1vw,1.95rem)] sm:leading-[1.5]">
+                  <p key={req.type} className="jx-car-in text-balance font-heading text-[1.4rem] font-medium leading-[1.55] tracking-[-0.03em] text-ink/65 sm:min-h-[3lh] sm:text-wrap lg:min-h-[2lh] sm:text-[clamp(1.3rem,2.1vw,1.95rem)] sm:leading-[1.5]">
                     {sentence}
                   </p>
-                </AutoPan>
                 {req.model && (
                   <div className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full bg-paper-deep py-1 pl-3.5 pr-1 text-sm">
                     <span className="min-w-0 truncate"><span className="text-ink/65">Specific car: </span><span className="font-semibold">{req.model.name}</span></span>
@@ -304,14 +307,17 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
             }
             actions={
               <>
-                <WhatsAppSend number={whatsapp} message={waText} aria-label={`WhatsApp ${whatsappDisplay} (opens WhatsApp)`} className="group flex h-12 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-[#128C4B] ring-1 ring-ink/15 transition-colors hover:bg-[#25D366]/10 hover:ring-[#128C4B]">
-                  <WhatsAppIcon className="h-[1.1rem] w-[1.1rem]" />
+                <WhatsAppSend number={whatsapp} message={waText} aria-label={`WhatsApp ${whatsappDisplay} (opens WhatsApp)`} onSend={() => countWhatsApp("hero")} className="group flex h-13 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0f7a41] px-3 text-[0.9rem] sm:px-4 min-[375px]:text-[0.95rem] font-semibold text-white transition-colors active:bg-[#0c6636] sm:h-12 sm:flex-none sm:bg-transparent sm:text-sm sm:text-[#128C4B] sm:ring-1 sm:ring-ink/15 sm:hover:bg-[#25D366]/10 sm:hover:ring-[#128C4B] sm:active:bg-[#25D366]/10">
+                  <WhatsAppIcon className="hidden h-[1.1rem] w-[1.1rem] sm:block" />
+                  <WhatsAppIcon mono className="h-5 w-5 sm:hidden" />
+                  <span className="sm:hidden">Ask on WhatsApp</span>
                   <span className="hidden tabular-nums text-ink sm:inline">{whatsappDisplay}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-ink/65 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  <ArrowUpRight className="hidden h-3.5 w-3.5 text-ink/65 sm:block transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </WhatsAppSend>
-                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("jinia:open-wizard", { detail: { step: 2 } }))} className="group flex h-12 flex-1 items-center justify-between gap-3 rounded-full bg-ink pl-5 pr-1.5 text-sm font-semibold text-paper transition-colors hover:bg-forest-soft lg:flex-none">
-                  Request a quote
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold text-ink transition-transform duration-300 group-hover:translate-x-0.5"><ArrowRight className="h-4 w-4" /></span>
+                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("jinia:open-wizard", { detail: { step: 2 } }))} className="group flex h-13 grow items-center justify-center gap-3 whitespace-nowrap rounded-full bg-ink px-3 text-[0.9rem] min-[375px]:text-[0.95rem] sm:grow-0 sm:justify-between font-semibold text-paper transition-colors hover:bg-forest-soft sm:h-12 sm:pl-5 sm:pr-1.5 sm:text-sm">
+                  <span className="sm:hidden">Get a quote</span>
+                  <span className="max-sm:hidden">Request a quote</span>
+                  <span className="hidden h-9 w-9 items-center justify-center rounded-full bg-gold text-ink transition-transform duration-300 group-hover:translate-x-0.5 sm:flex"><ArrowRight className="h-4 w-4" /></span>
                 </button>
               </>
             }
