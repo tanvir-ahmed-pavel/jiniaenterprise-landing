@@ -59,7 +59,7 @@ export function CarStage({
   const C = vehicleClasses.find((c) => c.id === cls) ?? vehicleClasses[0];
   const m = TRAFFIC[hour];
   const [likely, lo, hi] = driveMinutes(km, hour, outstation);
-  const name = model?.name ?? `Any ${C.label.toLowerCase()}`;
+  const name = model?.name ?? `Any ${C.label === C.label.toUpperCase() ? C.label : C.label.toLowerCase()}`;
   const tone = m < 1.3 ? "bg-[oklch(0.9_0.05_150)] text-forest" : m < 1.9 ? "bg-[oklch(0.92_0.07_90)] text-[oklch(0.38_0.07_75)]" : "bg-[oklch(0.88_0.06_40)] text-[oklch(0.4_0.1_35)]";
   const ringEl = useRef<HTMLDivElement>(null);
   const drag = useRef({ id: -1, x0: 0, x: 0, t: 0, vx: 0, live: false });
@@ -164,7 +164,7 @@ export function CarStage({
               pointerEvents: d === 0 || far > 2 ? "none" : undefined,
             }}
           >
-            <Image src={src} alt={d === 0 ? name : ""} fill priority={d === 0} loading={d === 0 ? "eager" : "lazy"} fetchPriority={d === 0 ? "high" : "auto"} sizes="(max-width: 1024px) 78vw, 520px" className="object-contain object-bottom" />
+            <Image src={src} alt={d === 0 ? name : ""} fill loading="lazy" fetchPriority={d === 0 ? "high" : "auto"} sizes="(max-width: 1024px) 78vw, 520px" className="object-contain object-bottom" />
           </button>
         );
       })}

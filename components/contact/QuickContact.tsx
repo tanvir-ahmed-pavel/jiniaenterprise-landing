@@ -132,7 +132,7 @@ export function QuickContact({ page, cars, start, id = "closing" }: { page: "con
       </div>
 
       {/* Stays in reach while the price guide above it grows. */}
-      <div className="sticky bottom-0 z-10 -mx-5 bg-gradient-to-t from-tile-sage from-80% to-transparent px-5 pb-3 pt-4 sm:-mx-8 sm:px-8">
+      <div className="sticky bottom-[var(--tabbar)] z-10 -mx-5 bg-gradient-to-t from-tile-sage from-80% to-transparent px-5 pb-3 pt-4 sm:-mx-8 sm:px-8">
         <WhatsAppSend
           number={businessIdentity.whatsapp}
           message={`Hi Jinia, ${message}`}

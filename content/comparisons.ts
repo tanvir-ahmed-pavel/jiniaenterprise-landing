@@ -37,7 +37,7 @@ export const comparisons: ComparisonPage[] = [
     right: {
       name: "Toyota Hiace (van / microbus)",
       points: [
-        "Higher seated capacity in common rental configurations (often into the mid-teens—confirm unit)",
+        "Higher seated capacity in common rental configurations (our Hiace takes up to 11 passengers)",
         "Better when one vehicle must move a full small team together",
         "More cargo volume for bags, kits, or event materials",
         "Common for staff shuttles, campus moves, and group tourist transfers",

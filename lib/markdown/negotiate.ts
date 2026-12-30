@@ -1,5 +1,6 @@
 import { NodeHtmlMarkdown } from "node-html-markdown";
 import type { NextRequest } from "next/server";
+import { AGENT_SECTION } from "@/lib/mcp/guide";
 import { SITE_URL } from "@/lib/seo/canonical";
 
 /** Header set on the internal fetch, so the proxy does not negotiate with itself. */
@@ -81,6 +82,8 @@ export async function htmlToMarkdownResponse(request: NextRequest): Promise<Resp
     `Source: ${SITE_URL}${pathname}`,
     "",
     markdown,
+    "",
+    AGENT_SECTION,
     "",
   ].filter((line): line is string => line !== null);
 

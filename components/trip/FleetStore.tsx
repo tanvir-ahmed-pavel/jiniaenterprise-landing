@@ -8,6 +8,9 @@ import { createPortal } from "react-dom";
 import { vehicleClasses } from "@/lib/trip/data";
 import { useRequest } from "./RequestProvider";
 import { classOfName, cleanName, hireTerms } from "@/lib/vehicles/fleet";
+import { WhatsAppIcon } from "@/components/brand/WhatsApp";
+import { countWhatsApp } from "@/components/mobile/TabBar";
+import { getWhatsAppHref } from "@/lib/business/identity";
 import { plainText, specRows } from "@/lib/vehicles/details";
 
 /** Vehicle facts the drawer shows. Filled in by the admin panel. */
@@ -55,6 +58,37 @@ export function VehicleImage({ v, angle, sizes, priority }: { v: StoreVehicle; a
 }
 
 export const terms = (v: Pick<StoreVehicle, "rental_types">) => hireTerms(v.rental_types);
+
+/** A car on a phone: one line you can scan, with the page behind it and WhatsApp beside it. */
+function PhoneCard({ v }: { v: StoreVehicle }) {
+  const c = classOf(v);
+  const src = v.cutout?.side ?? v.fallback;
+  const name = clean(v.name);
+  return (
+    <li className="flex items-center gap-2 py-2.5">
+      <Link href={`/vehicles/${v.slug}`} className="flex min-w-0 flex-1 items-center gap-3.5 rounded-2xl active:bg-paper-deep">
+        <span className="relative block h-[5.25rem] w-[7.75rem] shrink-0 overflow-hidden rounded-2xl" style={{ backgroundColor: c?.tint ?? "var(--color-paper-deep)" }}>
+          {src && <Image src={src} alt={`${name}, side view`} fill sizes="124px" className="object-contain p-1.5" />}
+        </span>
+        <span className="min-w-0">
+          <span className="line-clamp-2 block font-heading text-[1.05rem] font-semibold leading-tight tracking-[-0.02em]">{name.replace(/-(?=\d)/g, "\u2011")}</span>
+          <span className="mt-1 block text-sm text-ink/65">{Math.max(1, v.seats - 1)} people and driver</span>
+          <span className="mt-0.5 block text-sm font-semibold tabular-nums">{v.starting_price ? <>৳{v.starting_price.toLocaleString("en-US")}<span className="font-normal text-ink/65"> a day</span></> : "Ask for the price"}</span>
+        </span>
+      </Link>
+      <a
+        href={getWhatsAppHref(`Hi Jinia, I would like the ${name} with a driver.\n\nDate: \nPickup from: \nGoing to: \nHow many people: `)}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => countWhatsApp("car_list")}
+        aria-label={`Ask for the ${name} on WhatsApp`}
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e4f4ea] active:bg-[#cfead9]"
+      >
+        <WhatsAppIcon className="h-[1.35rem] w-[1.35rem]" />
+      </a>
+    </li>
+  );
+}
 
 function Card({ v, onView }: { v: StoreVehicle; onView: () => void }) {
   const [front, setFront] = useState(false);
@@ -278,7 +312,7 @@ export function FleetStore({ vehicles: all, featuredOnly = false, allHref = "/ve
 
   return (
     <div>
-      {!featuredOnly && <div className="flex flex-col gap-4 border-b border-ink/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      {!featuredOnly && <div className="flex flex-col gap-3 border-ink/10 max-md:sticky max-md:top-16 max-md:z-10 max-md:-mx-4 max-md:bg-white max-md:px-4 max-md:py-2 md:border-b md:pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter by class">
           {chips.map((ch) => (
             <button key={ch.id} role="tab" type="button" aria-selected={filter === ch.id} onClick={() => setFilter(ch.id)} className={`h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors ${filter === ch.id ? "bg-ink text-paper" : "bg-paper-deep text-ink/70 hover:text-ink"}`}>
@@ -286,7 +320,7 @@ export function FleetStore({ vehicles: all, featuredOnly = false, allHref = "/ve
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-2 text-sm text-ink/60">
+        <label className="hidden items-center gap-2 text-sm text-ink/60 md:flex">
           Sort
           <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-11 rounded-full bg-paper-deep px-4 text-sm font-semibold text-ink outline-none focus:ring-2 focus:ring-gold-deep">
             <option value="featured">Featured</option>
@@ -297,12 +331,16 @@ export function FleetStore({ vehicles: all, featuredOnly = false, allHref = "/ve
         </label>
       </div>}
 
-      <div ref={grid} className={`relative grid grid-cols-1 gap-y-12 md:grid-cols-2 md:gap-x-6 xl:grid-cols-3 xl:gap-x-8 xl:gap-y-16 ${featuredOnly ? "" : "mt-8"}`}>
+      <ul className={`divide-y divide-ink/10 md:hidden ${featuredOnly ? "" : "mt-2"}`}>
+        {shown.map((v) => <PhoneCard key={v.id} v={v} />)}
+      </ul>
+
+      <div ref={grid} className={`relative hidden grid-cols-1 md:grid gap-y-12 md:grid-cols-2 md:gap-x-6 xl:grid-cols-3 xl:gap-x-8 xl:gap-y-16 ${featuredOnly ? "" : "mt-8"}`}>
         {shown.map((v) => <Card key={v.id} v={v} onView={() => setView(v)} />)}
       </div>
 
       {featuredOnly && all.length > vehicles.length && (
-        <div className="mt-12 flex justify-center">
+        <div className="mt-5 flex justify-center md:mt-12">
           <Link href={allHref} className="group inline-flex h-14 items-center gap-3 rounded-full bg-ink pl-7 pr-2 text-sm font-semibold text-paper transition-colors hover:bg-forest-soft">
             See all {all.length} cars
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold text-ink transition-transform group-hover:translate-x-0.5"><ArrowRight className="h-4 w-4" /></span>

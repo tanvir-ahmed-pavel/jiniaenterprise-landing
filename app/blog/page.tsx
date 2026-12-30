@@ -65,7 +65,7 @@ function Cover({
       fill
       sizes={sizes}
       priority={priority}
-      className="object-contain p-5 transition-transform duration-500 group-hover:scale-[1.03] sm:p-8"
+      className="object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03] sm:p-8"
     />
   );
 }
@@ -98,7 +98,7 @@ export default async function BlogPage() {
         breadcrumbs={[{ label: "Journal" }]}
       />
 
-      <div className="container pt-12 sm:pt-16">
+      <div className="container pt-2 sm:pt-16">
         {publishedPosts.length === 0 ? (
           <div className="mx-auto max-w-xl rounded-[2rem] bg-paper-deep px-6 py-16 text-center sm:px-12 sm:py-20">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">Nothing published yet</p>
@@ -129,8 +129,8 @@ export default async function BlogPage() {
             {featuredPost && (
               <section aria-labelledby="featured-post">
                 <TrackCards placement="blog_index" />
-                <Link href={`/blog/${featuredPost.slug}`} data-renta-post={featuredPost.slug} className="group grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-14">
-                  <span className="relative block aspect-[4/3] overflow-hidden rounded-[2rem] bg-tile-sand sm:aspect-[16/10] lg:col-span-7">
+                <Link href={`/blog/${featuredPost.slug}`} data-renta-post={featuredPost.slug} className="group grid gap-4 sm:gap-6 lg:grid-cols-12 lg:items-center lg:gap-14">
+                  <span className="relative block aspect-[16/10] overflow-hidden rounded-[1.6rem] bg-tile-sand sm:aspect-[16/10] lg:col-span-7">
                     <Cover
                       src={featuredPost.cover_image}
                       alt={featuredPost.title}
@@ -144,13 +144,13 @@ export default async function BlogPage() {
                     <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">
                       {formatDate(featuredPost.created_at)} · {getReadingTime(featuredPost.content)} min read
                     </span>
-                    <h2 id="featured-post" className="type-display mt-4 font-heading text-[clamp(2rem,5.5vw,3.4rem)] [overflow-wrap:anywhere]">
+                    <h2 id="featured-post" className="type-display mt-2 font-heading text-[clamp(1.8rem,5.5vw,3.4rem)] sm:mt-4 [overflow-wrap:anywhere]">
                       {featuredPost.title}
                     </h2>
-                    <span className="mt-5 line-clamp-4 block text-base leading-relaxed text-ink/60 sm:text-lg">
+                    <span className="mt-3 line-clamp-4 block sm:mt-5 text-base leading-relaxed text-ink/60 sm:text-lg">
                       {featuredPost.excerpt}
                     </span>
-                    <span className="mt-7 inline-flex h-12 items-center gap-3 rounded-full bg-ink pl-5 pr-1.5 text-sm font-semibold text-paper transition-colors group-hover:bg-forest-soft">
+                    <span className="mt-7 hidden h-12 items-center gap-3 rounded-full bg-ink pl-5 pr-1.5 text-sm font-semibold text-paper transition-colors group-hover:bg-forest-soft sm:inline-flex">
                       Read the guide
                       <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold text-ink transition-transform duration-300 group-hover:translate-x-0.5">
                         <ArrowRight className="h-4 w-4" />
@@ -163,35 +163,35 @@ export default async function BlogPage() {
 
             {/* More from the journal */}
             {otherPosts.length > 0 && (
-              <section className="mt-20 border-t border-ink/10 pt-12 sm:mt-24" aria-labelledby="more-posts">
-                <div className="mb-8 max-w-2xl">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">More from the journal</p>
-                  <h2 id="more-posts" className="type-display mt-4 font-heading text-[clamp(2rem,5vw,3.2rem)]">
+              <section className="mt-8 border-t border-ink/10 pt-6 sm:mt-24 sm:pt-12" aria-labelledby="more-posts">
+                <div className="mb-3 max-w-2xl sm:mb-8">
+                  <p className="hidden text-xs sm:block font-semibold uppercase tracking-[0.16em] text-gold-deep">More from the journal</p>
+                  <h2 id="more-posts" className="type-display font-heading text-[clamp(1.8rem,5vw,3.2rem)] sm:mt-4">
                     Keep <span className="type-accent text-gold-deep">reading.</span>
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-x-6 max-sm:divide-y max-sm:divide-ink/10 sm:gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                   <TrackCards placement="blog_index" />
                   {otherPosts.map((post, idx) => (
-                    <Link key={post.id} href={`/blog/${post.slug}`} data-renta-post={post.slug} className="group flex h-full flex-col">
-                      <span className={`relative block aspect-[16/10] overflow-hidden rounded-[1.6rem] ${TINTS[(idx + 1) % TINTS.length]}`}>
+                    <Link key={post.id} href={`/blog/${post.slug}`} data-renta-post={post.slug} className="group grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 py-4 active:bg-paper-deep sm:flex sm:h-full sm:flex-col sm:items-stretch sm:py-0">
+                      <span className={`relative row-span-2 block aspect-[4/3] overflow-hidden rounded-2xl sm:aspect-[16/10] sm:rounded-[1.6rem] ${TINTS[(idx + 1) % TINTS.length]}`}>
                         <Cover
                           src={post.cover_image}
                           alt={post.title}
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          sizes="(max-width: 640px) 104px, (max-width: 1024px) 50vw, 33vw"
                         />
                       </span>
-                      <span className="mt-4 block px-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink/45">
+                      <span className="order-last block text-sm text-ink/60 sm:order-none sm:mt-4 sm:px-1 sm:text-xs sm:font-semibold sm:uppercase sm:tracking-[0.14em] sm:text-ink/45">
                         {formatDate(post.created_at)} · {getReadingTime(post.content)} min
                       </span>
-                      <h3 className="type-heading mt-2 px-1 font-heading text-[clamp(1.35rem,3vw,1.6rem)] [overflow-wrap:anywhere]">
+                      <h3 className="type-heading font-heading text-[1.05rem] leading-tight sm:mt-2 sm:px-1 sm:text-[clamp(1.35rem,3vw,1.6rem)] [overflow-wrap:anywhere]">
                         {post.title}
                       </h3>
-                      <span className="mt-2 line-clamp-3 block px-1 text-sm leading-relaxed text-ink/60">
+                      <span className="mt-2 hidden px-1 sm:line-clamp-3 text-sm leading-relaxed text-ink/60">
                         {post.excerpt}
                       </span>
-                      <span className="mt-auto inline-flex min-h-11 items-center gap-2 px-1 pt-3 text-sm font-semibold underline decoration-gold decoration-2 underline-offset-[6px]">
+                      <span className="mt-auto hidden min-h-11 sm:inline-flex items-center gap-2 px-1 pt-3 text-sm font-semibold underline decoration-gold decoration-2 underline-offset-[6px]">
                         Read <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                       </span>
                     </Link>
@@ -203,7 +203,7 @@ export default async function BlogPage() {
         )}
 
         {/* Plan a ride */}
-        <section className="mt-20 rounded-[2rem] bg-tile-sage px-6 py-12 sm:mt-24 sm:px-12 sm:py-16">
+        <section className="mt-10 rounded-[1.6rem] bg-tile-sage p-5 sm:mt-24 sm:rounded-[2rem] sm:px-12 sm:py-16">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">Plan a ride</p>

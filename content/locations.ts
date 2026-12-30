@@ -23,7 +23,7 @@ export const locations: LocationPage[] = [
   {
     slug: "gulshan",
     name: "Gulshan",
-    title: "Car Rental in Gulshan, Dhaka with Driver",
+    title: "Rent a Car in Gulshan, Dhaka with Driver",
     description:
       "Chauffeur-driven car rental from Gulshan and nearby diplomatic zones. Pickup near Unicorn Plaza, Gulshan Circle, and embassy roads. Request a quote from Jinia Enterprise.",
     answer:
@@ -75,7 +75,7 @@ export const locations: LocationPage[] = [
   {
     slug: "banani",
     name: "Banani",
-    title: "Car Rental in Banani, Dhaka with Driver",
+    title: "Rent a Car in Banani, Dhaka with Driver",
     description:
       "Hire a car with driver in Banani for offices, hotels, and airport runs. Chauffeur service covering Banani Road 11, Kemal Ataturk Avenue, and nearby Gulshan links.",
     answer:
@@ -126,7 +126,7 @@ export const locations: LocationPage[] = [
   {
     slug: "uttara",
     name: "Uttara",
-    title: "Car Rental in Uttara, Dhaka with Driver",
+    title: "Rent a Car in Uttara, Dhaka with Driver",
     description:
       "Chauffeur-driven car rental in Uttara for sector pickups, airport transfers, and city trips toward Gulshan or Motijheel. Book with Jinia Enterprise.",
     answer:
@@ -177,7 +177,7 @@ export const locations: LocationPage[] = [
   {
     slug: "dhanmondi",
     name: "Dhanmondi",
-    title: "Car Rental in Dhanmondi, Dhaka with Driver",
+    title: "Rent a Car in Dhanmondi, Dhaka with Driver",
     description:
       "Car rental with driver in Dhanmondi for lake-area residences, Satmasjid Road offices, and trips across Dhaka. Chauffeur service from Jinia Enterprise.",
     answer:
@@ -228,7 +228,7 @@ export const locations: LocationPage[] = [
   {
     slug: "mirpur",
     name: "Mirpur",
-    title: "Car Rental in Mirpur, Dhaka with Driver",
+    title: "Rent a Car in Mirpur, Dhaka with Driver",
     description:
       "Chauffeur-driven car hire in Mirpur for residential pickups, stadium-area trips, and transfers toward Airport Road or central Dhaka.",
     answer:
@@ -279,7 +279,7 @@ export const locations: LocationPage[] = [
   {
     slug: "mohammadpur",
     name: "Mohammadpur",
-    title: "Car Rental in Mohammadpur, Dhaka with Driver",
+    title: "Rent a Car in Mohammadpur, Dhaka with Driver",
     description:
       "Car rental with driver in Mohammadpur for townhall-area residences, Asad Gate links, and citywide chauffeur hire. Quote from Jinia Enterprise.",
     answer:
@@ -330,7 +330,7 @@ export const locations: LocationPage[] = [
   {
     slug: "baridhara",
     name: "Baridhara",
-    title: "Car Rental in Baridhara, Dhaka with Driver",
+    title: "Rent a Car in Baridhara, Dhaka with Driver",
     description:
       "Chauffeur and diplomatic-area car rental in Baridhara DOHS and diplomatic zone. Discreet, timed pickups for residences, missions, and airport transfers.",
     answer:
@@ -382,7 +382,7 @@ export const locations: LocationPage[] = [
   {
     slug: "bashundhara",
     name: "Bashundhara",
-    title: "Car Rental in Bashundhara, Dhaka with Driver",
+    title: "Rent a Car in Bashundhara, Dhaka with Driver",
     description:
       "Car rental with driver in Bashundhara Residential Area and nearby commercial blocks. Chauffeur hire for apartments, offices, and airport transfers.",
     answer:
@@ -433,9 +433,9 @@ export const locations: LocationPage[] = [
   {
     slug: "motijheel",
     name: "Motijheel",
-    title: "Car Rental in Motijheel, Dhaka with Driver",
+    title: "Rent a Car in Motijheel, Dhaka with Driver",
     description:
-      "Chauffeur-driven car rental from Motijheel, Dhaka's main financial and government district. Pickups near Dilkusha and Bangladesh Bank, with quotes for meetings and airport transfers.",
+      "Chauffeur-driven car rental from Motijheel, Dhaka's main financial and government district. Pickups near Dilkusha for meetings and airport runs.",
     answer:
       "Motijheel is the commercial heart of Dhaka, home to banks, offices, and government buildings. Jinia Enterprise arranges timed pickups here for meetings, airport runs, and full-day hire. Share the office address and the time you need the car.",
     coverageNotes:
@@ -479,7 +479,7 @@ export const locations: LocationPage[] = [
   {
     slug: "old-dhaka",
     name: "Old Dhaka",
-    title: "Car Rental in Old Dhaka with Driver",
+    title: "Rent a Car in Old Dhaka with Driver",
     description:
       "Chauffeur-driven car rental for Old Dhaka, including Sadarghat, Lalbagh Fort, and Ahsan Manzil. Pickup points on main roads, with notes on the narrow lanes.",
     answer:
@@ -525,7 +525,7 @@ export const locations: LocationPage[] = [
   {
     slug: "tejgaon",
     name: "Tejgaon",
-    title: "Car Rental in Tejgaon, Dhaka with Driver",
+    title: "Rent a Car in Tejgaon, Dhaka with Driver",
     description:
       "Chauffeur-driven car rental from Tejgaon, a business and industrial area close to the airport road. Pickups for offices, factories, and airport transfers.",
     answer:
@@ -571,7 +571,7 @@ export const locations: LocationPage[] = [
   {
     slug: "mohakhali",
     name: "Mohakhali",
-    title: "Car Rental in Mohakhali, Dhaka with Driver",
+    title: "Rent a Car in Mohakhali, Dhaka with Driver",
     description:
       "Chauffeur-driven car rental from Mohakhali, close to the bus terminal, Gulshan, and Banani. Pickups for airport runs, intercity departures, and office visits.",
     answer:
@@ -617,7 +617,7 @@ export const locations: LocationPage[] = [
   {
     slug: "shahbagh",
     name: "Shahbagh",
-    title: "Car Rental in Shahbagh, Dhaka with Driver",
+    title: "Rent a Car in Shahbagh, Dhaka with Driver",
     description:
       "Chauffeur-driven car rental from Shahbagh, near Dhaka University and the National Museum. Pickups for campus visits, research trips, and city day hire.",
     answer:
@@ -663,7 +663,7 @@ export const locations: LocationPage[] = [
   {
     slug: "farmgate",
     name: "Farmgate",
-    title: "Car Rental in Farmgate, Dhaka with Driver",
+    title: "Rent a Car in Farmgate, Dhaka with Driver",
     description:
       "Chauffeur-driven car rental from Farmgate, a central Dhaka junction between Tejgaon, Kawran Bazar, and Mohakhali. Pickups for offices, hotels, and airport runs.",
     answer:
@@ -709,7 +709,7 @@ export const locations: LocationPage[] = [
   {
     slug: "badda",
     name: "Badda",
-    title: "Car Rental in Badda, Dhaka with Driver",
+    title: "Rent a Car in Badda, Dhaka with Driver",
     description:
       "Chauffeur-driven car rental from Badda and Merul Badda, east of Gulshan and close to the Dhaka-Chattogram highway. Pickups for homes, offices, and airport transfers.",
     answer:

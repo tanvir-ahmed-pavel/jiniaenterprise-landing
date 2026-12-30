@@ -34,8 +34,8 @@ export function GET() {
         ],
         "service-doc": [
           {
-            href: `${SITE_URL}/llms.txt`,
-            type: "text/plain",
+            href: `${SITE_URL}/ai-assistants`,
+            type: "text/html",
           },
         ],
       },
@@ -49,10 +49,20 @@ export function GET() {
         ],
         "service-doc": [
           {
-            href: `${SITE_URL}/llms.txt`,
-            type: "text/plain",
+            href: `${SITE_URL}/ai-assistants`,
+            type: "text/html",
           },
         ],
+      },
+      {
+        anchor: `${SITE_URL}/api/bookings`,
+        "service-desc": [{ href: `${SITE_URL}/openapi/public-api.json`, type: "application/vnd.oai.openapi+json" }],
+        "service-doc": [{ href: `${SITE_URL}/ai-assistants`, type: "text/html" }],
+      },
+      {
+        anchor: `${SITE_URL}/api/inquiries`,
+        "service-desc": [{ href: `${SITE_URL}/openapi/public-api.json`, type: "application/vnd.oai.openapi+json" }],
+        "service-doc": [{ href: `${SITE_URL}/ai-assistants`, type: "text/html" }],
       },
     ],
   };

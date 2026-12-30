@@ -77,6 +77,7 @@ export default function CarRentalWithDriverPage() {
       ]}
       faqs={faqs}
       related={[
+        { href: "/self-drive-car-rental", label: "Looking for self-drive?" },
         { href: "/car-rental-dhaka", label: "Car rental Dhaka" },
         { href: "/monthly-car-rental", label: "Monthly rental" },
         { href: "/pricing", label: "How pricing works" },

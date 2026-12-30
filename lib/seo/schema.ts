@@ -1,8 +1,10 @@
 import {
   businessIdentity,
   getFormattedAddress,
+  getMapHref,
 } from "@/lib/business/identity";
 import { getCanonicalUrl, SITE_URL } from "@/lib/seo/canonical";
+import type { RateSpan } from "@/lib/vehicles/rates";
 
 type BreadcrumbItem = {
   name: string;
@@ -18,6 +20,7 @@ export function getLocalBusinessSchema() {
     "@id": `${SITE_URL}/#business`,
     name: businessIdentity.brandName,
     legalName: businessIdentity.legalName,
+    alternateName: businessIdentity.banglaName,
     description: businessIdentity.description,
     url: SITE_URL,
     telephone: businessIdentity.phone,
@@ -47,6 +50,8 @@ export function getLocalBusinessSchema() {
       "@type": "Place",
       name,
     })),
+    hasMap: getMapHref(),
+    knowsLanguage: ["en", "bn"],
     sameAs: businessIdentity.sameAs,
     openingHoursSpecification: [
       {
@@ -72,7 +77,27 @@ export function getLocalBusinessSchema() {
         areaServed: "BD",
         availableLanguage: ["en", "bn"],
       },
+      {
+        "@type": "ContactPoint",
+        name: "WhatsApp",
+        url: `https://wa.me/${businessIdentity.whatsapp}`,
+        telephone: businessIdentity.phone,
+        contactType: "reservations",
+        areaServed: "BD",
+        availableLanguage: ["en", "bn"],
+      },
     ],
+    // Where a person or an assistant can ask for a car.
+    potentialAction: {
+      "@type": "ReserveAction",
+      name: "Request a car with driver",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${SITE_URL}/booking?date={date}&from={from}&to={to}&people={people}`,
+        actionPlatform: ["https://schema.org/DesktopWebPlatform", "https://schema.org/MobileWebPlatform"],
+      },
+      result: { "@type": "RentalCarReservation", name: "Car with driver" },
+    },
   };
 }
 
@@ -94,11 +119,16 @@ export function getServiceSchema({
   description,
   path,
   serviceType,
+  areaServed = "Dhaka",
+  rates,
 }: {
   name: string;
   description: string;
   path: string;
   serviceType?: string;
+  areaServed?: string | string[];
+  /** Published day rates. Only passed when the same rates are on the page. */
+  rates?: RateSpan | null;
 }) {
   return {
     "@context": "https://schema.org",
@@ -114,10 +144,17 @@ export function getServiceSchema({
       telephone: businessIdentity.phone,
       address: getFormattedAddress(),
     },
-    areaServed: {
-      "@type": "City",
-      name: "Dhaka",
-    },
+    areaServed: [areaServed].flat().map((name) => ({ "@type": "City", name })),
+    offers: rates
+      ? {
+          "@type": "AggregateOffer",
+          priceCurrency: "BDT",
+          lowPrice: rates.low,
+          highPrice: rates.high,
+          offerCount: rates.count,
+          url: getCanonicalUrl(path),
+        }
+      : undefined,
   };
 }
 
@@ -287,6 +324,53 @@ export function getWebSiteSchema() {
     publisher: {
       "@id": `${SITE_URL}/#business`,
     },
-    inLanguage: "en-BD",
+    inLanguage: ["en-BD", "bn-BD"],
+  };
+}
+
+/** A list of cars or pages, in the order the page shows them. */
+export function getItemListSchema(name: string, items: Array<{ name: string; path: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: getCanonicalUrl(item.path),
+    })),
+  };
+}
+
+/** The company page: says this page is about the business, and who runs it. */
+export function getAboutPageSchema(description: string, director: { name: string; role: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    url: getCanonicalUrl("/about"),
+    name: `About ${businessIdentity.brandName}`,
+    description,
+    mainEntity: {
+      "@type": ["LocalBusiness", "AutoRental"],
+      "@id": `${SITE_URL}/#business`,
+      name: businessIdentity.brandName,
+      founder: { "@type": "Person", name: director.name, jobTitle: director.role },
+    },
+  };
+}
+
+/** A named list of services, for example the corporate packages. No prices: those are quoted. */
+export function getOfferCatalogSchema(name: string, path: string, items: Array<{ name: string; description: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    name,
+    url: getCanonicalUrl(path),
+    itemListElement: items.map((i) => ({
+      "@type": "Offer",
+      itemOffered: { "@type": "Service", name: i.name, description: i.description, provider: { "@id": `${SITE_URL}/#business` } },
+    })),
   };
 }

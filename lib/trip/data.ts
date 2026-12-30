@@ -42,7 +42,7 @@ export const outstations: Outstation[] = [
   { id: "chattogram", label: "Chattogram", km: 250, hours: [6, 9], bearing: 135, href: "/routes/dhaka-to-chattogram" },
   { id: "coxs-bazar", label: "Cox’s Bazar", km: 400, hours: [8, 12], bearing: 150, href: "/routes/dhaka-to-coxs-bazar" },
   { id: "sylhet", label: "Sylhet", km: 240, hours: [6, 9], bearing: 55, href: "/routes/dhaka-to-sylhet" },
-  { id: "sreemangal", label: "Sreemangal", km: 190, hours: [4, 7], bearing: 80, href: "/routes/dhaka-to-sreemangal" },
+  { id: "sreemangal", label: "Sreemangal", km: 180, hours: [4, 7], bearing: 80, href: "/routes/dhaka-to-sreemangal" },
 ];
 
 export const placeById = (id: string) => places.find((p) => p.id === id);
@@ -159,4 +159,4 @@ export const tripTypes: TripType[] = [
   { id: "outstation", label: "Out of town", short: "Outstation", count: { label: "Days", unit: ["day", "days"], min: 1, max: 10, default: 2 } },
 ];
 
-export const article = (word: string) => (/^[AEFHILMNORSX]/.test(word) ? "an" : "a");
+export const article = (word: string) => (/^(?:[AEIO]|(?:SUV|MPV)\b)/.test(word) ? "an" : "a");

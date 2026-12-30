@@ -7,7 +7,7 @@ import { createMetadata } from "@/lib/seo/metadata";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getBreadcrumbSchema, getLocalBusinessSchema } from "@/lib/seo/schema";
 import { getGuideCars } from "@/lib/vehicles/price-guide";
-import { businessIdentity, getFormattedAddress, getTelHref } from "@/lib/business/identity";
+import { businessIdentity, getFormattedAddress, getMapHref, getTelHref } from "@/lib/business/identity";
 
 export const metadata = createMetadata({
   title: "Contact Our Car Rental Desk in Gulshan, Dhaka",
@@ -16,9 +16,7 @@ export const metadata = createMetadata({
   path: "/contact",
 });
 
-const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  `Jinia Enterprise, ${getFormattedAddress()}`
-)}`;
+const mapHref = getMapHref();
 
 const otherPhones = [businessIdentity.phoneSecondary, businessIdentity.phoneLandline].filter((p): p is string => Boolean(p));
 

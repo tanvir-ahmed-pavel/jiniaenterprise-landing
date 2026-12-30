@@ -4,8 +4,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, ChevronDown, Menu, Phone, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2, CalendarDays, ChevronDown, ChevronRight, Heart, Landmark, Menu, Mountain, Phone, PlaneLanding, X } from "lucide-react";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
+import { countWhatsApp } from "@/components/mobile/TabBar";
+import { getWhatsAppHref } from "@/lib/business/identity";
+import { whatsAppMessageFor } from "@/lib/business/wa-context";
 import { siteConfig } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +20,9 @@ const NAV: Group[] = [
     label: "Fleet",
     items: [
       { label: "All cars", description: "Sedans, SUVs, MPVs, microbuses and coaches, every one with a driver.", href: "/vehicles" },
-      { label: "Pricing", description: "How day, monthly and outstation rates are worked out.", href: "/pricing" },
+      { label: "Price list", description: "The day rate of every car, and what fuel, hours and distance add.", href: "/pricing" },
+      { label: "Hiace and microbus", description: "Up to 11 people in one vehicle, for staff, families and tours.", href: "/fleet/hiace-microbus" },
+      { label: "Bus, 29 seats", description: "For picnics, weddings, events and staff.", href: "/fleet/bus" },
       { label: "Compare classes", description: "Sedan or SUV, MPV or microbus: which fits your group.", href: "/compare" },
     ],
     feature: { title: "Land Cruiser Prado", body: "The protocol favourite. See it in the fleet.", image: "/images/vehicles/photos/toyota-land-cruiser-prado-2016-20-side.webp", tint: "var(--color-tile-sage)", href: "/vehicles/toyota-prado" },
@@ -29,6 +34,7 @@ const NAV: Group[] = [
       { label: "Corporate", description: "Daily and monthly cars for companies, with one coordinator.", href: "/corporate-car-rental" },
       { label: "Embassy & delegation", description: "Matched cars with drivers for embassies, NGOs and visiting teams.", href: "/embassy-delegation-transport" },
       { label: "Monthly with driver", description: "A dedicated car and driver, billed monthly.", href: "/monthly-car-rental" },
+      { label: "Weddings", description: "The couple’s car and transport for the guests.", href: "/services/wedding-car-rental" },
       { label: "Car rental in Dhaka", description: "City hire by the day, with a driver who knows the roads.", href: "/car-rental-dhaka" },
     ],
     feature: { title: "Delegations", body: "Matched vehicles moving together on protocol time.", image: "/images/services/delegation.webp", tint: "var(--color-tile-stone)", href: "/embassy-delegation-transport" },
@@ -38,12 +44,55 @@ const NAV: Group[] = [
     items: [
       { label: "Outstation routes", description: "Chattogram, Sylhet, Cox’s Bazar, Sreemangal and more.", href: "/routes" },
       { label: "Areas we cover", description: "Gulshan, Banani, Baridhara, Uttara and every part of Dhaka.", href: "/locations" },
+      { label: "How to book", description: "What to send, what you get back, and how to pay.", href: "/how-to-book" },
       { label: "Journal", description: "Guides to getting around Dhaka and Bangladesh.", href: "/blog" },
     ],
     feature: { title: "Out of town", body: "Driver rest, overnights and timings agreed before you leave.", image: "/images/vehicles/photos/toyota-x-noah-2015-18-side.webp", tint: "var(--color-tile-sand)", href: "/routes" },
   },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
+];
+
+/** The phone menu: what people come for as tiles, the rest as short lists. */
+const QUICK = [
+  { label: "Airport", href: "/airport-car-rental", Icon: PlaneLanding, bg: "bg-tile-sand" },
+  { label: "Company cars", href: "/corporate-car-rental", Icon: Building2, bg: "bg-tile-mist" },
+  { label: "Monthly", href: "/monthly-car-rental", Icon: CalendarDays, bg: "bg-tile-sage" },
+  { label: "Out of Dhaka", href: "/routes", Icon: Mountain, bg: "bg-tile-butter" },
+  { label: "Weddings", href: "/services/wedding-car-rental", Icon: Heart, bg: "bg-tile-stone" },
+  { label: "Embassies", href: "/embassy-delegation-transport", Icon: Landmark, bg: "bg-tile-sand" },
+];
+const MORE = [
+  {
+    title: "Cars",
+    links: [
+      { label: "All cars", href: "/vehicles" },
+      { label: "Noah, 7 seats", href: "/fleet/noah" },
+      { label: "Hiace and microbus", href: "/fleet/hiace-microbus" },
+      { label: "Prado", href: "/fleet/prado" },
+      { label: "Bus, 29 seats", href: "/fleet/bus" },
+      { label: "Price list", href: "/pricing" },
+    ],
+  },
+  {
+    title: "Good to know",
+    links: [
+      { label: "How to book", href: "/how-to-book" },
+      { label: "Safety and drivers", href: "/safety" },
+      { label: "Areas we cover", href: "/locations" },
+      { label: "Guides", href: "/blog" },
+      { label: "Questions", href: "/faq" },
+    ],
+  },
+  {
+    title: "Jinia Enterprise",
+    links: [
+      { label: "About us", href: "/about" },
+      { label: "Clients", href: "/clients" },
+      { label: "Contact and map", href: "/contact" },
+      { label: "বাংলা", href: "/bn" },
+    ],
+  },
 ];
 
 const openWizard = () => window.dispatchEvent(new Event("jinia:open-wizard"));
@@ -94,6 +143,13 @@ export function Navbar() {
     raf = requestAnimationFrame(read);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); };
+  }, []);
+
+  // The phone's tab bar opens the same menu.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener("jinia:open-menu", show);
+    return () => window.removeEventListener("jinia:open-menu", show);
   }, []);
 
   // Close menus on navigation.
@@ -161,12 +217,15 @@ export function Navbar() {
                 <WhatsAppIcon className="h-[1.1rem] w-[1.1rem] text-[#128C4B]" /> <span className="tabular-nums">{whatsappDisplay}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-ink/35 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
-              <button type="button" onClick={openWizard} className="group flex h-11 items-center gap-2 rounded-full bg-ink pl-4 pr-1.5 text-sm font-semibold text-paper transition-colors hover:bg-forest-soft sm:h-11">
+              <a href={`tel:${siteConfig.phone.replace(/\s/g, "")}`} className="flex h-11 items-center gap-2 rounded-full bg-paper-deep px-4 text-sm font-semibold text-ink active:bg-tile-sand md:hidden">
+                <Phone className="h-4 w-4 text-gold-deep" /> Call
+              </a>
+              <button type="button" onClick={openWizard} className="group hidden h-11 items-center gap-2 rounded-full bg-ink pl-4 pr-1.5 md:flex text-sm font-semibold text-paper transition-colors hover:bg-forest-soft sm:h-11">
                 <span className="hidden sm:inline">Request a car</span>
                 <span className="sm:hidden">Request</span>
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold text-ink transition-transform group-hover:translate-x-0.5 sm:h-8 sm:w-8"><ArrowRight className="h-3.5 w-3.5" /></span>
               </button>
-              <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="site-menu" className="flex h-11 w-11 items-center justify-center rounded-full bg-paper-deep text-ink lg:hidden">
+              <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="site-menu" className={cn("h-11 w-11 items-center justify-center rounded-full bg-paper-deep text-ink md:flex lg:hidden", /^\/vehicles\/[^/]+/.test(path) ? "flex" : "hidden")}>
                 <Menu className="h-[1.1rem] w-[1.1rem]" />
               </button>
             </div>
@@ -222,34 +281,36 @@ export function Navbar() {
           <button ref={closeBtn} type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-11 w-11 items-center justify-center rounded-full bg-paper-deep"><X className="h-[1.1rem] w-[1.1rem]" /></button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
-          {NAV.map((g, n) => (
-            <div key={g.label} className="border-b border-ink/10 py-4">
-              {g.items ? (
-                <details className="group" open={n === 0}>
-                  <summary className="flex cursor-pointer list-none items-center justify-between">
-                    <span className="font-heading text-[2rem] font-semibold tracking-[-0.04em]"><span className="mr-3 align-top text-xs tabular-nums text-gold-deep">0{n + 1}</span>{g.label}</span>
-                    <ChevronDown className="h-5 w-5 transition-transform group-open:rotate-180" />
-                  </summary>
-                  <ul className="mt-3 grid gap-1 pl-7">
-                    {g.items.map((it) => (
-                      <li key={it.href}><Link href={it.href} onClick={() => setOpen(false)} className="block rounded-xl py-2 text-base text-ink/70 hover:text-ink">{it.label}</Link></li>
-                    ))}
-                  </ul>
-                </details>
-              ) : (
-                <Link href={g.href!} onClick={() => setOpen(false)} className="flex items-center justify-between font-heading text-[2rem] font-semibold tracking-[-0.04em]">
-                  <span><span className="mr-3 align-top text-xs tabular-nums text-gold-deep">0{n + 1}</span>{g.label}</span>
-                  <ArrowUpRight className="h-5 w-5" />
+          <ul className="grid grid-cols-2 gap-2">
+            {QUICK.map(({ label, href, Icon, bg }) => (
+              <li key={href}>
+                <Link href={href} onClick={() => setOpen(false)} className={cn("flex min-h-[4.75rem] flex-col justify-between rounded-2xl p-3.5 font-semibold active:scale-[0.98]", bg)}>
+                  <Icon aria-hidden className="h-5 w-5 text-gold-deep" strokeWidth={1.9} />
+                  {label}
                 </Link>
-              )}
+              </li>
+            ))}
+          </ul>
+          {MORE.map((group) => (
+            <div key={group.title} className="mt-6">
+              <p className="px-1 text-sm text-ink/60">{group.title}</p>
+              <ul className="mt-1 divide-y divide-ink/10 rounded-2xl bg-white px-4 ring-1 ring-ink/8">
+                {group.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} lang={l.href === "/bn" ? "bn" : undefined} onClick={() => setOpen(false)} className="flex min-h-12 items-center justify-between text-base font-semibold active:text-gold-deep">
+                      {l.label} <ChevronRight aria-hidden className="h-4 w-4 text-ink/35" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
         <div className="grid gap-2 border-t border-ink/10 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
-          <button type="button" onClick={() => { setOpen(false); openWizard(); }} className="flex h-14 items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-paper">Request a car <ArrowRight className="h-4 w-4" /></button>
-          <div className="grid grid-cols-2 gap-2">
-            <a href={`https://wa.me/${siteConfig.whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] text-sm font-semibold text-ink"><WhatsAppIcon className="h-4 w-4" /> {whatsappDisplay}</a>
-            <a href={`tel:${siteConfig.phone.replace(/\s/g, "")}`} className="flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold ring-1 ring-ink/15"><Phone className="h-4 w-4" /> Call</a>
+          <button type="button" onClick={() => { setOpen(false); openWizard(); }} className="order-2 flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold ring-1 ring-ink/15">Request a car <ArrowRight className="h-4 w-4" /></button>
+          <div className="order-1 grid grid-cols-[1fr_auto] gap-2">
+            <a href={getWhatsAppHref(whatsAppMessageFor(path))} target="_blank" rel="noopener noreferrer" onClick={() => countWhatsApp("menu")} className="flex h-14 items-center justify-center gap-2.5 rounded-full bg-[#0f7a41] text-base font-semibold text-white"><WhatsAppIcon mono className="h-5 w-5" /> WhatsApp us</a>
+            <a href={`tel:${siteConfig.phone.replace(/\s/g, "")}`} className="flex h-14 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold ring-1 ring-ink/15"><Phone className="h-4 w-4" /> Call</a>
           </div>
         </div>
       </div>

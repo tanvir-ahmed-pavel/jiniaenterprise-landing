@@ -82,15 +82,7 @@ export {
 } from "@/content/service-details";
 export type { ServiceDetailPage } from "@/content/service-details";
 
-export {
-  pricingPage,
-  indicativeFromPrices,
-  pricingFaqs,
-} from "@/content/pricing";
-export type {
-  PricingPageContent,
-  IndicativeVehiclePrice,
-} from "@/content/pricing";
+export { pricingPage, pricingFaqs } from "@/content/pricing";
 
 export { policies, getPolicyBySlug } from "@/content/policies";
 export type { PolicyPage } from "@/content/policies";

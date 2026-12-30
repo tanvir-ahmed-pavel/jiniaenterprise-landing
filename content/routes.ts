@@ -2,6 +2,14 @@ import type { FaqItem } from "@/lib/seo/types";
 
 export type RoutePage = {
   slug: string;
+  /** The destination alone, for headings and links. */
+  name: string;
+  /** Road distance from Gulshan, rounded. Measured on OpenStreetMap. */
+  km: number;
+  /** Usual driving time one way, with traffic and stops. */
+  hours: [number, number];
+  /** How many days people usually keep the car. Used for the worked example. */
+  days: number;
   title: string;
   description: string;
   answer: string;
@@ -21,9 +29,13 @@ export type RoutePage = {
 export const routes: RoutePage[] = [
   {
     slug: "dhaka-to-coxs-bazar",
+    name: "Cox’s Bazar",
+    km: 400,
+    hours: [8, 12],
+    days: 3,
     title: "Dhaka to Cox’s Bazar Car Rental with Driver",
     description:
-      "Chauffeur-driven car hire from Dhaka to Cox’s Bazar for families, groups, and corporate travel. Approximate journey times, vehicle suggestions, and booking steps from Jinia Enterprise.",
+      "Rent a car with driver from Dhaka to Cox’s Bazar: 400 km, 8 to 12 hours, day rates by car, and what the final price adds.",
     answer:
       "Jinia Enterprise arranges chauffeur-driven outstation cars from Dhaka to Cox’s Bazar for leisure and work trips. Share passenger count, luggage, preferred departure time, and whether you need a one-way drop or multi-day stay with the vehicle.",
     typicalDuration:
@@ -70,6 +82,10 @@ export const routes: RoutePage[] = [
   },
   {
     slug: "dhaka-to-sylhet",
+    name: "Sylhet",
+    km: 240,
+    hours: [6, 9],
+    days: 2,
     title: "Dhaka to Sylhet Car Rental with Driver",
     description:
       "Hire a car with driver from Dhaka to Sylhet for family visits, tea-country trips, and corporate travel. Approximate timing and vehicle guidance from Jinia Enterprise.",
@@ -118,6 +134,10 @@ export const routes: RoutePage[] = [
   },
   {
     slug: "dhaka-to-chattogram",
+    name: "Chattogram (Chittagong)",
+    km: 250,
+    hours: [6, 9],
+    days: 2,
     title: "Dhaka to Chattogram (Chittagong) Car Rental with Driver",
     description:
       "Dhaka to Chattogram chauffeur-driven car rental for business, port-city visits, and family travel. Approximate journey guidance from Jinia Enterprise.",
@@ -167,6 +187,10 @@ export const routes: RoutePage[] = [
   },
   {
     slug: "dhaka-to-sreemangal",
+    name: "Sreemangal",
+    km: 180,
+    hours: [4, 7],
+    days: 2,
     title: "Dhaka to Sreemangal Car Rental with Driver",
     description:
       "Dhaka to Sreemangal car rental with driver for tea-garden visits and weekend trips. Approximate timing, vehicle tips, and booking guidance.",
@@ -215,9 +239,13 @@ export const routes: RoutePage[] = [
   },
   {
     slug: "dhaka-to-mymensingh",
+    name: "Mymensingh",
+    km: 115,
+    hours: [3, 5],
+    days: 1,
     title: "Dhaka to Mymensingh Car Rental with Driver",
     description:
-      "Chauffeur-driven car hire from Dhaka to Mymensingh for family visits, campus trips, and day or overnight stays. Approximate journey times, vehicle suggestions, and booking steps.",
+      "Rent a car with driver from Dhaka to Mymensingh: 115 km, 3 to 5 hours, day rates by car, for a day trip or an overnight stay.",
     answer:
       "Mymensingh is one of the closest outstation trips from Dhaka, so it works as a day trip or a single overnight stay. Share your pickup area, passenger count, and whether you need the car back the same day.",
     typicalDuration:
@@ -263,13 +291,17 @@ export const routes: RoutePage[] = [
   },
   {
     slug: "dhaka-to-rajshahi",
+    name: "Rajshahi",
+    km: 265,
+    hours: [6, 8],
+    days: 2,
     title: "Dhaka to Rajshahi Car Rental with Driver",
     description:
       "Chauffeur-driven car hire from Dhaka to Rajshahi for business trips, family visits, and university travel. Approximate journey times, vehicle suggestions, and booking steps.",
     answer:
       "Rajshahi is a long outstation trip, usually booked as a round trip with an overnight stay or as a one-way drop. Share your dates, passenger count, and whether the car should wait in town.",
     typicalDuration:
-      "Road time is often roughly 6 to 8 hours each way, with the Padma Bridge route common from Dhaka. Traffic, crossings, and rest stops change the total. Treat this as approximate.",
+      "Road time is often roughly 6 to 8 hours each way, over the Jamuna Bridge. Traffic, road works and rest stops change the total. Treat this as approximate.",
     vehicleSuggestions: [
       "Sedan for business travel with light luggage",
       "SUV for comfort on the longer legs",
@@ -311,13 +343,17 @@ export const routes: RoutePage[] = [
   },
   {
     slug: "dhaka-to-khulna",
+    name: "Khulna",
+    km: 195,
+    hours: [4, 6],
+    days: 2,
     title: "Dhaka to Khulna Car Rental with Driver",
     description:
       "Chauffeur-driven car hire from Dhaka to Khulna for business, family travel, and trips toward the Sundarbans. Approximate journey times, vehicle choice, and booking steps.",
     answer:
       "Khulna is a long outstation trip, often booked as a round trip with at least one overnight stay. Many guests continue toward Mongla for the Sundarbans, which we can plan with you.",
     typicalDuration:
-      "Road time is often roughly 7 to 9 hours each way via the Padma Bridge, depending on traffic and stops. Trips onward to Mongla add time. Treat these figures as approximate.",
+      "Road time is often roughly 4 to 6 hours each way over the Padma Bridge, depending on traffic and stops. Trips onward to Mongla add time. Treat these figures as approximate.",
     vehicleSuggestions: [
       "SUV for comfort and luggage on a long route",
       "Noah or Alphard-class MPV for families",
@@ -343,7 +379,7 @@ export const routes: RoutePage[] = [
       {
         question: "How long does Dhaka to Khulna take by car?",
         answer:
-          "Often around 7 to 9 hours each way, depending on traffic, bridge crossings, and stops. Treat this as an estimate and plan a full day.",
+          "Often around 4 to 6 hours each way over the Padma Bridge, depending on traffic and stops. Treat this as an estimate and leave early.",
       },
       {
         question: "Can you take us onward to Mongla for the Sundarbans?",
@@ -353,19 +389,23 @@ export const routes: RoutePage[] = [
       {
         question: "Is a same-day trip possible?",
         answer:
-          "A same-day round trip is very long. Most guests stay at least one night, which keeps the driver's hours safe and the day relaxed.",
+          "It is possible, but it makes a long day of driving. Most guests stay at least one night, which keeps the driver's hours safe and the day relaxed.",
       },
     ],
   },
   {
     slug: "dhaka-to-barishal",
+    name: "Barishal",
+    km: 180,
+    hours: [4, 6],
+    days: 2,
     title: "Dhaka to Barishal Car Rental with Driver",
     description:
       "Chauffeur-driven car hire from Dhaka to Barishal for family visits, business trips, and onward travel to the south. Journey notes, vehicle suggestions, and booking steps.",
     answer:
       "Barishal is a long outstation trip that many guests book as a round trip with one or two nights. Share your dates and passenger count, and tell us about any stops on the way.",
     typicalDuration:
-      "Road time is often roughly 6 to 8 hours each way via the Padma Bridge route. River crossings and traffic can add waiting time. Treat these figures as approximate.",
+      "Road time is often roughly 4 to 6 hours each way over the Padma Bridge, with no ferry on the way. Traffic can add time, above all around Eid. Treat these figures as approximate.",
     vehicleSuggestions: [
       "Sedan for 1 to 3 passengers with light luggage",
       "SUV for comfort on the longer stretches",
@@ -379,7 +419,7 @@ export const routes: RoutePage[] = [
     overnightPolicy:
       "Confirm where the driver rests in Barishal and whether the car is on call during the stay. Agree the next-day duty hours before you travel.",
     stopsConsiderations:
-      "Plan meal stops and any crossing waits on the road. Detours toward the coast should be listed in advance, since they change the hours and fuel.",
+      "Plan meal stops on the road. Detours toward the coast should be listed in advance, since they change the hours and fuel.",
     bookingSteps: [
       "Share dates, Dhaka pickup area, and passenger count.",
       "Choose a day trip, an overnight stay, or a one-way drop.",
@@ -391,7 +431,7 @@ export const routes: RoutePage[] = [
       {
         question: "How long does Dhaka to Barishal take by car?",
         answer:
-          "Commonly around 6 to 8 hours each way. Crossings and traffic can add time, so ask for a departure window that leaves room.",
+          "Commonly around 4 to 6 hours each way over the Padma Bridge. Traffic can add time, so ask for a departure window that leaves room.",
       },
       {
         question: "Can the car stay with us in Barishal for several days?",
@@ -407,13 +447,17 @@ export const routes: RoutePage[] = [
   },
   {
     slug: "dhaka-to-bogura",
+    name: "Bogura",
+    km: 210,
+    hours: [5, 7],
+    days: 2,
     title: "Dhaka to Bogura Car Rental with Driver",
     description:
       "Chauffeur-driven car hire from Dhaka to Bogura, a gateway to Mahasthangarh and northern Bangladesh. Approximate journey times, vehicle suggestions, and booking steps.",
     answer:
       "Bogura is a common stop on the way north and a base for Mahasthangarh. Most guests book a round trip with an overnight stay, or a one-way drop for onward travel.",
     typicalDuration:
-      "Road time is often roughly 5 to 7 hours each way via the Bangabandhu (Jamuna) Bridge, depending on traffic and stops. Treat these times as approximate.",
+      "Road time is often roughly 5 to 7 hours each way via the Jamuna Bridge, depending on traffic and stops. Treat these times as approximate.",
     vehicleSuggestions: [
       "Sedan for business travel",
       "SUV for comfort on the longer legs",
@@ -455,6 +499,10 @@ export const routes: RoutePage[] = [
   },
   {
     slug: "dhaka-to-rangamati",
+    name: "Rangamati",
+    km: 310,
+    hours: [9, 12],
+    days: 3,
     title: "Dhaka to Rangamati Car Rental with Driver",
     description:
       "Chauffeur-driven car hire from Dhaka to Rangamati and the Kaptai lake area in the Chattogram Hill Tracts. Road notes, journey times, and booking steps from Jinia Enterprise.",
@@ -503,6 +551,10 @@ export const routes: RoutePage[] = [
   },
   {
     slug: "dhaka-to-bandarban",
+    name: "Bandarban",
+    km: 325,
+    hours: [8, 11],
+    days: 3,
     title: "Dhaka to Bandarban Car Rental with Driver",
     description:
       "Chauffeur-driven car hire from Dhaka to Bandarban in the Chattogram Hill Tracts. Approximate journey times, vehicles for hill roads, and booking steps.",
@@ -551,13 +603,17 @@ export const routes: RoutePage[] = [
   },
   {
     slug: "dhaka-to-kuakata",
+    name: "Kuakata",
+    km: 290,
+    hours: [6, 9],
+    days: 2,
     title: "Dhaka to Kuakata Car Rental with Driver",
     description:
       "Chauffeur-driven car hire from Dhaka to Kuakata on the southern coast. Long-route notes, approximate journey times, and booking steps.",
     answer:
       "Kuakata is a long southern coastal trip, normally booked as a round trip with one or two nights. Share dates and the places you want to see along the coast.",
     typicalDuration:
-      "Road time is often roughly 9 to 12 hours each way, with river crossings and the route through Barishal or Patuakhali. Treat this as approximate and plan an early start.",
+      "Road time is often roughly 6 to 9 hours each way over the Padma Bridge and through Barishal. Since the Payra Bridge opened there is no ferry on the way. Treat this as approximate and plan an early start.",
     vehicleSuggestions: [
       "SUV for comfort on the longest legs",
       "Noah or Alphard-class MPV for families",
@@ -571,19 +627,19 @@ export const routes: RoutePage[] = [
     overnightPolicy:
       "Long coastal trips need clear overnight rules. Confirm where the driver rests and the duty hours for the return day.",
     stopsConsiderations:
-      "Ferry or river crossings can add waiting time. List the crossings and any stops in advance so the schedule is realistic.",
+      "The whole way is by road and bridge now. List the stops you want in advance so the schedule is realistic.",
     bookingSteps: [
       "Share dates, Dhaka pickup area, and passenger count.",
       "Choose a round trip with overnights, or a one-way drop.",
       "Pick a vehicle class that fits the group and luggage.",
-      "Review the written quote for fuel, crossings, and overnight terms.",
+      "Review the written quote for fuel, tolls, and overnight terms.",
       "Confirm by call, WhatsApp, or the website form.",
     ],
     faqs: [
       {
         question: "How long does Dhaka to Kuakata take by car?",
         answer:
-          "Often 9 to 12 hours each way, depending on crossings, traffic, and stops. Most guests plan an overnight on the way.",
+          "Often 6 to 9 hours each way, depending on traffic and stops. There is no ferry on the way any more.",
       },
       {
         question: "Is Kuakata possible as a same-day trip?",
@@ -594,6 +650,108 @@ export const routes: RoutePage[] = [
         question: "Can the car stay with us for the whole stay?",
         answer:
           "Yes. Agree the daily hours, the overnight rest, and the return date in the quote.",
+      },
+    ],
+  },
+  {
+    slug: "dhaka-to-cumilla",
+    name: "Cumilla (Comilla)",
+    km: 105,
+    hours: [2, 4],
+    days: 1,
+    title: "Dhaka to Cumilla (Comilla) Car Rental with Driver",
+    description:
+      "Rent a car with driver from Dhaka to Cumilla for family visits, factory trips and a day at Mainamati. Distance, usual driving time, cars and what goes into the price.",
+    answer:
+      "Cumilla is close enough for a day trip. You can book a car with a driver from your address in Dhaka, spend the day in the city, at Mainamati or at a factory, and be back the same evening.",
+    typicalDuration:
+      "The road is about 105 km on the Dhaka–Chattogram highway. Allow 2 to 4 hours each way. Getting out of Dhaka through Jatrabari and Kanchpur is the slow part, so an early start helps more than anything else.",
+    vehicleSuggestions: [
+      "Sedan for up to three people",
+      "Noah for a family of five or six",
+      "Hiace or Hyundai H1 for an office team",
+      "29-seat bus for a study tour or a picnic",
+    ],
+    luggageNotes:
+      "For a day trip, hand luggage is no problem in any car. If you are moving house goods or samples for a factory, tell us the size so we send a van and not a sedan.",
+    oneWayVsRoundTrip:
+      "Most people keep the car for the day and come back with it. A one-way drop is possible too. The quote then includes the empty drive back to Dhaka.",
+    overnightPolicy:
+      "A same-day return needs no overnight. If a wedding or a meeting runs late, decide in advance whether the car waits or stays the night.",
+    stopsConsiderations:
+      "Mainamati, Shalban Bihar and the War Cemetery are close to each other and fit in one afternoon. Highway restaurants around Daudkandi and Cumilla are the usual meal stop.",
+    bookingSteps: [
+      "Send the date, your pickup address in Dhaka and the time you want to arrive.",
+      "Say how many people travel and which places you want to visit.",
+      "We send one written price for the day.",
+      "Confirm by phone or WhatsApp, and you receive the driver’s name and number.",
+    ],
+    faqs: [
+      {
+        question: "How long does Dhaka to Cumilla take by car?",
+        answer:
+          "Usually 2 to 4 hours for about 105 km. The time depends mostly on the traffic between Jatrabari and Kanchpur, so early morning is the best time to leave.",
+      },
+      {
+        question: "Can I go to Cumilla and come back the same day?",
+        answer:
+          "Yes. It is one of the few cities outside Dhaka that works well as a day trip. Tell us the time you want to start back, so the driver’s hours are right in the quote.",
+      },
+      {
+        question: "Can the car take me to a village or factory outside Cumilla city?",
+        answer:
+          "Yes. Send the address or a map pin when you ask for the price, because the extra distance is part of the quote.",
+      },
+    ],
+  },
+  {
+    slug: "dhaka-to-rangpur",
+    name: "Rangpur",
+    km: 315,
+    hours: [6, 9],
+    days: 3,
+    title: "Dhaka to Rangpur Car Rental with Driver",
+    description:
+      "Rent a car with driver from Dhaka to Rangpur for project work, family visits and trips to Dinajpur or Lalmonirhat. Distance, driving time, cars and what goes into the price.",
+    answer:
+      "You can book a car with a driver from Dhaka to Rangpur, one way or for several days. Most people keep the car for the whole stay, because the same driver can then take them to Dinajpur, Kurigram, Lalmonirhat or a project area.",
+    typicalDuration:
+      "The road is about 315 km over the Jamuna Bridge and through Bogura. Allow 6 to 9 hours. The highway has been widened in stages, so some stretches are fast and others still have road works.",
+    vehicleSuggestions: [
+      "Noah for a family with bags",
+      "Land Cruiser Prado or X-Trail for project areas",
+      "Hiace or Hyundai H1 for a field team",
+      "Sedan for one or two people with light bags",
+    ],
+    luggageNotes:
+      "Field teams often carry boxes, banners or equipment. Give us a rough list. Seven people with equipment need a microbus, not a Noah.",
+    oneWayVsRoundTrip:
+      "Keeping the car is usually better value than two one-way trips, because a one-way price also covers the empty drive back to Dhaka.",
+    overnightPolicy:
+      "Plan at least one night. The driver needs proper rest after the drive up, and the quote says who pays for the driver’s room and meals.",
+    stopsConsiderations:
+      "Bogura is the natural halfway stop for a meal. In winter, fog in the north can slow night and early-morning driving, so we suggest daylight hours from December to January.",
+    bookingSteps: [
+      "Send the dates, your pickup address in Dhaka and the places you will visit.",
+      "Say how many people travel and what they carry.",
+      "We send one written price for all the days, with fuel, tolls and the driver’s stay set out.",
+      "Confirm by phone or WhatsApp, and you receive the driver’s name and number.",
+    ],
+    faqs: [
+      {
+        question: "How long does Dhaka to Rangpur take by car?",
+        answer:
+          "Usually 6 to 9 hours for about 315 km. Traffic before the Jamuna Bridge, road works and winter fog are the main reasons it takes longer.",
+      },
+      {
+        question: "Can the same car take us to Dinajpur or Lalmonirhat?",
+        answer:
+          "Yes. List the towns and the days when you ask for the price, so the distance and the driver’s hours are planned from the start.",
+      },
+      {
+        question: "Which car is best for project visits around Rangpur?",
+        answer:
+          "An SUV for up to four people on rough village roads, or a microbus for a team. Tell us about the last stretch of road and we suggest the car.",
       },
     ],
   },

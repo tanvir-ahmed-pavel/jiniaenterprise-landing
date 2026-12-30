@@ -32,18 +32,20 @@ const serviceLinks: Record<string, string> = {
   "Corporate Fleet Rental": "/corporate-car-rental",
   "Driver-Only Service": "/car-rental-with-driver",
   "Airport Pickup & Drop": "/airport-car-rental",
-  "Microbus & AC Bus Rental": "/car-rental-bangladesh",
-  "24/7 Roadside Assistance": "/contact",
+  "Microbus & AC Bus Rental": "/fleet/hiace-microbus",
+  "Help on the Road": "/safety",
 };
 
-/** The five service guides. Without these links nothing on the site points to them. */
+/** The service guides. Without these links nothing on the site points to them. */
 const serviceGuides = [
-  { href: "/services/airport-transfer", label: "Airport transfer" },
-  { href: "/services/corporate-transport", label: "Corporate and staff transport" },
+  { href: "/airport-car-rental", label: "Airport transfer" },
+  { href: "/corporate-car-rental", label: "Corporate packages" },
   { href: "/embassy-delegation-transport", label: "Embassy and delegation transport" },
   { href: "/services/event-transport", label: "Event transport" },
   { href: "/services/tourist-transport", label: "Tourist trips" },
   { href: "/services/wedding-car-rental", label: "Wedding cars" },
+  { href: "/fleet/bus", label: "29-seat bus" },
+  { href: "/how-to-book", label: "How to book" },
 ];
 
 /** Plain guidance for visitors who are not sure which service they need. */
@@ -87,44 +89,44 @@ export default function ServicesPage() {
       <PageHeader
         title="Car rental services in Dhaka."
         subtitle="Services"
-        description="Daily and monthly chauffeur hire, corporate fleets, airport movement, and group transport — arranged by a desk that answers."
+        description="Daily and monthly chauffeur hire, corporate fleets, airport movement, and group transport, arranged by a desk that answers."
         breadcrumbs={[{ label: "Services" }]}
       />
 
       {/* The catalogue: scene cards, then the two type-only services. */}
-      <section className="bg-white py-20 sm:py-28">
+      <section className="bg-white pb-10 pt-2 sm:py-28">
         <div className="container">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="hidden sm:flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className={eyebrow}>The catalogue</p>
               <h2 className="type-display mt-4 max-w-[16ch] font-heading text-[clamp(2.4rem,5vw,4.2rem)]">
                 For every kind of <span className="type-accent text-gold-deep">important day.</span>
               </h2>
             </div>
-            <p className="max-w-sm text-base text-ink/60">Eight ways to book us. Most clients start with one and end up on a monthly arrangement.</p>
+            <p className="max-w-sm text-base text-ink/60">Eight ways to book us, for a day, a month or a whole event.</p>
           </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-2.5 sm:mt-10 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((service, index) => (
               <Link
                 key={service.id}
                 href={serviceLinks[service.title] ?? "/booking"}
-                className={`group flex flex-col overflow-hidden rounded-[2rem] p-6 sm:p-7 ${tints[index % tints.length]}`}
+                className={`group grid grid-cols-[minmax(0,1fr)_6.5rem] items-center gap-x-3 overflow-hidden rounded-[1.4rem] p-4 active:opacity-80 sm:flex sm:flex-col sm:items-stretch sm:rounded-[2rem] sm:p-7 ${tints[index % tints.length]}`}
               >
-                <div className="flex items-start justify-between gap-4">
+                <div className="hidden items-start justify-between gap-4 sm:flex">
                   <span className="font-heading text-sm font-semibold tabular-nums text-gold-deep">{String(index + 1).padStart(2, "0")}</span>
                   <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-1 ring-ink/15 transition-colors group-hover:bg-ink group-hover:text-paper">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
                 </div>
-                <h3 className="mt-4 font-heading text-[1.6rem] font-semibold leading-tight tracking-[-0.035em]">{service.title}</h3>
-                <p className="mt-3 text-[0.95rem] leading-relaxed text-ink/65">{service.description}</p>
-                <div className="relative mt-6 aspect-[16/10] w-full">
+                <h3 className="font-heading text-[1.15rem] sm:mt-4 sm:text-[1.6rem] font-semibold leading-tight tracking-[-0.035em]">{service.title}</h3>
+                <p className="col-start-1 mt-1 text-sm leading-snug sm:mt-3 sm:text-[0.95rem] sm:leading-relaxed text-ink/65">{service.description}</p>
+                <div className="relative col-start-2 row-span-2 row-start-1 aspect-[4/3] w-full sm:mt-6 sm:aspect-[16/10]">
                   <Image
                     src={serviceVisuals[service.title]}
                     alt={service.title}
                     fill
-                    sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
+                    sizes="(max-width: 640px) 104px, (max-width: 1024px) 45vw, 30vw"
                     className="object-contain object-bottom transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:scale-[1.03]"
                   />
                 </div>
@@ -132,17 +134,17 @@ export default function ServicesPage() {
             ))}
           </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-2.5 grid gap-2.5 sm:mt-4 sm:gap-4 sm:grid-cols-2">
             {rest.map((service, index) => (
               <Link
                 key={service.id}
                 href={serviceLinks[service.title] ?? "/booking"}
-                className="group flex items-start justify-between gap-6 rounded-[2rem] bg-paper-deep p-6 sm:p-7"
+                className="group flex items-start justify-between gap-6 rounded-[1.4rem] bg-paper-deep p-4 sm:rounded-[2rem] sm:p-7"
               >
                 <div className="min-w-0">
-                  <span className="font-heading text-sm font-semibold tabular-nums text-gold-deep">{String(featured.length + index + 1).padStart(2, "0")}</span>
-                  <h3 className="mt-3 font-heading text-[1.6rem] font-semibold leading-tight tracking-[-0.035em]">{service.title}</h3>
-                  <p className="mt-3 max-w-md text-[0.95rem] leading-relaxed text-ink/65">{service.description}</p>
+                  <span className="hidden font-heading text-sm font-semibold tabular-nums text-gold-deep sm:inline">{String(featured.length + index + 1).padStart(2, "0")}</span>
+                  <h3 className="font-heading text-[1.15rem] sm:mt-3 sm:text-[1.6rem] font-semibold leading-tight tracking-[-0.035em]">{service.title}</h3>
+                  <p className="mt-1 max-w-md text-sm leading-snug sm:mt-3 sm:text-[0.95rem] sm:leading-relaxed text-ink/65">{service.description}</p>
                 </div>
                 <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-1 ring-ink/15 transition-colors group-hover:bg-ink group-hover:text-paper">
                   <ArrowUpRight className="h-4 w-4" />
@@ -151,18 +153,18 @@ export default function ServicesPage() {
             ))}
           </div>
 
-          <div className="mt-16">
+          <div className="mt-8 sm:mt-16">
             <ProseSections sections={choosingSections} />
           </div>
 
-          <div className="mt-14">
+          <div className="mt-8 sm:mt-14">
             <PillLinks links={serviceGuides} title="Service guides" />
           </div>
         </div>
       </section>
 
       {/* Group and corporate. */}
-      <section className="border-y border-ink/10 bg-paper py-20 sm:py-28">
+      <section className="border-y border-ink/10 bg-paper py-10 sm:py-28">
         <div className="container grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
           <div className="min-w-0 lg:col-span-5">
             <p className={eyebrow}>Group &amp; corporate</p>
@@ -170,8 +172,7 @@ export default function ServicesPage() {
               Moving a delegation, <span className="type-accent text-gold-deep">not a passenger.</span>
             </h2>
             <p className="mt-5 max-w-md text-base leading-relaxed text-ink/60 sm:text-lg">
-              Companies, NGOs, and embassies run standing arrangements with us — monthly billing, a
-              named coordinator, and a backup vehicle held for the days one is needed.
+              Companies, NGOs, and embassies run standing arrangements with us: monthly billing, a named coordinator, and a backup vehicle when your agreement includes one.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <RequestButton label="Request a quote" />

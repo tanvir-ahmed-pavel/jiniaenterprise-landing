@@ -6,6 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import type { Vehicle } from "@/lib/data/types";
 import { ArrowRight, Check, ChevronDown, Loader2, Search, X } from "lucide-react";
+import { WhatsAppIcon } from "@/components/brand/WhatsApp";
+import { getWhatsAppHref } from "@/lib/business/identity";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { orderVehicleImages } from "@/lib/vehicles/images";
@@ -20,6 +22,7 @@ const bookingSchema = z.object({
   pickup_date: z.string().min(1, "Please select a pickup date"),
   return_date: z.string().optional(),
   pickup_location: z.string().optional(),
+  destination: z.string().optional(),
   message: z.string().optional(),
 });
 
@@ -28,6 +31,8 @@ type BookingFormData = z.infer<typeof bookingSchema>;
 interface BookingFormProps {
   preselectedVehicle?: string;
   vehicles?: Vehicle[];
+  /** The trip a link brought along. */
+  initial?: Partial<Pick<BookingFormData, "pickup_date" | "return_date" | "pickup_location" | "destination" | "rental_type" | "message">>;
 }
 
 /** Muted red, used only for validation and send errors. */
@@ -274,10 +279,11 @@ const rentalTypes = [
   { value: "airport", label: "Airport transfer" },
 ];
 
-export function BookingForm({ preselectedVehicle, vehicles = [] }: BookingFormProps) {
+export function BookingForm({ preselectedVehicle, vehicles = [], initial = {} }: BookingFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [reference, setReference] = useState("");
 
   const {
     register,
@@ -289,7 +295,8 @@ export function BookingForm({ preselectedVehicle, vehicles = [] }: BookingFormPr
     resolver: zodResolver(bookingSchema),
     defaultValues: {
       vehicle_id: preselectedVehicle || "",
-      rental_type: "daily",
+      ...initial,
+      rental_type: rentalTypes.some((t) => t.value === initial.rental_type) ? initial.rental_type : "daily",
     },
   });
 
@@ -308,6 +315,7 @@ export function BookingForm({ preselectedVehicle, vehicles = [] }: BookingFormPr
 
       if (!response.ok) throw new Error("Failed to submit booking");
 
+      setReference(String((await response.json().catch(() => ({}))).reference ?? ""));
       posthog.capture("booking_request_submitted", {
         rental_type: data.rental_type,
         has_selected_vehicle: Boolean(data.vehicle_id),
@@ -323,7 +331,7 @@ export function BookingForm({ preselectedVehicle, vehicles = [] }: BookingFormPr
 
   if (isSuccess) {
     return (
-      <div role="status" className="rounded-[1.6rem] bg-tile-sage p-7 sm:p-10">
+      <div role="status" ref={(el) => el?.scrollIntoView({ block: "center" })} className="rounded-[1.6rem] bg-tile-sage p-7 sm:p-10">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-ink">
           <Check className="h-5 w-5" />
         </span>
@@ -331,13 +339,22 @@ export function BookingForm({ preselectedVehicle, vehicles = [] }: BookingFormPr
           Request <span className="type-accent text-gold-deep">received.</span>
         </h2>
         <p className="mt-3 max-w-md text-base leading-relaxed text-ink/65">
-          The desk will contact you within two hours to confirm the vehicle, the driver, and the
+          A person replies, usually within the hour from 9am to 10pm, to confirm the vehicle, the driver, and the
           price for your dates.
         </p>
+        {reference && <p className="mt-4 text-base">Your reference: <b className="font-semibold tabular-nums">{reference}</b></p>}
+        <a
+          href={getWhatsAppHref(`Hi Jinia, I just sent a request on your website.${reference ? ` Reference: ${reference}` : ""}`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-7 flex h-14 items-center justify-center gap-2.5 rounded-full bg-[#0f7a41] px-6 text-base font-semibold text-white hover:bg-[#0c6636] sm:mr-3 sm:inline-flex"
+        >
+          <WhatsAppIcon mono className="h-5 w-5" /> Follow up on WhatsApp
+        </a>
         <button
           type="button"
           onClick={() => setIsSuccess(false)}
-          className="mt-8 inline-flex h-12 items-center justify-center rounded-full px-6 text-sm font-semibold text-ink ring-1 ring-ink/15 transition-colors hover:bg-white hover:ring-ink/30"
+          className="mt-3 inline-flex h-12 items-center justify-center rounded-full px-6 text-sm font-semibold text-ink ring-1 ring-ink/15 transition-colors hover:bg-white hover:ring-ink/30"
         >
           Make another request
         </button>
@@ -429,18 +446,23 @@ export function BookingForm({ preselectedVehicle, vehicles = [] }: BookingFormPr
               type="date"
               min={new Date().toISOString().split("T")[0]}
               aria-invalid={errors.pickup_date ? true : undefined}
-              className={cn("wz-input", invalidRing)}
+              className={cn("wz-input wz-date", invalidRing)}
               {...register("pickup_date")}
             />
           </Field>
           <Field label="Return date" hint="optional">
-            <input type="date" className="wz-input" {...register("return_date")} />
+            <input type="date" className="wz-input wz-date" {...register("return_date")} />
           </Field>
         </div>
 
-        <Field label="Pickup from" hint="optional">
-          <input placeholder="Airport, Gulshan, hotel name…" className="wz-input" {...register("pickup_location")} />
-        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Pickup from" hint="optional">
+            <input placeholder="Airport, Gulshan, hotel name…" className="wz-input" {...register("pickup_location")} />
+          </Field>
+          <Field label="Going to" hint="optional">
+            <input placeholder="Banani, Sylhet, a round trip…" className="wz-input" {...register("destination")} />
+          </Field>
+        </div>
       </Group>
 
       <Group index={3} title="Anything else" note="Passengers, hours, stops, flight number, child seat.">

@@ -19,16 +19,19 @@ import { Magnetic, PinnedRail, VelocityMarquee } from "@/components/trip/Motion"
 import { OpenTrip } from "@/components/trip/OpenTrip";
 import { ClientVoices } from "@/components/trip/ClientVoices";
 import { CountUp } from "@/components/trip/CountUp";
+import { PhonePlans, PhoneSteps, PopularTrips } from "@/components/mobile/HomeSections";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { getFAQSchema } from "@/lib/seo/schema";
 import { StackCards } from "@/components/trip/StackCards";
 
 // Refresh the fleet and blog data every minute while still serving prerendered HTML.
 export const revalidate = 60;
 
 export const metadata = createMetadata({
-  title: "Car Rental in Dhaka with Driver | Jinia Enterprise",
-  description: "Book chauffeur-driven car and bus rental in Dhaka. Daily, monthly, corporate, and airport transfer service from Jinia Enterprise.",
+  title: "Rent a Car in Dhaka with Driver | Jinia Enterprise",
+  description: "Rent a car in Dhaka with a driver: sedan, Noah, Hiace, SUV or bus, by the day or month. See day rates and get one written price on WhatsApp, usually within the hour.",
   path: "/",
-  keywords: ["car rental Dhaka", "car rental with driver Dhaka", "airport transfer Dhaka", "corporate car rental Bangladesh", "monthly car rental Dhaka", "Jinia Enterprise"],
+  keywords: ["rent a car Dhaka", "car rental Dhaka", "car rental with driver Dhaka", "airport transfer Dhaka", "corporate car rental Bangladesh", "monthly car rental Dhaka", "Jinia Enterprise"],
 });
 
 const services: Service[] = [
@@ -40,7 +43,7 @@ const services: Service[] = [
 ];
 
 const steps = [
-  { title: "Describe the trip", body: "Pick the kind of trip, fill in the sentence, choose a car type or a specific car. Under a minute.", bg: "var(--color-tile-sand)", mock: "plan" },
+  { title: "Describe the trip", body: "Say where, when and how many people. It takes under a minute.", bg: "var(--color-tile-sand)", mock: "plan" },
   { title: "It reaches the desk", body: "Your request lands on WhatsApp as one clear brief. A person reads it, not a bot.", bg: "var(--color-tile-sage)", mock: "chat" },
   { title: "One fixed quote", body: "Usually inside the hour: one price with fuel, tolls, hours and overtime spelled out. No deposit to ask.", bg: "var(--color-tile-mist)", mock: "quote" },
   { title: "Meet your driver", body: "Driver name, phone and plate arrive before pickup. The car is clean, cool and early.", bg: "var(--color-forest)", dark: true, mock: "driver" },
@@ -128,13 +131,16 @@ export default async function Home() {
 
   return (
     <RequestProvider>
-      <main className="overflow-x-clip bg-white text-ink">
+      <div className="overflow-x-clip bg-white text-ink max-md:flex max-md:flex-col">
 
+        <JsonLd data={getFAQSchema(siteFaqs.slice(0, 6))} />
         {/* 1 ── Trip builder */}
         <div id="plan"><HeroTrip floors={floors} whatsapp={siteConfig.whatsapp} heroCars={heroCars} /></div>
 
-        {/* Prices, right after the planner: most visitors never scroll further than this. */}
-        <section className="bg-white py-14 sm:py-24">
+        <PhonePlans />
+
+        {/* Prices, right after the planner. On phones the planner and the car list below already show them. */}
+        <section className="hidden bg-white py-14 sm:py-24 md:block">
           <div className="container grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-14">
             <div className="lg:col-span-5 lg:pt-6">
               <h2 className="type-display font-heading text-[clamp(2.6rem,5.5vw,5rem)]">See the <span className="type-accent text-gold-deep">price.</span></h2>
@@ -145,12 +151,12 @@ export default async function Home() {
         </section>
 
         {/* 2 ── Velocity marquee */}
-        <section aria-label="Services" className="border-y border-ink/10 bg-white py-6 sm:py-8">
+        <section aria-label="Services" className="hidden border-y border-ink/10 bg-white py-6 sm:py-8 md:block">
           <VelocityMarquee words={["Airport", "Executive", "Monthly", "Delegation", "Outstation"]} className="font-heading text-[clamp(3.5rem,10vw,9rem)] font-semibold uppercase leading-[0.9] tracking-[-0.05em] text-ink" />
         </section>
 
         {/* 3 ── Services, pinned rail */}
-        <section className="bg-white py-20 lg:py-0">
+        <section className="hidden bg-white py-20 md:block lg:py-0">
           <PinnedRail
             intro={
               <div className="container flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -165,20 +171,23 @@ export default async function Home() {
         </section>
 
         {/* 4 ── Proof: client credits + numbers */}
-        <section className="border-y border-ink/10 bg-paper py-20 sm:py-28">
+        <section className="order-3 border-y border-ink/10 bg-paper py-10 md:order-none md:py-28">
           <div className="container">
             <div className="flex items-end justify-between gap-4">
-              <h2 className="type-display font-heading text-[clamp(2.4rem,5vw,4.2rem)]">In their <span className="type-accent text-gold-deep">words.</span></h2>
+              <h2 className="type-display font-heading text-[clamp(1.9rem,5vw,4.2rem)]">{voiceItems.length ? <>In their <span className="type-accent text-gold-deep">words.</span></> : <>They ride <span className="type-accent text-gold-deep">with us.</span></>}</h2>
               <Link href="/clients" className="inline-flex shrink-0 items-center py-3 -my-3 text-sm font-semibold underline decoration-gold decoration-2 underline-offset-[6px]">All {clients.length} clients</Link>
             </div>
-            <div className="mt-8">
+            <div className={`mt-5 md:mt-8 ${voiceItems.length ? "" : "hidden md:block"}`}>
               <ClientVoices items={voiceItems} sample={sampleVoices} clients={clients} />
             </div>
-            <div className="mt-12">
+            <ul className="mt-4 flex flex-wrap gap-2 md:hidden">
+              {clients.slice(0, 10).map((c) => <li key={c.name} className="rounded-full bg-white px-3.5 py-2 text-sm font-semibold ring-1 ring-ink/10">{c.name}</li>)}
+            </ul>
+            <div className="mt-12 hidden md:block">
               <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">Moving them every week</p>
               <VelocityMarquee words={clients.map((c) => c.name)} className="jx-marquee font-heading text-[clamp(1.3rem,2.4vw,2rem)] font-semibold tracking-[-0.03em] text-ink/70" />
             </div>
-            <dl className="mt-14 grid grid-cols-2 border-t border-ink/15 lg:grid-cols-4">
+            <dl className="mt-7 grid grid-cols-2 md:mt-14 border-t border-ink/15 lg:grid-cols-4">
               {liveStats.map((s, i) => (
                 <div key={s.l} className={`pt-6 ${i % 2 ? "pl-6" : ""} ${i > 0 ? "lg:border-l lg:border-ink/15 lg:pl-6" : ""} ${i % 2 ? "border-l border-ink/15" : ""} ${i > 1 ? "mt-6 lg:mt-0" : ""}`}>
                   <dd className="font-heading text-[clamp(2.2rem,4vw,3.4rem)] font-semibold leading-none tracking-[-0.05em]"><CountUp value={s.v} /></dd>
@@ -190,30 +199,33 @@ export default async function Home() {
         </section>
 
         {/* 5 ── Fleet store */}
-        <section className="bg-white py-20 sm:py-28">
+        <section className="order-1 bg-white pt-10 md:order-none md:py-28">
           <div className="container">
-            <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <h2 className="type-display font-heading text-[clamp(2.6rem,5.5vw,5rem)]">Choose <span className="type-accent text-gold-deep">your car.</span></h2>
-              <p className="max-w-sm text-base text-ink/60">Every car comes with a driver. Want a specific one? Choose it and it goes on your request in place of the class.</p>
+            <div className="mb-2 flex flex-col gap-2 md:mb-10 md:gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <h2 className="type-display font-heading text-[clamp(1.9rem,5.5vw,5rem)]">Choose <span className="type-accent text-gold-deep">your car.</span></h2>
+              <p className="hidden max-w-sm text-base text-ink/60 md:block">Every car comes with a driver. Want a specific one? Choose it and it goes on your request in place of the class.</p>
             </div>
             <FleetStore vehicles={storeVehicles} featuredOnly />
-            <p className="mt-10 text-sm text-ink/55">BMW and Mercedes executive sedans are available on request through the desk. <Link href="/vehicles" className="font-semibold text-ink underline decoration-gold decoration-2 underline-offset-4">Full fleet page</Link></p>
+            <p className="mt-5 text-sm text-ink/65 md:mt-10 md:text-ink/55">BMW and Mercedes executive sedans are available on request through the desk. <Link href="/vehicles" className="font-semibold text-ink underline decoration-gold decoration-2 underline-offset-4">Full fleet page</Link></p>
           </div>
         </section>
 
         {/* 6 ── How it works: a storyboard */}
-        <section className="bg-white py-20 sm:py-28">
+        <div className="order-2 md:order-none"><PopularTrips /></div>
+
+        <section className="order-4 bg-white py-10 md:order-none md:py-28">
           <div className="container grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <div className="lg:sticky lg:top-28">
-                <h2 className="type-display font-heading text-[clamp(2.6rem,5vw,4.6rem)]">How it <span className="type-accent text-gold-deep">works.</span></h2>
-                <p className="mt-5 max-w-xs text-base text-ink/60">From the sentence at the top of this page to a car at your door.</p>
+                <h2 className="type-display font-heading text-[clamp(1.9rem,5vw,4.6rem)]">How it <span className="type-accent text-gold-deep">works.</span></h2>
+                <PhoneSteps steps={steps} />
+                <p className="mt-5 hidden max-w-xs text-base text-ink/60 md:block">From the sentence at the top of this page to a car at your door.</p>
                 <ol className="mt-8 hidden space-y-3 lg:block">
                   {steps.map((s, i) => <li key={s.title} className="flex items-center gap-3 text-sm font-semibold text-ink/55"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-paper-deep text-xs text-ink">{i + 1}</span>{s.title}</li>)}
                 </ol>
               </div>
             </div>
-            <div className="lg:col-span-8">
+            <div className="hidden md:block lg:col-span-8">
               <StackCards>
                 {steps.map((s, i) => (
                   <div key={s.title} className="grid min-h-[30rem] gap-8 rounded-[2rem] p-7 shadow-[0_-24px_48px_-36px_rgba(8,30,20,.45)] sm:p-10 md:min-h-[24rem] md:grid-cols-2 md:items-center" style={{ background: s.bg, color: "dark" in s ? "var(--color-paper)" : undefined }}>
@@ -231,18 +243,18 @@ export default async function Home() {
         </section>
 
         {/* 7 ── FAQ */}
-        <section className="border-t border-ink/10 bg-white py-20 sm:py-28">
-          <div className="container grid gap-12 lg:grid-cols-12">
+        <section className="order-5 border-t border-ink/10 bg-white py-10 md:order-none md:py-28">
+          <div className="container grid gap-5 md:gap-12 lg:grid-cols-12">
             <div className="lg:col-span-4">
-              <h2 className="type-display font-heading text-[clamp(2.6rem,5vw,4.6rem)]">Good <span className="type-accent text-gold-deep">questions.</span></h2>
-              <Link href="/faq" className="group mt-6 inline-flex items-center gap-2 py-3 -my-3 text-sm font-semibold underline decoration-gold decoration-2 underline-offset-[6px]">
+              <h2 className="type-display font-heading text-[clamp(1.9rem,5vw,4.6rem)]">Good <span className="type-accent text-gold-deep">questions.</span></h2>
+              <Link href="/faq" className="group mt-3 inline-flex md:mt-6 items-center gap-2 py-3 -my-3 text-sm font-semibold underline decoration-gold decoration-2 underline-offset-[6px]">
                 All questions <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </div>
             <div className="lg:col-span-8">
               {siteFaqs.slice(0, 6).map((f) => (
-                <details key={f.question} className="jx-faq group mb-3 rounded-2xl bg-paper-deep px-6 transition-colors open:bg-tile-sand">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-lg font-semibold tracking-tight [&::-webkit-details-marker]:hidden">
+                <details key={f.question} className="jx-faq group mb-3 rounded-2xl bg-paper-deep px-4 transition-colors md:px-6 open:bg-tile-sand">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-left text-base font-semibold md:py-5 md:text-lg tracking-tight [&::-webkit-details-marker]:hidden">
                     {f.question}
                     <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper transition-transform duration-300 group-open:rotate-45">
                       <Plus className="h-4 w-4" />
@@ -256,7 +268,7 @@ export default async function Home() {
         </section>
 
         {/* 8 ── Closing */}
-        <section id="closing" className="relative overflow-hidden bg-tile-sand text-ink">
+        <section id="closing" className="relative hidden overflow-hidden md:block bg-tile-sand text-ink">
           <div className="container pb-16 pt-20 sm:pt-28">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
@@ -298,7 +310,7 @@ export default async function Home() {
           </div>
         </section>
 
-      </main>
+      </div>
     </RequestProvider>
   );
 }

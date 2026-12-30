@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createMetadata } from "@/lib/seo/metadata";
 import { ContentPageShell } from "@/components/seo/ContentPageShell";
+import { linkLabel } from "@/lib/seo/internal-links";
 import { getLocationBySlug, locations } from "@/content/locations";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -33,7 +34,7 @@ export default async function LocationDetailPage({ params }: Props) {
 
   return (
     <ContentPageShell
-      title={`Car rental in ${loc.name}.`}
+      title={`Rent a car in ${loc.name}.`}
       subtitle="Local pickup guide"
       description={loc.description}
       path={`/locations/${loc.slug}`}
@@ -61,11 +62,11 @@ export default async function LocationDetailPage({ params }: Props) {
       related={[
         ...loc.relatedPaths.map((href) => ({
           href,
-          label: href.replace(/^\//, "").replace(/-/g, " "),
+          label: linkLabel(href),
         })),
         ...nextAreas.map((l) => ({ href: `/locations/${l.slug}`, label: l.name })),
         { href: "/locations", label: "All locations" },
-        { href: "/airport-car-rental", label: "Airport transfer" },
+        { href: "/pricing", label: "Price list" },
       ]}
       updatedAt="2026-08-21"
     />

@@ -31,7 +31,7 @@ export const siteFaqs: FaqItem[] = [
   {
     question: "Is fuel included in the rental price?",
     answer:
-      "Fuel inclusion depends on the rental package and trip type (city vs outstation). Confirm fuel, overtime, and night charges when you request today’s rate so the quote matches your itinerary.",
+      "The published day rate is for the car and the driver. Whether fuel is included depends on the trip, and your written quote says so, together with the overtime and night rates.",
   },
   {
     question: "Can I book a car for monthly or long-term corporate use?",
@@ -119,7 +119,7 @@ export const conversationalFaqs: FaqItem[] = [
   {
     question: "Are the prices on the website final?",
     answer:
-      "Indicative “from” day rates shown for select vehicles (such as Allion, H1, and Alphard) are starting points only. Final quotes vary with hours, fuel, outstation distance, and date.",
+      "They are starting day rates with a driver, inside Dhaka. The final price depends on the hours, fuel, distance and date, and you get it in writing before the trip.",
   },
   {
     question: "Can you invoice our NGO or embassy?",

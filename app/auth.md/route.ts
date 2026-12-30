@@ -2,18 +2,27 @@ import { SITE_URL } from "@/lib/seo/canonical";
 
 export const dynamic = "force-static";
 
-// This site has no OAuth authorization server and no agent registration
-// endpoint. Its only programmatic access is the blog API, which uses a static
-// key that the site owner provisions on the server. So this document is the
-// self-contained form: it says what exists and nothing more.
+// Customer tools need no sign-in. The only thing behind a key is the blog API,
+// whose static key the site owner sets on the server. This document says what
+// exists and nothing more.
 const body = `# auth.md
 
 Agent access to ${SITE_URL} (Jinia Enterprise, car rental with driver in Dhaka).
 
-## Audience
+## No sign-in: helping a customer
 
-Automated agents that the site owner has authorized to publish blog posts.
-This is not an account system for customers. Customers book through the website.
+Any assistant may read the fleet and send a price or booking request for a customer who has said yes. No key, account or registration is needed.
+
+- MCP: \`POST ${SITE_URL}/api/mcp\`
+- Fleet: \`GET ${SITE_URL}/api/vehicles\`
+- Booking request, with a date: \`POST ${SITE_URL}/api/bookings\`
+- Price request, without a date: \`POST ${SITE_URL}/api/inquiries\`
+- OpenAPI description: ${SITE_URL}/openapi/public-api.json
+- How to help a customer, step by step: ${SITE_URL}/ai-assistants
+
+## With a key: publishing blog posts
+
+This part is only for agents that the site owner has authorized to publish.
 
 ## Registration and provisioning
 

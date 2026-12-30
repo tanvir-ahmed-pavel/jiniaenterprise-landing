@@ -7,7 +7,7 @@ import type { FaqItem } from "@/lib/seo/types";
 export const metadata = createMetadata({
   title: "Dhaka Airport Car Rental and Pickup with Driver",
   description:
-    "Car rental with driver at Dhaka airport (DAC). The driver follows your flight, meets you with a name board and takes you to your hotel, office or another city.",
+    "Rent a car with driver at Dhaka airport (DAC). The driver follows your flight, meets you with a name board and takes you to your hotel, office or another city.",
   path: "/airport-car-rental",
   keywords: [
     "airport car rental Dhaka",
@@ -37,6 +37,11 @@ const faqs: FaqItem[] = [
     question: "Can the car take me from the airport straight to another city?",
     answer:
       "Yes, when you book ahead. Tell us your landing time and where you are going, for example Chattogram, Sylhet or Sreemangal.",
+  },
+  {
+    question: "Where does the driver meet me at Dhaka airport?",
+    answer:
+      "At arrivals, with your name on a board when you ask for one. The exact meeting point is confirmed before the flight, because airport access rules change. Keep a phone that works on WhatsApp after you land.",
   },
   {
     question: "What does an airport pickup cost?",
@@ -88,7 +93,8 @@ export default function AirportCarRentalPage() {
         { href: "/routes", label: "Trips out of Dhaka" },
         { href: "/vehicles", label: "Fleet" },
         { href: "/booking", label: "Book transfer" },
-        { href: "/services/airport-transfer", label: "Airport transfer guide" },
+        { href: "/fleet/hiace-microbus", label: "Microbus for groups" },
+        { href: "/pricing", label: "Price list" },
         { href: "/contact", label: "Contact" },
       ]}
     />

@@ -66,6 +66,16 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        // The page language for engines that read the header (Bing) and not only the page text.
+        source: "/bn/:path*",
+        headers: [{ key: "Content-Language", value: "bn-BD" }],
+      },
+      {
+        // A design test page left in /public. Not for search.
+        source: "/silk-test.html",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
         // RFC 8288 Link headers so agents can find the API catalog and docs
         // from the homepage (RFC 9727 section 3).
         source: "/",
@@ -76,6 +86,10 @@ const nextConfig: NextConfig = {
               '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
               '</openapi/blog-api.json>; rel="service-desc"; type="application/vnd.oai.openapi+json"',
               '</docs/blog-api.md>; rel="service-doc"; type="text/markdown"',
+              '</openapi/public-api.json>; rel="service-desc"; type="application/vnd.oai.openapi+json"',
+              '</.well-known/mcp/server-card.json>; rel="service-meta"; type="application/json"',
+              '</ai-assistants>; rel="service-doc"; type="text/html"',
+              '</llms.txt>; rel="describedby"; type="text/plain"',
               '</auth.md>; rel="describedby"; type="text/markdown"',
             ].join(", "),
           },
@@ -118,6 +132,24 @@ const nextConfig: NextConfig = {
       {
         source: "/definitions",
         destination: "/glossary",
+        permanent: true,
+      },
+      // Each of these answered the same search as a stronger page. One page per subject now.
+      {
+        source: "/services/airport-transfer",
+        destination: "/airport-car-rental",
+        permanent: true,
+      },
+      {
+        source: "/services/corporate-transport",
+        destination: "/corporate-car-rental",
+        permanent: true,
+      },
+      { source: "/packages", destination: "/corporate-car-rental", permanent: true },
+      { source: "/agents", destination: "/ai-assistants", permanent: true },
+      {
+        source: "/price-list",
+        destination: "/pricing",
         permanent: true,
       },
     ];

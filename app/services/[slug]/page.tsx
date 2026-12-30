@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createMetadata } from "@/lib/seo/metadata";
 import { ContentPageShell } from "@/components/seo/ContentPageShell";
+import { linkLabel } from "@/lib/seo/internal-links";
 import {
   getServiceDetailBySlug,
   serviceDetails,
@@ -60,7 +61,7 @@ export default async function ServiceDetailPage({ params }: Props) {
       faqs={service.faqs}
       related={service.relatedPaths.map((href) => ({
         href,
-        label: href.replace(/^\//, "").replace(/-/g, " "),
+        label: linkLabel(href),
       }))}
       updatedAt="2026-08-21"
     />

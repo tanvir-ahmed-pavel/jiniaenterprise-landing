@@ -129,14 +129,14 @@ export const services = [
     id: "group-transport",
     title: "Microbus & AC Bus Rental",
     description:
-      "11-seat Hiace microbuses, 29-seat Coasters, and 45-seat AC coaches for weddings, picnics, and group events.",
+      "Hiace microbuses for up to 11 passengers and 29-seat AC buses for weddings, picnics and events. Larger coaches on request.",
     icon: "bus",
   },
   {
     id: "emergency-assistance",
-    title: "24/7 Roadside Assistance",
+    title: "Help on the Road",
     description:
-      "Immediate driver coordination and fast vehicle replacement in case of unexpected delays or breakdowns.",
+      "Your driver and our coordinator sort out a delay or breakdown, with a replacement car as available.",
     icon: "shield",
   },
 ];
@@ -502,7 +502,7 @@ export const sampleVehicles = [
     name: "Toyota Hiace",
     slug: "toyota-hiace",
     category: "Bus" as const,
-    seats: 14,
+    seats: 12,
     features: [
       "Air Conditioning",
       "Comfortable Seats",
@@ -511,16 +511,16 @@ export const sampleVehicles = [
     ],
     rental_types: ["Daily", "Corporate"],
     description:
-      "Popular 14-seater van for group transportation. Ideal for corporate staff transport and group tours.",
+      "Popular 12-seater van for group transportation. Ideal for corporate staff transport and group tours.",
     is_active: true,
     image_url: "/vehicles/toyota-hiace.jpg",
   },
   {
     id: "15",
-    name: "42 Seater A/C Bus (Nissan Civilian)",
+    name: "29 Seater A/C Bus (Nissan Civilian)",
     slug: "nissan-civilian-42",
     category: "Bus" as const,
-    seats: 42,
+    seats: 29,
     features: [
       "Air Conditioning",
       "Reclining Seats",
@@ -529,7 +529,7 @@ export const sampleVehicles = [
     ],
     rental_types: ["Daily", "Corporate"],
     description:
-      "Full-size coach for large groups. Perfect for corporate events, office pickups, tours, and long-distance travel.",
+      "Air-conditioned bus for large groups. Perfect for corporate events, office pickups, tours, and long-distance travel.",
     is_active: true,
     image_url: "/vehicles/nissan-civilian.jpg",
   },

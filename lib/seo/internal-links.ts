@@ -130,3 +130,20 @@ export function getRelatedLinks(path: string): InternalLink[] {
 
   return candidates.filter((link) => link.href !== withoutTrailing).slice(0, 6);
 }
+
+/** Names that a cleaned-up address would get wrong. */
+const LABELS: Record<string, string> = {
+  "/vehicles": "Fleet",
+  "/booking": "Booking form",
+  "/pricing": "Price list",
+  "/contact": "Contact",
+  "/clients": "Clients",
+  "/services": "All services",
+};
+
+/** A readable link text for a page address: "/airport-car-rental" → "Airport car rental". */
+export function linkLabel(href: string): string {
+  if (LABELS[href]) return LABELS[href];
+  const words = (href.split("/").pop() ?? "").replace(/-/g, " ").trim();
+  return words ? words[0].toUpperCase() + words.slice(1).replace(/\b(dhaka|bangladesh|gulshan|banani|uttara|baridhara|bashundhara|dhanmondi|mirpur|motijheel)\b/g, (w) => w[0].toUpperCase() + w.slice(1)) : "Home";
+}

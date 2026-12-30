@@ -3,7 +3,19 @@ import Link from "next/link";
 import { OpenWizardButton } from "@/components/wizard/OpenWizardButton";
 import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
+import { getMapHref } from "@/lib/business/identity";
 import { siteConfig } from "@/lib/config";
+
+/** Short names, so the browser does not load every car type's text for a footer. */
+const fleetLinks = [
+  { href: "/fleet/sedan", label: "Sedan rental" },
+  { href: "/fleet/noah", label: "Noah rental" },
+  { href: "/fleet/hiace-microbus", label: "Hiace and microbus" },
+  { href: "/fleet/suv", label: "SUV rental" },
+  { href: "/fleet/prado", label: "Prado rental" },
+  { href: "/fleet/luxury", label: "Luxury cars" },
+  { href: "/fleet/bus", label: "29-seat bus" },
+];
 
 const columns = [
   {
@@ -15,6 +27,7 @@ const columns = [
       { href: "/corporate-car-rental", label: "Corporate car rental" },
       { href: "/embassy-delegation-transport", label: "Embassy & delegation" },
       { href: "/monthly-car-rental", label: "Monthly with driver" },
+      { href: "/services/wedding-car-rental", label: "Wedding cars" },
       { href: "/car-rental-with-driver", label: "Car rental with driver" },
     ],
   },
@@ -22,8 +35,9 @@ const columns = [
     title: "Explore",
     links: [
       { href: "/routes", label: "Outstation routes" },
+      { href: "/car-rental-bangladesh", label: "Across Bangladesh" },
       { href: "/locations", label: "Areas we cover" },
-      { href: "/pricing", label: "Pricing" },
+      { href: "/pricing", label: "Price list" },
       { href: "/compare", label: "Compare" },
       { href: "/reviews", label: "Reviews" },
       { href: "/blog", label: "Journal" },
@@ -33,11 +47,19 @@ const columns = [
     title: "Company",
     links: [
       { href: "/about", label: "About Jinia" },
+      { href: "/how-to-book", label: "How to book" },
+      { href: "/safety", label: "Safety and drivers" },
       { href: "/faq", label: "FAQ" },
       { href: "/policies", label: "Policies" },
       { href: "/glossary", label: "Glossary" },
+      { href: "/ai-assistants", label: "Book with an AI assistant" },
       { href: "/contact", label: "Contact" },
+      { href: "/bn", label: "বাংলা" },
     ],
+  },
+  {
+    title: "Cars",
+    links: fleetLinks,
   },
 ];
 
@@ -46,10 +68,10 @@ export function Footer() {
   const tel = siteConfig.phone.replace(/\s/g, "");
 
   return (
-    <footer className="relative -mt-8 overflow-hidden rounded-t-[2.5rem] bg-forest-deep text-paper">
-      <div className="container pt-14 sm:pt-16">
+    <footer className="relative -mt-8 max-md:rounded-t-[1.75rem] max-md:pb-[calc(var(--tabbar)+1rem)] overflow-hidden rounded-t-[2.5rem] bg-forest-deep text-paper">
+      <div className="container pt-8 sm:pt-16">
         {/* Brand + actions */}
-        <div className="flex flex-col gap-8 border-b border-paper/10 pb-10 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-6 border-b border-paper/10 pb-7 md:gap-8 md:pb-10 lg:flex-row lg:items-center lg:justify-between">
           <Link href="/" className="inline-flex items-center gap-3" aria-label="Jinia Enterprise, home">
             <span className="flex h-14 items-center justify-center rounded-2xl bg-paper px-2.5">
               <Image src="/images/logo.png" alt="" width={300} height={242} className="h-10 w-auto" />
@@ -59,7 +81,7 @@ export function Footer() {
               <span className="mt-1.5 text-sm text-paper/55">Chauffeur-driven cars across Dhaka and Bangladesh, since 2014.</span>
             </span>
           </Link>
-          <div className="flex flex-wrap gap-2">
+          <div className="hidden flex-wrap gap-2 md:flex">
             <OpenWizardButton className="group inline-flex h-12 items-center gap-2 rounded-full bg-gold pl-5 pr-1.5 text-sm font-semibold text-ink transition-colors hover:bg-paper">
               Request a car <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-paper transition-transform group-hover:translate-x-0.5"><ArrowRight className="h-3.5 w-3.5" /></span>
             </OpenWizardButton>
@@ -73,7 +95,7 @@ export function Footer() {
         </div>
 
         {/* Links + office */}
-        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-8 lg:grid-cols-12 lg:gap-10 lg:py-12">
           {columns.map((col) => (
             <nav key={col.title} aria-label={col.title} className="lg:col-span-2">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-paper/40">{col.title}</p>
@@ -89,9 +111,9 @@ export function Footer() {
               </ul>
             </nav>
           ))}
-          <div className="space-y-4 text-sm sm:col-span-2 lg:col-span-4 lg:col-start-9">
+          <div className="col-span-2 space-y-4 text-sm lg:col-span-4">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-paper/40">Office</p>
-            <a href="https://maps.google.com/?q=Unicorn+Plaza+Gulshan+Dhaka" target="_blank" rel="noopener noreferrer" className="flex gap-3 py-2.5 -my-2.5 text-paper/75 transition-colors hover:text-paper">
+            <a href={getMapHref()} target="_blank" rel="noopener noreferrer" className="flex gap-3 py-2.5 -my-2.5 text-paper/75 transition-colors hover:text-paper">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
               <span>{siteConfig.address.line1}, {siteConfig.address.line2}<br />{siteConfig.address.city}, {siteConfig.address.country}</span>
             </a>
@@ -118,7 +140,7 @@ export function Footer() {
       </div>
 
       {/* Wordmark: the brand set once, large and quiet. */}
-      <p aria-hidden className="pointer-events-none -mb-[3vw] select-none whitespace-nowrap text-center leading-[0.8]">
+      <p aria-hidden className="pointer-events-none hidden -mb-[3vw] md:block select-none whitespace-nowrap text-center leading-[0.8]">
         <span className="font-heading text-[19vw] font-semibold tracking-[-0.06em] text-paper/[0.07]">Jinia</span>
         <span className="type-accent text-[19vw] text-gold/[0.18]"> Ent.</span>
       </p>

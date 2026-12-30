@@ -1,87 +1,93 @@
 import Link from "next/link";
 import { createMetadata } from "@/lib/seo/metadata";
 import { ContentPageShell } from "@/components/seo/ContentPageShell";
-import { pricingPage, pricingFaqs, indicativeFromPrices } from "@/content/pricing";
+import { RATE_NOTE, RateTable } from "@/components/seo/RateTable";
+import { fleetTypes } from "@/content/fleet-types";
+import { pricingPage, pricingFaqs } from "@/content/pricing";
+import { getRateRows, rateSpan, spanText, taka } from "@/lib/vehicles/rates";
+
+// The list follows the office's prices, so a changed rate shows without a deploy.
+export const revalidate = 300;
 
 export const metadata = createMetadata({
-  title: pricingPage.title,
+  title: "Rent a Car Price List in Dhaka, with Driver",
   description: pricingPage.description,
   path: "/pricing",
 });
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const all = await getRateRows();
+  const span = rateSpan(all);
+  // Each car once, under the first type it belongs to.
+  const taken = new Set<string>();
+  const groups = fleetTypes
+    .filter((t) => t.slug !== "luxury" && t.slug !== "prado")
+    .map((t) => {
+      const rows = all.filter((r) => t.match.test(r.name) && !taken.has(r.slug));
+      rows.forEach((r) => taken.add(r.slug));
+      return { type: t, rows, span: rateSpan(rows) };
+    })
+    .filter((g) => g.rows.length);
+  const others = all.filter((r) => !taken.has(r.slug));
+
+  const answer = span
+    ? `Renting a car in Dhaka with a driver starts from ${taka(span.low)} a day. ${groups
+        .filter((g) => g.span)
+        .map((g) => `${g.type.label}: from ${taka(g.span!.low)}`)
+        .join(". ")}. These rates are for the car and driver inside Dhaka.`
+    : "Prices depend on the car, the hours and the distance. Send your date and route, and you get one written price before the trip.";
+
   return (
     <ContentPageShell
-      title="Pricing, explained."
-      subtitle="Transparent methodology"
-      description={pricingPage.description}
+      title="Rent a car price list."
+      subtitle="Dhaka · with driver"
+      description="Every car we rent, with its starting day rate. What fuel, hours and distance add is explained below the list."
       path="/pricing"
-      breadcrumbLabel="Pricing"
-      answer={pricingPage.answer}
-      serviceName="Car Rental Pricing"
+      breadcrumbLabel="Price list"
+      answer={answer}
+      serviceName="Car rental in Dhaka with driver"
+      rates={span}
       sections={[
-        {
-          heading: "How we price",
-          body: pricingPage.methodology.map((m) => `• ${m}`).join("\n"),
-        },
-        {
-          heading: "What changes the quote",
-          body: pricingPage.factorsAffectingPrice.map((f) => `• ${f}`).join("\n"),
-        },
-        {
-          heading: "How to get today’s rate",
-          body: pricingPage.howToGetAQuote.map((s, i) => `${i + 1}. ${s}`).join("\n"),
-        },
-        {
-          heading: "What we don’t invent online",
-          body: pricingPage.whatWeDoNotPublish.map((w) => `• ${w}`).join("\n"),
-        },
+        { heading: "What changes the price", body: pricingPage.factors.map((f) => `• ${f}`).join("\n") },
+        { heading: "How to get your exact price", body: pricingPage.steps.map((s, i) => `${i + 1}. ${s}`).join("\n") },
       ]}
-      faqs={pricingFaqs}
+      faqs={[
+        ...(span
+          ? [
+              {
+                question: "How much does it cost to rent a car in Dhaka per day?",
+                answer: `With Jinia Enterprise, day rates with a driver run from ${spanText(span)} inside Dhaka, depending on the car. Fuel, overtime and trips outside the city are priced in the written quote.`,
+              },
+            ]
+          : []),
+        ...pricingFaqs,
+      ]}
       related={[
-        { href: "/vehicles", label: "Fleet" },
-        { href: "/booking", label: "Request quote" },
-        { href: "/monthly-car-rental", label: "Monthly packages" },
-        { href: "/faq", label: "FAQ" },
+        ...fleetTypes.map((t) => ({ href: `/fleet/${t.slug}`, label: t.label })),
+        { href: "/monthly-car-rental", label: "Monthly rental" },
+        { href: "/routes", label: "Trips outside Dhaka" },
+        { href: "/policies/overtime-and-fuel", label: "Overtime, fuel and waiting" },
+        { href: "/how-to-book", label: "How booking works" },
       ]}
-      updatedAt="2026-12-24"
+      updatedAt="2026-12-30"
     >
-      <section>
-        <h2 className="type-display font-heading text-[clamp(1.8rem,4.5vw,2.6rem)] text-ink">
-          Indicative “from” <span className="type-accent text-gold-deep">day rates.</span>
-        </h2>
-        <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-ink/55">
-          {pricingPage.priceDisclaimer}
-        </p>
-        <div className="mt-6 overflow-x-auto rounded-[1.4rem] bg-paper-deep">
-          <table className="w-full min-w-[20rem] text-sm">
-            <thead>
-              <tr className="text-left text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/45">
-                <th scope="col" className="px-4 py-4 font-semibold sm:px-6">Vehicle</th>
-                <th scope="col" className="px-4 py-4 font-semibold sm:px-6">From (BDT)</th>
-                <th scope="col" className="px-4 py-4 font-semibold sm:px-6">Unit</th>
-              </tr>
-            </thead>
-            <tbody>
-              {indicativeFromPrices.map((row) => (
-                <tr key={row.slug} className="border-t border-ink/10">
-                  <td className="px-4 py-1 sm:px-6">
-                    <Link
-                      href={`/vehicles/${row.slug}`}
-                      className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-ink/15 decoration-2 underline-offset-4 transition-colors hover:decoration-gold"
-                    >
-                      {row.name}
-                    </Link>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-1 font-heading text-base font-semibold tabular-nums tracking-[-0.02em] text-ink sm:px-6">
-                    ৳{row.startingPriceBdt.toLocaleString("en-BD")}
-                  </td>
-                  <td className="px-4 py-1 text-ink/55 sm:px-6">{row.priceLabel}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <section className="space-y-10">
+        {groups.map((g) => (
+          <div key={g.type.slug}>
+            <h2 className="type-heading font-heading text-2xl text-ink sm:text-3xl">
+              <Link href={`/fleet/${g.type.slug}`} className="underline decoration-gold decoration-2 underline-offset-[6px] hover:text-gold-deep">{g.type.label}</Link>
+            </h2>
+            <div className="mt-4"><RateTable rows={g.rows} caption={`${g.type.label}: starting day rates with driver in Dhaka`} /></div>
+          </div>
+        ))}
+        {others.length > 0 && (
+          <div>
+            <h2 className="type-heading font-heading text-2xl text-ink sm:text-3xl">Other cars</h2>
+            <div className="mt-4"><RateTable rows={others} caption="Other cars: starting day rates with driver in Dhaka" /></div>
+          </div>
+        )}
+        {!all.length && <RateTable rows={[]} caption="Price list" />}
+        <p className="max-w-[60ch] text-sm leading-relaxed text-ink/65">{RATE_NOTE}</p>
       </section>
     </ContentPageShell>
   );

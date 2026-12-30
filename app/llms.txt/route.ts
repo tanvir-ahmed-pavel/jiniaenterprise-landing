@@ -1,5 +1,8 @@
 import { businessIdentity as b } from "@/lib/business/identity";
 import { SITE_URL } from "@/lib/seo/canonical";
+import { fleetTypes } from "@/content/fleet-types";
+import { routes } from "@/content/routes";
+import { AGENT_SECTION } from "@/lib/mcp/guide";
 import { getVehicles } from "@/lib/data/vehicles";
 
 // Rebuild the car list hourly, so new and changed cars reach agents without a deploy.
@@ -44,15 +47,18 @@ ${hours}
 - Price range: ${b.priceRange ?? "not stated"}
 - Payment methods: ${b.paymentMethods.join(", ")} (BDT)
 
+${AGENT_SECTION}
+
 ## Services
 
 - [Car rental in Dhaka with driver](${SITE_URL}/car-rental-dhaka): daily chauffeur-driven hire in Dhaka
 - [Airport car rental](${SITE_URL}/airport-car-rental): pickups and drop-offs at Hazrat Shahjalal International Airport, with flight tracking
-- [Corporate car rental](${SITE_URL}/corporate-car-rental): staff and executive transport, with one coordinator
+- [Corporate car rental](${SITE_URL}/corporate-car-rental): packages for visitors, monthly office cars, staff pick and drop, events and field work
 - [Embassy and delegation transport](${SITE_URL}/embassy-delegation-transport): matched cars with drivers for embassies, NGOs and visiting teams
 - [Monthly car rental](${SITE_URL}/monthly-car-rental): a dedicated car and driver, billed monthly
 - [Long-term car rental](${SITE_URL}/long-term-car-rental): contracts for longer periods
 - [Car rental across Bangladesh](${SITE_URL}/car-rental-bangladesh): intercity and out-of-town trips
+- [Wedding cars](${SITE_URL}/services/wedding-car-rental)
 - [Services overview](${SITE_URL}/services)
 
 ## Fleet, prices and routes
@@ -60,14 +66,19 @@ ${hours}
 - [Fleet](${SITE_URL}/vehicles): cars, SUVs, MPVs and microbuses, with seats and features
 ${carLines || "- Cars are listed on the fleet page."}
 
-- [Pricing](${SITE_URL}/pricing): day and month rates
-- [Routes](${SITE_URL}/routes): popular trips, including Dhaka to Cox's Bazar, Sylhet, Chattogram and Sreemangal
+- [Price list](${SITE_URL}/pricing): every published day rate, and what the final price adds
+${fleetTypes.map((t) => `- [${t.label} rental](${SITE_URL}/fleet/${t.slug})`).join("\n")}
+- [Routes](${SITE_URL}/routes): ${routes.map((r) => `Dhaka to ${r.name} (${r.km} km)`).join(", ")}
 - [Locations](${SITE_URL}/locations): pickup areas in Dhaka
 - [Policies](${SITE_URL}/policies): rental terms, cancellation and privacy
 
 ## Help and booking
 
 - [Frequently asked questions](${SITE_URL}/faq)
+- [How to book](${SITE_URL}/how-to-book)
+- [Safety and drivers](${SITE_URL}/safety)
+- [Book with an AI assistant](${SITE_URL}/ai-assistants)
+- [In Bangla](${SITE_URL}/bn)
 - [Booking form](${SITE_URL}/booking): request a quote for a trip
 - [Contact](${SITE_URL}/contact)
 - [Reviews](${SITE_URL}/reviews)
@@ -81,7 +92,7 @@ ${carLines || "- Cars are listed on the fleet page."}
 - [Fleet data (JSON)](${SITE_URL}/api/vehicles): every active car with its rate, specs and page. Filters: min_seats, rental_type, max_day_rate_bdt. One car: /api/vehicles/{slug}
 - [OpenAPI description](${SITE_URL}/openapi/public-api.json): the public fleet and booking request endpoints
 - [MCP server card](${SITE_URL}/.well-known/mcp/server-card.json)
-- [Booking and fleet tools (MCP)](${SITE_URL}/api/mcp): Model Context Protocol endpoint (Streamable HTTP, JSON-RPC over POST). Tools: search_vehicles, get_vehicle, create_booking_request
+- [Booking and fleet tools (MCP)](${SITE_URL}/api/mcp): Model Context Protocol endpoint (Streamable HTTP, JSON-RPC over POST). Guide: ${SITE_URL}/ai-assistants
 - [Agent discovery index](${SITE_URL}/.well-known/api-catalog): machine-readable API catalog (RFC 9727)
 - [Blog publishing API](${SITE_URL}/openapi/blog-api.json): OpenAPI 3.1 description. Requires an API key.
 - [Blog API guide](${SITE_URL}/docs/blog-api.md)

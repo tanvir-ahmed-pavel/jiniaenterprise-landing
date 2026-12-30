@@ -75,6 +75,10 @@ export const policies: PolicyPage[] = [
         body: "To respond to quotes, dispatch drivers, send vehicle details, invoice corporate clients, and improve service. Analytics tools on the website may record anonymous usage patterns.",
       },
       {
+        heading: "Requests sent by an AI assistant",
+        body: "If you ask an AI assistant to contact us, we receive what it sends for you: your name, phone number, trip details and your email if you gave one. We use it only to answer that request, the same as our own form. What the assistant itself keeps is covered by its own privacy policy.",
+      },
+      {
         heading: "Your choices",
         body: "Ask the desk to update or remove marketing contact preferences. Booking records needed for accounting or dispute resolution may be kept as required for business operations.",
       },

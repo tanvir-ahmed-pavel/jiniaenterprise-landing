@@ -7,6 +7,7 @@ import { WhatsAppSend } from "@/components/brand/WhatsAppSend";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { article, estimate, outstations, places, tripTypes, vehicleClasses, type ClassId } from "@/lib/trip/data";
 import { brief, fmtDate, placeShort } from "@/lib/trip/brief";
+import { Planner } from "@/components/mobile/Planner";
 import { CarStage } from "./CarStage";
 import { AutoPan } from "./AutoPan";
 import { classById, useRequest, type ChosenModel } from "./RequestProvider";
@@ -95,13 +96,15 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
   // The turntable. With two or more cars flagged in admin, each item is one
   // car; otherwise each item is one car class, as before.
   const carMode = heroCars.length >= 2;
+  // A class with no flagged car still gets its place, so the car in front always matches the sentence.
+  const otherClasses = useMemo(() => vehicleClasses.filter((v) => !heroCars.some((c) => c.classId === v.id)), [heroCars]);
   const items: RingItem[] = useMemo(
     () => (carMode
-      ? heroCars.map((c) => ({ key: c.id, label: c.name, image: c.image }))
+      ? [...heroCars.map((c) => ({ key: c.id, label: c.name, image: c.image })), ...otherClasses.map((c) => ({ key: c.id, label: c.label, image: c.image }))]
       : vehicleClasses.map((c) => ({ key: c.id, label: c.label, image: c.image }))),
-    [carMode, heroCars],
+    [carMode, heroCars, otherClasses],
   );
-  const itemClass: ClassId[] = carMode ? heroCars.map((c) => c.classId) : vehicleClasses.map((c) => c.id);
+  const itemClass: ClassId[] = carMode ? [...heroCars.map((c) => c.classId), ...otherClasses.map((c) => c.id)] : vehicleClasses.map((c) => c.id);
   const itemTint = itemClass.map((id) => vehicleClasses.find((c) => c.id === id)?.tint ?? "var(--color-tile-stone)");
 
   // The car in front. It follows the request (a picked car or class) and the autoplay.
@@ -113,8 +116,11 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
     const k = itemClass.indexOf(cls);
     return k >= 0 ? k : 0;
   };
-  const [focus, setFocus] = useState(0);
+  const [focus, setFocus] = useState(() => focusOf(req.model, req.cls));
+  const turning = useRef(false);
   useEffect(() => {
+    // The autoplay already put the right car in front.
+    if (turning.current) { turning.current = false; return; }
     setFocus(focusOf(req.model, req.cls));
     // focusOf reads the current list; it only needs to run when the pick changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -131,25 +137,25 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
   };
 
   // Autoplay: the turntable turns by itself until the visitor interacts with the
-  // hero, and only while the hero is on screen. In car mode it only turns the
-  // view and leaves the request alone; in class mode it also sets the class.
+  // hero, and only while the hero is on screen. The class in the sentence turns
+  // with it. Never on phones: there the visitor sees the form, not the turntable.
   const hero = useRef<HTMLElement>(null);
   const [auto, setAuto] = useState(true);
   const [side, setSide] = useState<"left" | "right" | null>(null);
   const focusRef = useRef(focus);
   const countRef = useRef(items.length);
-  const carModeRef = useRef(carMode);
+  const reqRef = useRef(req);
   const classRef = useRef(itemClass);
   useEffect(() => {
     focusRef.current = focus;
     countRef.current = items.length;
-    carModeRef.current = carMode;
+    reqRef.current = req;
     classRef.current = itemClass;
   });
   useEffect(() => {
     const el = hero.current;
     if (!el || !auto) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px)").matches) return;
     let visible = true;
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.4 });
     io.observe(el);
@@ -160,11 +166,15 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
     let turns = 0;
     const id = window.setInterval(() => {
       const total = countRef.current;
-      if (!visible || document.hidden || total < 2) return;
+      if (!visible || document.hidden || total < 2 || reqRef.current.model) return;
       const next = (focusRef.current + 1) % total;
       focusRef.current = next;
       setFocus(next);
-      if (!carModeRef.current) set({ cls: classRef.current[next] });
+      const cls = classRef.current[next];
+      if (cls !== reqRef.current.cls) {
+        turning.current = true;
+        set({ cls });
+      }
       // One full turn of the ring, then rest so the visitor can take it in.
       if (++turns >= total) setAuto(false);
     }, 4000);
@@ -218,7 +228,7 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
   const art = req.model ? "the" : article(carWord);
 
   const sentence = {
-    transfer: <>Pick me up at {from} and take me to {to} in <span className="inline-block w-[1.15em] text-center">{art}</span> {classSlot}, on {dateSlot}.</>,
+    transfer: <>Pick me up at {from} and take me to {to} in {art} {classSlot}, on {dateSlot}.</>,
     day: <>{art === "the" ? "The" : art === "an" ? "An" : "A"} {classSlot} with driver for {countSlot}, starting at {from}, to {to}, from {dateSlot}.</>,
     monthly: <>{art === "the" ? "The" : art === "an" ? "An" : "A"} {classSlot} and driver for {countSlot}, for the daily run from {from} to {to}, starting {dateSlot}.</>,
     delegation: <>{countSlot} matched {classSlot} moving together from {from} to {to}, on {dateSlot}.</>,
@@ -242,17 +252,18 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
         if (next !== side) setSide(next);
       }}
       onPointerLeave={() => setSide(null)}
-      className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-white pb-6 pt-4 sm:pb-8 sm:pt-6 sm:[@media(max-height:800px)]:pb-3 sm:[@media(max-height:800px)]:pt-3"
+      className="relative isolate flex flex-col justify-center overflow-hidden bg-white pb-6 pt-3 md:min-h-[calc(100svh-4rem)] sm:pt-4 sm:pb-8 sm:pt-6 sm:[@media(max-height:800px)]:pb-3 sm:[@media(max-height:800px)]:pt-3"
     >
       <div className="container">
-        <h1 className="text-center text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep sm:text-sm">
-          Car rental in Dhaka with driver
+        <h1 className="max-md:mb-4 max-md:font-heading max-md:text-[2.45rem] max-md:font-semibold max-md:leading-[0.98] max-md:tracking-[-0.045em] md:text-center md:text-sm md:font-semibold md:uppercase md:tracking-[0.16em] md:text-gold-deep">
+          Rent a car in Dhaka <span className="max-md:whitespace-nowrap max-md:font-normal max-md:italic max-md:tracking-[-0.01em] max-md:text-gold-deep max-md:[font-family:var(--font-accent)]">with driver.</span>
         </h1>
-        <p className="type-display mt-2 text-center font-heading text-[clamp(2.5rem,5.2vw,4.5rem)] text-ink">
+        <Planner floors={floors} />
+        <p className="type-display mt-2 hidden text-center md:block font-heading text-[clamp(2.5rem,5.2vw,4.5rem)] text-ink">
           Where to<span className="type-accent text-gold-deep">, today?</span>
         </p>
 
-        <div className="mt-4 sm:mt-5">
+        <div className="mt-4 hidden sm:mt-5 md:block">
           <CarStage
             cls={req.model ? req.cls : itemClass[focus] ?? req.cls}
             model={req.model}
@@ -359,7 +370,7 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
           );
         })}
 
-        <p className="mx-auto mt-4 max-w-md text-center text-xs text-ink/45 sm:[@media(max-height:800px)]:hidden">A person replies with one fixed price, usually inside the hour. No deposit to ask.</p>
+        <p className="mx-auto mt-1 max-w-md text-center text-xs text-ink/65 md:mt-4 md:text-ink/45 sm:[@media(max-height:800px)]:hidden">A person replies with one fixed price, usually inside the hour. No deposit to ask.</p>
       </div>
     </section>
   );

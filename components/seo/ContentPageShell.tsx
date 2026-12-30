@@ -1,4 +1,5 @@
 import type { FaqItem } from "@/lib/seo/types";
+import type { RateSpan } from "@/lib/vehicles/rates";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -14,6 +15,7 @@ import {
 } from "@/lib/business/identity";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Phone, Plus } from "lucide-react";
+import { whatsAppMessageFor } from "@/lib/business/wa-context";
 import { OpenWizardButton } from "@/components/wizard/OpenWizardButton";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
 
@@ -34,6 +36,10 @@ type Props = {
   serviceName?: string;
   children?: React.ReactNode;
   updatedAt?: string;
+  /** Rates shown on the page, repeated in the schema. */
+  rates?: RateSpan | null;
+  areaServed?: string | string[];
+  extraSchema?: Array<Record<string, unknown>>;
 };
 
 /* ------------------------------------------------------------------ */
@@ -42,7 +48,7 @@ type Props = {
 /* ------------------------------------------------------------------ */
 
 const primaryCta =
-  "group inline-flex h-14 items-center gap-3 rounded-full bg-ink pl-6 pr-1.5 text-sm font-semibold text-paper transition-colors hover:bg-forest-soft";
+  "group inline-flex h-14 items-center justify-between gap-3 rounded-full bg-ink pl-6 pr-1.5 text-sm font-semibold text-paper transition-colors hover:bg-forest-soft";
 const goldCircle =
   "flex h-11 w-11 items-center justify-center rounded-full bg-gold text-ink transition-transform duration-300 group-hover:translate-x-0.5";
 
@@ -75,11 +81,26 @@ export function WhatsAppPill({ message, className = "" }: { message?: string; cl
   );
 }
 
+/** The main way to reach the desk: a solid WhatsApp button that opens with the message already written. */
+export function WhatsAppButton({ message, label = "Ask on WhatsApp", className = "" }: { message?: string; label?: string; className?: string }) {
+  return (
+    <a
+      href={getWhatsAppHref(message)}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-renta-cta="WhatsApp"
+      className={`inline-flex h-14 items-center justify-center gap-2.5 rounded-full bg-[#0f7a41] px-7 text-base font-semibold text-white transition-colors hover:bg-[#0c6636] ${className}`}
+    >
+      <WhatsAppIcon mono className="h-5 w-5" /> {label}
+    </a>
+  );
+}
+
 /** "Display words" + serif accent on the last word, like the home headings. */
 export function AccentHeading({
   text,
   as: Tag = "h2",
-  className = "text-[clamp(2rem,5vw,3.2rem)]",
+  className = "text-[clamp(1.7rem,5vw,3.2rem)]",
 }: {
   text: string;
   as?: "h2" | "h3";
@@ -116,24 +137,24 @@ export function AnswerCard({
   updatedAt?: string;
 }) {
   return (
-    <section aria-label="The short answer" className="rounded-[1.6rem] bg-paper-deep p-6 sm:p-10">
+    <section aria-label="The short answer" className="rounded-[1.6rem] bg-paper-deep p-5 sm:p-10">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">The short answer</p>
         {updatedAt && (
           <p className="text-xs font-medium text-ink/45">Updated {formatUpdated(updatedAt)}</p>
         )}
       </div>
-      <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-ink/85 sm:text-xl">{answer}</p>
-      <div className="mt-8 flex flex-wrap items-center gap-3">
-        <RequestQuoteButton />
-        <WhatsAppPill message={whatsappMessage} />
+      <p className="mt-3 max-w-[60ch] text-[1.0625rem] leading-relaxed text-ink/85 sm:mt-4 sm:text-xl">{answer}</p>
+      <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
+        <WhatsAppButton message={whatsappMessage} label="Get a price on WhatsApp" className="max-sm:px-4" />
+        <span className="hidden sm:block"><RequestQuoteButton /></span>
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm sm:mt-5 sm:justify-start">
         <a
           href={getTelHref()}
           className="inline-flex min-h-11 items-center gap-2 font-semibold text-ink/70 transition-colors hover:text-ink"
         >
-          <Phone className="h-4 w-4 text-gold-deep" /> Call {businessIdentity.phone}
+          <Phone className="h-4 w-4 text-gold-deep" /> Call <span className="max-sm:sr-only">{businessIdentity.phone}</span>
         </a>
         <Link
           href="/booking"
@@ -150,13 +171,13 @@ export function AnswerCard({
 export function ProseSections({ sections }: { sections: Section[] }) {
   if (!sections.length) return null;
   return (
-    <div className="space-y-12">
+    <div className="space-y-8 sm:space-y-12">
       {sections.map((section) => (
         <section key={section.heading} className="max-w-[68ch]">
-          <h2 className="type-display font-heading text-[clamp(1.8rem,4.5vw,2.6rem)] text-ink">
+          <h2 className="type-heading font-heading text-[clamp(1.45rem,4.5vw,2.6rem)] text-ink">
             {section.heading}
           </h2>
-          <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-ink/65 sm:text-[1.05rem]">
+          <p className="mt-2 whitespace-pre-line text-base leading-relaxed text-ink/70 sm:mt-4 sm:text-[1.05rem]">
             {section.body}
           </p>
         </section>
@@ -179,13 +200,13 @@ export function FaqList({
   return (
     <section>
       <AccentHeading text={title} as={headingLevel} />
-      <div className="mt-8">
+      <div className="mt-4 sm:mt-8">
         {faqs.map((faq) => (
           <details
             key={faq.question}
             className="jx-faq group mb-3 rounded-2xl bg-paper-deep px-5 transition-colors open:bg-tile-sand sm:px-6"
           >
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-base font-semibold tracking-tight sm:gap-6 sm:text-lg [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3.5 text-left text-base sm:py-5 font-semibold tracking-tight sm:gap-6 sm:text-lg [&::-webkit-details-marker]:hidden">
               {faq.question}
               <span
                 aria-hidden
@@ -237,20 +258,20 @@ export function ClosingCta({
 }) {
   const { brandName, phone, phoneSecondary, email } = businessIdentity;
   return (
-    <section className="rounded-[2rem] bg-tile-sand p-6 text-ink sm:p-12">
+    <section className="rounded-[1.6rem] bg-tile-sand p-5 text-ink sm:rounded-[2rem] sm:p-12">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">The desk is open 9am–10pm, every day</p>
-          <AccentHeading text={title} className="mt-4 text-[clamp(2.4rem,7vw,4.4rem)]" />
+          <AccentHeading text={title} className="mt-3 text-[clamp(2rem,7vw,4.4rem)] sm:mt-4" />
           <p className="mt-4 max-w-md text-base leading-relaxed text-ink/65">{lede}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:col-span-5 lg:justify-end">
+          <WhatsAppButton message={whatsappMessage} />
           <RequestQuoteButton />
-          <WhatsAppPill message={whatsappMessage} />
         </div>
       </div>
 
-      <address className="mt-10 grid gap-6 border-t border-ink/10 pt-8 not-italic sm:grid-cols-3">
+      <address className="mt-10 hidden sm:grid gap-6 border-t border-ink/10 pt-8 not-italic sm:grid-cols-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">Call</p>
           <a href={getTelHref()} className="mt-2 inline-flex min-h-11 items-center text-base font-semibold hover:text-gold-deep">
@@ -295,6 +316,9 @@ export function ContentPageShell({
   serviceName,
   children,
   updatedAt,
+  rates,
+  areaServed,
+  extraSchema = [],
 }: Props) {
   const crumbs = breadcrumbs ?? [{ label: breadcrumbLabel }];
   const schemaCrumbs = [
@@ -315,29 +339,34 @@ export function ContentPageShell({
         description,
         path,
         serviceType: serviceName,
+        rates,
+        areaServed,
       }),
     );
   }
   if (faqs.length) schemas.push(getFAQSchema(faqs));
+  schemas.push(...extraSchema);
 
-  const whatsappMessage = `Hello, I need a quote related to ${title}.`;
+  const whatsappMessage = whatsAppMessageFor(path);
 
   return (
-    <div className="bg-white pb-20 text-ink sm:pb-28">
+    <div className="bg-white pb-16 text-ink sm:pb-28">
       <JsonLd data={schemas} />
       <PageHeader
         title={title}
         subtitle={subtitle}
         description={description}
         breadcrumbs={crumbs}
+        path={path}
+        answerFollows
       />
 
-      <div className="container space-y-16 pt-10 sm:space-y-20 sm:pt-14">
+      <div className="container space-y-10 pt-5 sm:space-y-20 sm:pt-14">
         <div className="max-w-4xl">
           <AnswerCard answer={answer} whatsappMessage={whatsappMessage} updatedAt={updatedAt} />
         </div>
 
-        {children && <div className="max-w-4xl space-y-16">{children}</div>}
+        {children && <div className="max-w-4xl space-y-10 sm:space-y-16">{children}</div>}
 
         <ProseSections sections={sections} />
 

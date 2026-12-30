@@ -142,7 +142,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         return (
           <h2
             key={index}
-            className="type-heading mb-4 mt-12 font-heading text-[clamp(1.6rem,4.5vw,2.2rem)] text-ink [overflow-wrap:anywhere]"
+            className="type-heading mb-2 mt-5 font-heading sm:mb-4 sm:mt-12 text-[clamp(1.6rem,4.5vw,2.2rem)] text-ink [overflow-wrap:anywhere]"
           >
             {line.replace("## ", "")}
           </h2>
@@ -221,7 +221,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   ];
 
   return (
-    <div className="bg-white pb-24 pt-24 text-ink sm:pt-32">
+    <div className="bg-white pb-16 pt-3 text-ink sm:pb-24 sm:pt-32">
       <BlogPostTracking slug={post.slug} />
       <JsonLd
         data={[
@@ -252,15 +252,15 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </nav>
 
         {/* Title block */}
-        <header className="mt-8 max-w-4xl">
+        <header className="mt-3 max-w-4xl sm:mt-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">
             <time dateTime={post.created_at}>{formatDate(post.created_at)}</time> · {getReadingTime(post.content)} min read
           </p>
-          <h1 className="type-display mt-4 font-heading text-[clamp(2.4rem,8vw,4.8rem)] [overflow-wrap:anywhere]">
+          <h1 className="type-display mt-4 font-heading text-[clamp(2.05rem,8vw,4.8rem)] [overflow-wrap:anywhere]">
             {head}
             <span className="type-accent text-gold-deep">{tail}</span>
           </h1>
-          <p className="mt-6 max-w-[60ch] text-base leading-relaxed text-ink/60 sm:text-lg">
+          <p className="mt-3 max-w-[60ch] sm:mt-6 text-base leading-relaxed text-ink/60 sm:text-lg">
             {post.excerpt}
           </p>
           <p className="mt-5 text-sm text-ink/50">
@@ -270,7 +270,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
         {/* Cover */}
         {post.cover_image && (
-          <div className="relative mt-10 aspect-[4/3] overflow-hidden rounded-[2rem] bg-tile-sand sm:aspect-[16/9]">
+          <div className="relative mt-6 aspect-[16/10] sm:mt-10 overflow-hidden rounded-[2rem] bg-tile-sand sm:aspect-[16/9]">
             <Image
               src={post.cover_image}
               alt={post.title}
@@ -283,7 +283,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         )}
 
         {/* Article + sidebar */}
-        <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-14">
+        <div className="mt-6 grid gap-10 sm:mt-12 lg:grid-cols-12 lg:gap-14">
           <article className="min-w-0 lg:col-span-8">
             <div className="max-w-[68ch]">
               {renderContent(post.content)}
@@ -359,7 +359,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </div>
 
         {/* Links from the article to the pages that earn the booking */}
-        <div className="mt-16 border-t border-ink/10 pt-10 sm:mt-20">
+        <div className="mt-10 border-t border-ink/10 pt-8 sm:mt-20 sm:pt-10">
           <RelatedLinks
             title="Plan your trip"
             links={[
@@ -375,7 +375,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
         {/* Related */}
         {relatedPosts.length > 0 && (
-          <section className="mt-20 border-t border-ink/10 pt-12 sm:mt-24" aria-labelledby="related-posts">
+          <section className="mt-10 border-t border-ink/10 pt-12 sm:mt-24" aria-labelledby="related-posts">
             <div className="mb-8 flex items-end justify-between gap-4">
               <h2 id="related-posts" className="type-display font-heading text-[clamp(2rem,5vw,3.2rem)]">
                 Keep <span className="type-accent text-gold-deep">reading.</span>
@@ -387,18 +387,18 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 <ArrowLeft className="h-4 w-4" /> All guides
               </Link>
             </div>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-x-6 max-sm:divide-y max-sm:divide-ink/10 sm:grid-cols-3">
               <TrackCards placement="related" />
               {relatedPosts.map((relatedPost, idx) => (
-                <Link key={relatedPost.id} href={`/blog/${relatedPost.slug}`} data-renta-post={relatedPost.slug} className="group flex flex-col">
-                  <span className={`relative block aspect-[16/10] overflow-hidden rounded-[1.6rem] ${TINTS[idx % TINTS.length]}`}>
+                <Link key={relatedPost.id} href={`/blog/${relatedPost.slug}`} data-renta-post={relatedPost.slug} className="group grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 py-4 sm:flex sm:flex-col sm:items-stretch sm:py-0">
+                  <span className={`relative row-span-2 block aspect-[4/3] overflow-hidden rounded-2xl sm:aspect-[16/10] sm:rounded-[1.6rem] ${TINTS[idx % TINTS.length]}`}>
                     {relatedPost.cover_image ? (
                       <Image
                         src={relatedPost.cover_image}
                         alt={relatedPost.title}
                         fill
-                        sizes="(max-width: 640px) 100vw, 33vw"
-                        className="object-contain p-5 transition-transform duration-500 group-hover:scale-[1.03]"
+                        sizes="(max-width: 640px) 104px, 33vw"
+                        className="object-contain p-2 sm:p-5 transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     ) : (
                       <span className="absolute inset-0 flex items-center justify-center">
@@ -406,10 +406,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                       </span>
                     )}
                   </span>
-                  <span className="mt-4 block px-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink/45">
+                  <span className="order-last block text-sm text-ink/60 sm:order-none sm:mt-4 sm:px-1">
                     {formatDate(relatedPost.created_at)} · {getReadingTime(relatedPost.content)} min
                   </span>
-                  <h3 className="type-heading mt-2 line-clamp-3 px-1 font-heading text-[clamp(1.25rem,2.5vw,1.45rem)] [overflow-wrap:anywhere]">
+                  <h3 className="type-heading line-clamp-3 font-heading text-[1.05rem] leading-tight sm:mt-2 sm:px-1 sm:text-[clamp(1.25rem,2.5vw,1.45rem)] [overflow-wrap:anywhere]">
                     {relatedPost.title}
                   </h3>
                 </Link>

@@ -35,7 +35,7 @@ const C = createContext<Ctx | null>(null);
 const STORE_KEY = "jinia:request";
 
 export function RequestProvider({ children }: { children: React.ReactNode }) {
-  const [req, setReq] = useState<Request>({ type: "transfer", from: "dac", to: "gulshan", cls: "suv", model: null, hour: 9, date: "", count: 1 });
+  const [req, setReq] = useState<Request>({ type: "transfer", from: "dac", to: "gulshan", cls: "sedan", model: null, hour: 9, date: "", count: 1 });
   const [flash, setFlash] = useState(0);
 
   // The request survives a trip to /vehicles and back: restore once on mount,

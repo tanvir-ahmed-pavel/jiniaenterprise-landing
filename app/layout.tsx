@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { AssistantTools } from "@/components/seo/AssistantTools";
 import { AiReferralCapture } from "@/components/analytics/TrackEvents";
 import { RentaTracker } from "@/components/analytics/RentaTracker";
 import { GoogleTagManager, GoogleTagManagerNoScript } from "@/components/analytics/GoogleTagManager";
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
   ...getSiteMetadata(),
   metadataBase: new URL(businessIdentity.url),
   title: {
-    default: "Car Rental in Dhaka with Driver | Jinia Enterprise",
+    default: "Rent a Car in Dhaka with Driver | Jinia Enterprise",
     template: "%s | Jinia Enterprise",
   },
   authors: [{ name: businessIdentity.brandName }],
@@ -82,6 +83,7 @@ export default function RootLayout({
         <GoogleTagManager />
         <RentaTracker />
         <AiReferralCapture />
+        <AssistantTools />
         <SiteShell
           navbar={<Navbar />}
           footer={<Footer />}

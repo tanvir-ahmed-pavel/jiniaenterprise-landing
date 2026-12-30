@@ -4,14 +4,18 @@ import { RequestProvider } from "@/components/trip/RequestProvider";
 import { FleetStore } from "@/components/trip/FleetStore";
 import { createMetadata } from "@/lib/seo/metadata";
 import { siteConfig } from "@/lib/config";
+import { fleetTypes } from "@/content/fleet-types";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { PillLinks } from "@/components/seo/ContentPageShell";
+import { getBreadcrumbSchema, getItemListSchema } from "@/lib/seo/schema";
 import { getFleetRows, toStoreVehicles } from "@/lib/vehicles/store";
 
 export const revalidate = 60;
 
 export const metadata = createMetadata({
-  title: "Car Rental Fleet in Dhaka",
+  title: "Cars for Rent in Dhaka: Sedan, Noah, Hiace, SUV, Bus",
   description:
-    "Browse sedans, SUVs, microbuses, and coaches for chauffeur-driven daily, weekly, and monthly rental in Dhaka.",
+    "See every car you can rent in Dhaka with a driver: Premio, Allion, Noah, Hiace, Hyundai H1, X-Trail, Prado, Alphard and a 29-seat bus, with seats and day rates.",
   path: "/vehicles",
 });
 
@@ -22,6 +26,12 @@ export default async function VehiclesPage() {
   return (
     <RequestProvider>
       <div className="bg-white text-ink">
+        <JsonLd
+          data={[
+            getBreadcrumbSchema([{ name: "Home", path: "/" }, { name: "Fleet", path: "/vehicles" }]),
+            getItemListSchema("Cars for rent in Dhaka with driver", vehicles.map((v) => ({ name: v.name.trim(), path: `/vehicles/${v.slug}` }))),
+          ]}
+        />
         <PageHeader
           title="Every car, with a driver."
           subtitle={`The fleet · ${vehicles.length || 16} models`}
@@ -29,8 +39,11 @@ export default async function VehiclesPage() {
           breadcrumbs={[{ label: "Fleet" }]}
         />
 
-        <section className="container py-10 sm:py-16">
+        <section className="container pb-10 pt-0 sm:py-16">
           <FleetStore vehicles={vehicles} />
+          <div className="mt-14">
+            <PillLinks title="Browse by type" links={[...fleetTypes.map((t) => ({ href: `/fleet/${t.slug}`, label: t.label })), { href: "/pricing", label: "Price list" }]} />
+          </div>
         </section>
 
         <DarkPanel className="mt-8">

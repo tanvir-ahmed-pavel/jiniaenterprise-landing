@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { businessIdentity } from "@/lib/business/identity";
 import { getCanonicalUrl, SITE_URL } from "@/lib/seo/canonical";
+import { pairOf } from "@/lib/seo/languages";
 
 type CreateMetadataInput = {
   title: string;
@@ -20,6 +21,7 @@ export function createMetadata({
   keywords,
 }: CreateMetadataInput): Metadata {
   const url = getCanonicalUrl(path);
+  const pair = pairOf(path);
   const absoluteImage = image.startsWith("http")
     ? image
     : `${SITE_URL}${image.startsWith("/") ? image : `/${image}`}`;
@@ -30,10 +32,17 @@ export function createMetadata({
     keywords,
     alternates: {
       canonical: url,
+      ...(pair && {
+        languages: {
+          en: getCanonicalUrl(pair.en),
+          bn: getCanonicalUrl(pair.bn),
+          "x-default": getCanonicalUrl(pair.en),
+        },
+      }),
     },
     openGraph: {
       type: "website",
-      locale: "en_BD",
+      locale: pair?.bn === path ? "bn_BD" : "en_BD",
       url,
       siteName: businessIdentity.brandName,
       title,
@@ -71,7 +80,7 @@ export function createMetadata({
 
 export function getSiteMetadata(): Metadata {
   return createMetadata({
-    title: "Car Rental in Dhaka with Driver",
+    title: "Rent a Car in Dhaka with Driver",
     description:
       "Book chauffeur-driven car and bus rental in Dhaka. Daily, monthly, corporate, and airport transfer service from Jinia Enterprise.",
     path: "/",

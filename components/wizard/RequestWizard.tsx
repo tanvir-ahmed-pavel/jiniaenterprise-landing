@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, CarFront, Check, Minus, Phone, Plu
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
 import { WhatsAppSend } from "@/components/brand/WhatsAppSend";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { fmtClock, outstations, places, tripTypes, vehicleClasses, type ClassId, type TripTypeId } from "@/lib/trip/data";
 import { brief, fmtDate, placeName, placeShort as placeShortName, summary } from "@/lib/trip/brief";
 import { pushEvent } from "@/lib/analytics/datalayer";
@@ -50,6 +50,14 @@ const PHONE = /^\+?\d{7,15}$/;
 function todayDhaka() {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
 }
+
+/** Phones have the tab bar at the bottom, so there the folded bar stays away and only the open form shows. */
+const PHONE_SCREEN = "(max-width: 767.98px)";
+const onScreenChange = (fn: () => void) => {
+  const q = window.matchMedia(PHONE_SCREEN);
+  q.addEventListener("change", fn);
+  return () => q.removeEventListener("change", fn);
+};
 
 const shortStep = ["Trip", "Where & when", "Your number"];
 
@@ -338,7 +346,8 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
 
   // Until something is chosen, the message claims nothing.
   const waMessage = (open ? step === 0 : !touched) ? "Hi Jinia, I need a car with a driver." : brief(input);
-  const visible = open || (show && overlays === 0);
+  const onPhone = useSyncExternalStore(onScreenChange, () => window.matchMedia(PHONE_SCREEN).matches, () => true);
+  const visible = open || (show && overlays === 0 && !onPhone);
   const image = s.model?.image ?? cls.image;
 
   // Edge refraction on Chromium: the backdrop bends along the rim of the glass.

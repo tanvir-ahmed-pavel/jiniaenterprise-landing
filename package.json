@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "seo:audit": "npx tsx scripts/seo-audit.ts",
-    "seo:schema": "npx tsx scripts/schema-check.ts"
+    "seo:schema": "npx tsx scripts/schema-check.ts",
+    "seo:crawl": "node scripts/crawl-audit.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

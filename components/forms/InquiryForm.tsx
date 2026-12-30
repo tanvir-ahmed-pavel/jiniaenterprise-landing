@@ -191,12 +191,12 @@ export function InquiryForm({ vehicleName, vehicleId, source }: InquiryFormProps
         </select>
       </Field>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 min-[420px]:grid-cols-2">
         <Field label="From" hint="optional">
-          <input type="date" {...register("start_date")} className="wz-input" />
+          <input type="date" {...register("start_date")} className="wz-input wz-date" />
         </Field>
         <Field label="Until" hint="optional">
-          <input type="date" {...register("end_date")} className="wz-input" />
+          <input type="date" {...register("end_date")} className="wz-input wz-date" />
         </Field>
       </div>
 

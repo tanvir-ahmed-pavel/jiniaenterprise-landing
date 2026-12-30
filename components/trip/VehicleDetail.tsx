@@ -58,7 +58,7 @@ export function VehicleActions({ v, whatsapp, phone }: { v: StoreVehicle; whatsa
       <button type="button" onClick={plan} className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-ink px-7 text-sm font-semibold text-paper transition-colors hover:bg-forest-soft">
         {chosen ? <><Check className="h-4 w-4" /> On your request · plan the trip</> : <>Plan a trip in this car <ArrowRight className="h-4 w-4" /></>}
       </button>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="hidden grid-cols-2 gap-3 md:grid">
         <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-gold text-sm font-semibold text-ink transition-colors hover:bg-gold-deep hover:text-paper">
           <WhatsAppIcon className="h-4 w-4" /> {whatsappDisplay}
         </a>
@@ -74,14 +74,14 @@ export function VehicleActions({ v, whatsapp, phone }: { v: StoreVehicle; whatsa
 export function SimilarCars({ list }: { list: StoreVehicle[] }) {
   if (!list.length) return null;
   return (
-    <div className="scrollbar-none -mx-4 flex gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+    <div className="divide-y divide-ink/10 sm:flex sm:flex-wrap sm:gap-4 sm:divide-y-0">
       {list.map((v) => (
-        <Link key={v.id} href={`/vehicles/${v.slug}`} className="group w-64 shrink-0 sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.67rem)]">
-          <span className="relative block aspect-[16/10] overflow-hidden rounded-[1.4rem] transition-shadow group-hover:shadow-[0_18px_40px_-28px_rgba(8,30,20,.35)]" style={{ backgroundColor: classOf(v)?.tint ?? "var(--color-paper-deep)" }}>
-            <VehicleImage v={v} angle="side" sizes="(max-width: 640px) 256px, 30vw" />
+        <Link key={v.id} href={`/vehicles/${v.slug}`} className="group flex items-center gap-4 py-3 active:bg-paper-deep sm:block sm:shrink-0 sm:py-0 sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.67rem)]">
+          <span className="relative block aspect-[16/10] w-32 shrink-0 overflow-hidden rounded-2xl transition-shadow sm:w-auto sm:rounded-[1.4rem] group-hover:shadow-[0_18px_40px_-28px_rgba(8,30,20,.35)]" style={{ backgroundColor: classOf(v)?.tint ?? "var(--color-paper-deep)" }}>
+            <VehicleImage v={v} angle="side" sizes="(max-width: 640px) 128px, 30vw" />
           </span>
-          <span className="mt-3 flex items-baseline justify-between gap-3 px-1">
-            <span className="truncate text-sm font-semibold">{clean(v.name)}</span>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:mt-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3 sm:px-1">
+            <span className="truncate text-base font-semibold sm:text-sm">{clean(v.name)}</span>
             <span className="shrink-0 text-sm tabular-nums text-ink/60">{v.starting_price ? `৳${v.starting_price.toLocaleString("en-US")}` : "On request"}</span>
           </span>
         </Link>

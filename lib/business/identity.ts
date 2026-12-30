@@ -6,6 +6,8 @@
 export type BusinessIdentity = {
   legalName: string;
   brandName: string;
+  /** The name in Bangla letters, as customers write it. */
+  banglaName: string;
   url: string;
   phone: string;
   phoneSecondary?: string;
@@ -37,6 +39,7 @@ export type BusinessIdentity = {
 export const businessIdentity: BusinessIdentity = {
   legalName: "Jinia Enterprise",
   brandName: "Jinia Enterprise",
+  banglaName: "জিনিয়া এন্টারপ্রাইজ",
   url: "https://jiniaenterprise.com",
   phone: "+880 1716 633445",
   phoneSecondary: "+880 1976 633445",
@@ -52,8 +55,9 @@ export const businessIdentity: BusinessIdentity = {
     country: "BD",
   },
   geo: {
-    latitude: 23.7937,
-    longitude: 90.4049,
+    // Unicorn Plaza on OpenStreetMap (way 369474410).
+    latitude: 23.79558,
+    longitude: 90.41569,
   },
   priceRange: "$$",
   paymentMethods: ["Visa", "Mastercard", "American Express", "bKash", "Cash"],
@@ -78,7 +82,7 @@ export const businessIdentity: BusinessIdentity = {
     "Bangladesh",
   ],
   description:
-    "Car and bus rental service in Dhaka offering chauffeur-driven daily, monthly, corporate, and airport transfer transport for businesses, embassies, and individuals.",
+    "Jinia Enterprise is a rent-a-car company in Gulshan, Dhaka. It rents cars, microbuses and buses with a driver, by the day or month, for airport transfers, companies, embassies, families and trips across Bangladesh.",
   foundingYear: 2014,
   logoPath: "/images/logo.png",
 };
@@ -102,4 +106,9 @@ export function getTelHref(phone = businessIdentity.phone): string {
 export function getWhatsAppHref(message?: string): string {
   const base = `https://wa.me/${businessIdentity.whatsapp}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}
+
+/** The office on Google Maps, by name and address. */
+export function getMapHref(): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${businessIdentity.brandName}, ${getFormattedAddress()}`)}`;
 }

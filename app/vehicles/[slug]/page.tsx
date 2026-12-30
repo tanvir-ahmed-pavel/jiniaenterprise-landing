@@ -4,7 +4,11 @@ import Link from "next/link";
 import { InquiryForm } from "@/components/forms/InquiryForm";
 import { RequestProvider } from "@/components/trip/RequestProvider";
 import { plainText, specRows } from "@/lib/vehicles/details";
-import { classOfName, hireTerms } from "@/lib/vehicles/fleet";
+import { CarBar } from "@/components/mobile/CarBar";
+import { FaqList, PillLinks } from "@/components/seo/ContentPageShell";
+import { getFAQSchema } from "@/lib/seo/schema";
+import { fleetTypes } from "@/content/fleet-types";
+import { classOfName, cleanName, hireTerms } from "@/lib/vehicles/fleet";
 import { PickThisCar, SimilarCars, VehicleActions, VehicleStage } from "@/components/trip/VehicleDetail";
 import { getFleetRows, toStoreVehicles, type FleetRow } from "@/lib/vehicles/store";
 import { sampleVehicles, siteConfig } from "@/lib/config";
@@ -65,13 +69,15 @@ export async function generateMetadata({
   const base =
     plainText(vehicle.description ?? "") ||
     `Rent a ${vehicle.name} with a professional driver in Dhaka from Jinia Enterprise.`;
-  const description = vehicle.starting_price
-    ? `${base} Day rate from ৳${vehicle.starting_price.toLocaleString("en-US")} with driver.`
-    : base;
+  // Search results cut long lines: the place goes first when there is no room, and a long description loses its tail.
+  const name = cleanName(vehicle.name);
+  const rate = vehicle.starting_price ? ` From ৳${vehicle.starting_price.toLocaleString("en-US")} a day with driver.` : "";
+  const room = 160 - rate.length;
+  const short = base.length <= room ? base : `${base.slice(0, room - 1).replace(/\s+\S*$/, "").replace(/[,.;:]$/, "")}.`;
 
   return createMetadata({
-    title: `${vehicle.name} Rental in Dhaka | With Driver`,
-    description,
+    title: name.length <= 24 ? `Rent a ${name} in Dhaka with Driver` : `${name} Rent in Dhaka`,
+    description: `${short}${rate}`,
     path: `/vehicles/${vehicle.slug}`,
     image: orderVehicleImages(vehicle.images, vehicle.image_url)[0] || undefined,
   });
@@ -118,6 +124,21 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
     ...(car.details.engine_cc ? [] : [{ k: "Cabin", v: ac ? "Air-conditioned" : "Standard" }]),
   ];
 
+  const types = fleetTypes.filter((t) => t.match.test(car.name));
+  const people = Math.max(1, vehicle.seats - 1);
+  const plain = cleanName(vehicle.name);
+  const faqs = [
+    {
+      question: `How much does it cost to rent a ${plain} in Dhaka?`,
+      answer: vehicle.starting_price
+        ? `The day rate starts from ৳${vehicle.starting_price.toLocaleString("en-US")} with a driver, inside Dhaka. Fuel, hours, overtime and trips out of the city are priced in your written quote.`
+        : "This car has no published day rate yet. Send your date and trip, and we reply with one written price.",
+    },
+    { question: `How many people can travel in a ${plain}?`, answer: `It has ${vehicle.seats} seats: ${people} for passengers and one for the driver. With large suitcases, plan for fewer people or ask us which car fits.` },
+    { question: "Does the car come with a driver?", answer: "Yes, always. We do not rent cars without a driver. The driver’s name and phone number reach you before pickup." },
+    { question: "Can I take it outside Dhaka?", answer: "Yes. Send the towns and the number of nights. The quote then includes the distance, tolls and the driver’s stay." },
+  ];
+
   const glance = specs.filter((s) => ["Seats", "Hire", "Transmission", "Fuel", "Engine", "Cabin"].includes(s.k));
   const steps: Array<[string, string]> = [
     ["Pick this car", "Plan a trip in it, or message the desk."],
@@ -128,7 +149,8 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
   return (
     <RequestProvider>
       <PickThisCar v={car} />
-      <div className="bg-white pb-24 pt-24 text-ink sm:pt-32">
+      <CarBar name={cleanName(vehicle.name)} price={vehicle.starting_price ?? null} />
+      <div className="bg-white pb-16 pt-3 text-ink sm:pb-24 sm:pt-32">
         <JsonLd
           data={[
             getVehicleSchema({
@@ -145,6 +167,7 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
               engineCc: car.details.engine_cc,
               colour: car.details.colour,
             }),
+            getFAQSchema(faqs),
             getBreadcrumbSchema([
               { name: "Home", path: "/" },
               { name: "Fleet", path: "/vehicles" },
@@ -162,15 +185,15 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
             <span aria-current="page" className="text-ink/70">{title}</span>
           </nav>
 
-          <header className="mt-6 sm:mt-8">
+          <header className="mt-3 sm:mt-8">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">{cls?.label ?? vehicle.category} · {vehicle.seats} seats</p>
-            <h1 className="type-display mt-3 font-heading text-[clamp(2.4rem,6vw,4.4rem)] leading-[1.02] [overflow-wrap:anywhere]">
+            <h1 className="type-display mt-3 font-heading text-[clamp(2rem,6vw,4.4rem)] leading-[1.02] [overflow-wrap:anywhere]">
               {title}
               {years && <> <span className="type-accent text-gold-deep">{years}</span></>}
             </h1>
           </header>
 
-          <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
+          <div className="mt-4 grid gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
             <div className="min-w-0 lg:col-span-7">
               <VehicleStage v={car} />
               <ul aria-label="At a glance" className="mt-4 flex flex-wrap gap-2">
@@ -184,8 +207,8 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
             </div>
 
             <aside className="min-w-0 lg:col-span-5">
-              <div className="rounded-[1.6rem] border border-ink/10 p-6 sm:p-7 lg:sticky lg:top-28">
-                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink/45">{vehicle.starting_price ? "Day rate from" : "Rate"}</p>
+              <div className="rounded-[1.6rem] border border-ink/10 p-5 sm:p-7 lg:sticky lg:top-28">
+                <p className="text-sm text-ink/60">{vehicle.starting_price ? "Day rate from" : "Rate"}</p>
                 <p className="mt-1 font-heading text-[clamp(2.4rem,6vw,3.4rem)] font-semibold leading-none tracking-[-0.05em] tabular-nums">
                   {vehicle.starting_price ? `৳${vehicle.starting_price.toLocaleString("en-US")}` : "Quote on request"}
                 </p>
@@ -198,7 +221,7 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
                   <a href="#booking" className="mt-3 block text-center text-sm font-semibold text-ink/60 underline decoration-gold decoration-2 underline-offset-[6px] hover:text-ink">Prefer to write it out? Use the form below</a>
                 </div>
 
-                <div className="mt-7 border-t border-ink/10 pt-6">
+                <div className="mt-7 hidden border-t border-ink/10 pt-6 md:block">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/45">How it works</p>
                   <ol className="mt-4 space-y-4">
                     {steps.map(([t, d], i) => (
@@ -216,7 +239,7 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
             </aside>
           </div>
 
-          <div className="mt-16 grid gap-12 border-t border-ink/10 pt-12 lg:grid-cols-12 lg:gap-12">
+          <div className="mt-10 grid gap-10 border-t border-ink/10 pt-8 sm:mt-16 sm:pt-12 lg:grid-cols-12 lg:gap-12">
             <div className="min-w-0 lg:col-span-7">
               <h2 className="type-display font-heading text-[clamp(2rem,5vw,3.2rem)]">About <span className="type-accent text-gold-deep">this car.</span></h2>
               <p className="mt-5 max-w-2xl whitespace-pre-line text-base leading-relaxed text-ink/65">{description}</p>
@@ -251,7 +274,7 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
             </div>
           </div>
 
-          <div id="booking" className="mt-16 grid scroll-mt-28 gap-10 border-t border-ink/10 pt-12 lg:grid-cols-12 lg:gap-12">
+          <div id="booking" className="mt-10 grid scroll-mt-28 gap-5 border-t border-ink/10 pt-8 sm:mt-16 sm:gap-10 sm:pt-12 lg:grid-cols-12 lg:gap-12">
             <div className="min-w-0 lg:col-span-5">
               <h2 className="type-heading font-heading text-2xl">Rather write it out?</h2>
               <p className="mt-2 text-sm text-ink/55">Send the details and the desk replies with a quote. Nothing is charged here.</p>
@@ -264,8 +287,13 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
             </div>
           </div>
 
+          <div className="mt-12 grid gap-10 border-t border-ink/10 pt-10 sm:mt-16">
+            <div className="max-w-4xl"><FaqList faqs={faqs} title="Before you book." /></div>
+            <PillLinks title="See also" links={[...types.map((t) => ({ href: `/fleet/${t.slug}`, label: `${t.label}: all cars and rates` })), { href: "/pricing", label: "Full price list" }, { href: "/routes", label: "Trips outside Dhaka" }, { href: "/how-to-book", label: "How booking works" }]} />
+          </div>
+
           {similar.length > 0 && (
-            <section className="mt-20 border-t border-ink/10 pt-12">
+            <section className="mt-10 border-t border-ink/10 pt-8 sm:mt-20 sm:pt-12">
               <div className="mb-6 flex items-end justify-between gap-4">
                 <h2 className="type-display font-heading text-[clamp(2rem,5vw,3.2rem)]">Also in <span className="type-accent text-gold-deep">{cls?.label ?? "the fleet"}.</span></h2>
                 <Link href="/vehicles" className="shrink-0 text-sm font-semibold underline decoration-gold decoration-2 underline-offset-[6px]">All cars</Link>

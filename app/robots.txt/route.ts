@@ -19,6 +19,11 @@ const AGENTS = [
   "GPTBot",
   "ChatGPT-User",
   "Google-Extended",
+  "Claude-SearchBot",
+  "Claude-User",
+  "ClaudeBot",
+  "PerplexityBot",
+  "Perplexity-User",
 ];
 
 function buildRobots(): string {
@@ -31,9 +36,11 @@ function buildRobots(): string {
       `User-agent: ${agent}`,
       "Allow: /",
       "Disallow: /admin/",
-      // Fleet data and the MCP endpoint are public for agents; the rest of /api stays closed.
+      // Fleet data, the MCP endpoint and the two request endpoints are public for assistants; the rest of /api stays closed.
       "Allow: /api/vehicles",
       "Allow: /api/mcp",
+      "Allow: /api/bookings",
+      "Allow: /api/inquiries",
       "Disallow: /api/",
       CONTENT_SIGNAL,
     ].join("\n"),

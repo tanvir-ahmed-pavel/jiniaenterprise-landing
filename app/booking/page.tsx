@@ -1,4 +1,6 @@
 import { BookingForm } from "@/components/forms/BookingForm";
+import { getWhatsAppHref } from "@/lib/business/identity";
+import { whatsAppMessageFor } from "@/lib/business/wa-context";
 import { siteConfig } from "@/lib/config";
 import { getVehicles } from "@/lib/data/vehicles";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -13,7 +15,7 @@ export const revalidate = 60;
 export const metadata = createMetadata({
   title: "Book Car Rental in Dhaka",
   description:
-    "Request a chauffeur-driven car rental in Dhaka. Choose vehicle class, dates, and pickup details — or call and WhatsApp the desk.",
+    "Request a chauffeur-driven car rental in Dhaka. Choose vehicle class, dates, and pickup details, or call and WhatsApp the desk.",
   path: "/booking",
 });
 
@@ -28,12 +30,25 @@ const promises = [
 export default async function BookingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vehicle?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
   const vehicles = [...(await getVehicles())].sort((a, b) => a.name.localeCompare(b.name));
 
-  const requestedVehicle = Array.isArray(params.vehicle) ? params.vehicle[0] : params.vehicle;
+  // A link can bring the trip along (/booking?date=…&from=…&to=…&people=4), for example from an AI assistant.
+  const one = (k: string) => { const v = params[k]; return (Array.isArray(v) ? v[0] : v)?.slice(0, 200) || undefined; };
+  const date = (k: string) => { const v = one(k); return v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined; };
+  const people = Number(one("people"));
+  const initial = {
+    pickup_date: date("date"),
+    return_date: date("return"),
+    pickup_location: one("from"),
+    destination: one("to"),
+    rental_type: one("type"),
+    message: people > 0 && people < 1000 ? `${Math.round(people)} people` : undefined,
+  };
+
+  const requestedVehicle = one("vehicle");
   const preselectedVehicle = requestedVehicle
     ? (vehicles as Array<{ id: string; slug: string }> | null)?.find(
         (vehicle) => vehicle.id === requestedVehicle || vehicle.slug === requestedVehicle,
@@ -49,10 +64,18 @@ export default async function BookingPage({
         breadcrumbs={[{ label: "Booking" }]}
       />
 
-      <section className="container py-12 sm:py-20">
+      <section className="container pb-16 pt-4 sm:py-20">
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="min-w-0 lg:col-span-7">
-            <BookingForm vehicles={vehicles || []} preselectedVehicle={preselectedVehicle} />
+            <a
+              href={getWhatsAppHref(whatsAppMessageFor("/booking"))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mb-7 flex h-14 items-center justify-center gap-2.5 rounded-full bg-[#0f7a41] px-5 text-base font-semibold text-white active:bg-[#0c6636] md:hidden"
+            >
+              <WhatsAppIcon mono className="h-5 w-5" /> Quicker on WhatsApp
+            </a>
+            <BookingForm vehicles={vehicles || []} preselectedVehicle={preselectedVehicle} initial={initial} />
           </div>
 
           <aside className="min-w-0 space-y-10 lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
@@ -66,7 +89,7 @@ export default async function BookingPage({
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <a
-                  href={`https://wa.me/${siteConfig.whatsapp}`}
+                  href={getWhatsAppHref(whatsAppMessageFor("/booking"))}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`WhatsApp ${whatsappDisplay} (opens WhatsApp)`}

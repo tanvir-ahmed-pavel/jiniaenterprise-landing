@@ -2,7 +2,8 @@ export type EmailSourceType =
   | "contact_page" 
   | "hero_widget" 
   | "vehicle_page" 
-  | "booking_direct";
+  | "booking_direct"
+  | "mcp_agent";
 
 export interface EmailPayload {
   source: EmailSourceType;
@@ -50,6 +51,7 @@ function getSourceTitle(source: EmailSourceType) {
     case "contact_page": return "Direct Contact Message";
     case "vehicle_page": return "Vehicle-Specific Quote";
     case "booking_direct": return "Formal Booking Request";
+    case "mcp_agent": return "Request from an AI assistant";
     default: return "New Inquiry";
   }
 }

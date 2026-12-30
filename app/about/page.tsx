@@ -5,7 +5,10 @@ import { createMetadata } from "@/lib/seo/metadata";
 import { companyHistory, teamMembers } from "@/lib/config";
 import { getClients } from "@/lib/data/clients";
 import { getGuideCars } from "@/lib/vehicles/price-guide";
-import { getWhatsAppHref } from "@/lib/business/identity";
+import { businessIdentity as b, getFormattedAddress, getMapHref, getWhatsAppHref } from "@/lib/business/identity";
+import { getAboutPageSchema } from "@/lib/seo/schema";
+import { Facts } from "@/components/seo/Facts";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { CountUp } from "@/components/trip/CountUp";
 import { QuickContact } from "@/components/contact/QuickContact";
 import { WhatsAppIcon } from "@/components/brand/WhatsApp";
@@ -63,12 +66,13 @@ export default async function AboutPage() {
 
   return (
     <div className="overflow-x-clip bg-white text-ink">
+      <JsonLd data={getAboutPageSchema(b.description, director)} />
       {/* What we do for you, and a way to start, before any history. */}
-      <section className="-mt-16 pt-24 md:pt-32">
+      <section className="-mt-16 pt-20 md:pt-32">
         <div className="container grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
           <div className="min-w-0 lg:col-span-6">
             <p className="text-sm font-semibold text-gold-deep">Jinia Enterprise, Gulshan. Since 2014</p>
-            <h1 className="type-display mt-4 font-heading text-[clamp(2.8rem,7vw,5.6rem)]">
+            <h1 className="type-display mt-4 font-heading text-[clamp(2.3rem,7vw,5.6rem)]">
               Your car in Dhaka, <span className="type-accent text-gold-deep">handled.</span>
             </h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-ink/70 sm:text-lg">
@@ -206,10 +210,30 @@ export default async function AboutPage() {
       </section>
 
       {/* End on the easiest possible way to write to us. */}
+      <section className="pb-14 sm:pb-24">
+        <div className="container max-w-4xl">
+          <Facts
+            title="The company in facts"
+            items={[
+              { k: "Name", v: <>{b.brandName} (<span lang="bn">{b.banglaName}</span>)</> },
+              { k: "Business", v: "Cars, microbuses and buses with a driver, by the day or month" },
+              { k: "Since", v: String(b.foundingYear) },
+              { k: "Founder", v: `${director.name}, ${director.role}` },
+              { k: "Office", v: <a href={getMapHref()} target="_blank" rel="noopener noreferrer" className="underline decoration-gold decoration-2 underline-offset-4">{getFormattedAddress()}</a> },
+              { k: "Open", v: "Every day, 9am to 10pm" },
+              { k: "Phone and WhatsApp", v: b.phone },
+              { k: "Email", v: b.email },
+              { k: "Works in", v: "Dhaka and every district of Bangladesh" },
+              { k: "Payment", v: b.paymentMethods.join(", ") },
+            ]}
+          />
+        </div>
+      </section>
+
       <section className="pb-16 sm:pb-24">
         <div className="container grid gap-6 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-5 lg:pt-6">
-            <h2 className="type-display font-heading text-[clamp(2.4rem,5vw,4.2rem)]">
+            <h2 className="type-display font-heading text-[clamp(2rem,5vw,4.2rem)]">
               Tell us the trip. <span className="type-accent text-gold-deep">We do the rest.</span>
             </h2>
             <p className="mt-4 max-w-md text-base leading-relaxed text-ink/70 sm:text-lg">Tap what you need. See the cars and their prices, then send it.</p>

@@ -1585,6 +1585,15 @@
   inset: -10px -8px;
 }
 
+.jinia-site { --tabbar: 0px; }
+@media (max-width: 767.98px) {
+  /* The phone's bottom bar, plus the home indicator on phones that have one. */
+  .jinia-site { --tabbar: calc(4rem + env(safe-area-inset-bottom)); }
+  /* While someone types, the keyboard needs the room: the bar slides away. */
+  .jx-tabbar { transition: transform 220ms ease; }
+  body:has(:is(input:not([type="radio"], [type="checkbox"], [type="date"]), textarea):focus) .jx-tabbar { transform: translateY(120%); }
+}
+
 /* Taps should respond at once, not after the browser's double-tap delay. */
 a,
 button,
@@ -1622,3 +1631,6 @@ summary,
     height: auto !important;
   }
 }
+
+/* Bangla letters join along the top line, so headings must not be squeezed the way the Latin ones are. */
+.jinia-site [lang="bn"] :is(h1, h2, h3, summary, th, td, a, span) { letter-spacing: 0; }

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { RequestWizard } from "@/components/wizard/RequestWizard";
+import { TabBar } from "@/components/mobile/TabBar";
 import { siteConfig } from "@/lib/config";
 
 export function SiteShell({
@@ -26,8 +27,9 @@ export function SiteShell({
     <div id="top" className="jinia-site min-h-screen bg-white">
       {background}
       {navbar}
-      <div className="flex-1 relative z-0 pt-16">{children}</div>
+      <main className="relative z-0 flex-1 pt-16">{children}</main>
       {footer}
+      <TabBar />
       <RequestWizard whatsapp={siteConfig.whatsapp} phone={siteConfig.phone} />
     </div>
   );

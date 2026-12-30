@@ -16,61 +16,6 @@ export type ServiceDetailPage = {
 
 export const serviceDetails: ServiceDetailPage[] = [
   {
-    slug: "airport-transfer",
-    title: "Dhaka Airport Transfer (DAC) with Driver",
-    description:
-      "Hazrat Shahjalal International Airport (DAC) pickup and drop with chauffeur, flight-aware timing, and name signboard when arranged. Book with Jinia Enterprise.",
-    answer:
-      "Jinia Enterprise provides chauffeur-driven airport transfers to and from Hazrat Shahjalal International Airport. Share your flight number, passenger count, and drop-off area in Dhaka so the driver can plan meet & greet and a realistic route.",
-    whoFor:
-      "Arriving or departing passengers who want a pre-booked car instead of arranging transport after a long flight—families, corporate visitors, embassy guests, and residents heading to Gulshan, Banani, Uttara, Dhanmondi, and other served areas.",
-    whatsIncluded: [
-      "Chauffeur-driven vehicle suited to your headcount (subject to availability)",
-      "Flight-aware scheduling when you share the flight number in advance",
-      "Name signboard meet & greet when requested for arrivals",
-      "Drop to your stated Dhaka address or hotel",
-      "Coordination by phone / WhatsApp on the travel day",
-    ],
-    howItWorks: [
-      "Send flight details, arrival/departure time, and destination or pickup address.",
-      "Confirm vehicle class and luggage needs; receive a quote for that transfer.",
-      "Driver tracks timing where flight info is provided and positions accordingly.",
-      "On arrival, meet at the agreed point with name board when arranged.",
-      "Proceed to your drop-off; keep the desk informed of major delays.",
-    ],
-    vehicleNotes:
-      "Sedans suit light luggage for 1–3 passengers; Noah, H1, or Hiace options help when several suitcases or a family travel together. Luxury MPVs such as Alphard may be requested for VIP arrivals when available.",
-    planningTips: [
-      "Build buffer for immigration and baggage claim on international arrivals.",
-      "Share a local contact number that works on WhatsApp after landing.",
-      "List child seats or accessibility needs early—do not assume they are stocked on every car.",
-      "For dawn or late-night flights, confirm the booking the day before.",
-    ],
-    faqs: [
-      {
-        question: "Do you track flights for DAC pickup?",
-        answer:
-          "When you provide the flight number in advance, scheduling accounts for typical arrival patterns. Always keep a reachable phone in case of diversion or long delay.",
-      },
-      {
-        question: "Where does the driver meet arriving passengers?",
-        answer:
-          "Meet points follow airport access rules and your booking notes—commonly arrivals hall meet & greet with a name signboard when arranged. Exact instructions are confirmed before the flight.",
-      },
-      {
-        question: "Can I book an airport transfer from Gulshan or Uttara?",
-        answer:
-          "Yes. Departures and arrivals are routinely arranged for Gulshan, Banani, Uttara, Baridhara, Bashundhara, Dhanmondi, and other served Dhaka areas.",
-      },
-    ],
-    relatedPaths: [
-      "/airport-car-rental",
-      "/car-rental-dhaka",
-      "/booking",
-      "/vehicles",
-    ],
-  },
-  {
     slug: "wedding-car-rental",
     title: "Wedding Car Rental in Dhaka with Driver",
     description:
@@ -125,61 +70,6 @@ export const serviceDetails: ServiceDetailPage[] = [
     ],
   },
   {
-    slug: "corporate-transport",
-    title: "Corporate Transport & Staff Car Rental in Dhaka",
-    description:
-      "Corporate chauffeur services in Dhaka for meetings, visitor hosts, monthly commute cars, and embassy-style schedules. Serving companies since 2014.",
-    answer:
-      "Jinia Enterprise supports corporate and institutional transport with chauffeur-driven daily hire, visitor airport runs, and monthly vehicles when arranged. Billing and routing are scoped to your sites—Gulshan offices, factories outside the core, or multi-stop executive days.",
-    whoFor:
-      "Companies, NGOs, embassies, and project teams that need dependable drivers, predictable scheduling, and a single desk to call when itineraries change.",
-    whatsIncluded: [
-      "Professional chauffeurs for booked duty hours",
-      "Vehicle classes from sedans to microbuses and coaches as available",
-      "Airport meets for arriving executives when requested",
-      "Monthly or long-term patterns with backup discussion where arranged",
-      "Phone and WhatsApp coordination during service hours and travel days",
-    ],
-    howItWorks: [
-      "Share company name, booker contact, cost-center needs, and typical routes.",
-      "Choose on-demand daily hire vs monthly dedicated vehicle patterns.",
-      "Approve quote terms: hours, overtime, fuel, night work, and invoice process.",
-      "Send trip requests with passenger names and pickup pins.",
-      "Review service after the first weeks and adjust vehicle class if needed.",
-    ],
-    vehicleNotes:
-      "Allion/Premio-class sedans are common for executive city days; H1 and Hiace suit staff groups; Alphard and SUV classes are requested for senior visitors when available. Exact units depend on the calendar.",
-    planningTips: [
-      "Send weekly rosters for recurring pickups to reduce same-day scramble.",
-      "Factory routes outside Dhaka should be flagged as outstation/out-of-zone.",
-      "Security gate lists at offices should include vehicle and driver details when required.",
-      "Keep a single approving manager for overtime to avoid disputes later.",
-    ],
-    faqs: [
-      {
-        question: "Can we get monthly invoices for corporate car rental?",
-        answer:
-          "Corporate billing arrangements are commonly discussed for ongoing accounts. Share your invoice requirements when opening the account so quotes and paperwork match.",
-      },
-      {
-        question: "Do you serve embassy and NGO schedules?",
-        answer:
-          "Yes. Mission and NGO transport is a regular use case, including Baridhara and Gulshan pickups. Access rules at compounds must be shared in advance.",
-      },
-      {
-        question: "Is a backup vehicle available if one breaks down?",
-        answer:
-          "Backup support can be arranged for corporate programs where agreed in advance. It is not automatic on every ad-hoc city booking—confirm when you negotiate the package.",
-      },
-    ],
-    relatedPaths: [
-      "/corporate-car-rental",
-      "/monthly-car-rental",
-      "/clients",
-      "/booking",
-    ],
-  },
-  {
     slug: "event-transport",
     title: "Event Transport & Group Shuttle Rental in Dhaka",
     description:
@@ -196,13 +86,13 @@ export const serviceDetails: ServiceDetailPage[] = [
     ],
     howItWorks: [
       "Send event date, venues, estimated headcount per wave, and hotel list if any.",
-      "Select vehicle sizes (e.g. 14-seat Hiace vs larger coach) and number of units.",
+      "Select vehicle sizes (for example a 12-seat Hiace or a 29-seat bus) and number of units.",
       "Confirm duty start/end, waiting rules, and overtime in the quote.",
       "Appoint an on-site transport lead to release buses at each wave.",
       "Reconfirm final numbers the day before when possible.",
     ],
     vehicleNotes:
-      "Toyota Hiace-class vehicles suit smaller groups; 42-seater AC coaches serve larger movements when booked. Mixing vehicle sizes is common when hotels are spread across Gulshan, Banani, and downtown.",
+      "Toyota Hiace-class vehicles suit smaller groups; the 29-seat AC bus takes larger ones, and bigger coaches can be arranged on request. Mixing vehicle sizes is common when hotels are spread across Gulshan, Banani, and downtown.",
     planningTips: [
       "Venue security often requires vehicle registration lists—collect them early.",
       "Rain plans matter: covered loading points reduce delay.",
@@ -218,7 +108,7 @@ export const serviceDetails: ServiceDetailPage[] = [
       {
         question: "How many guests fit in a Hiace?",
         answer:
-          "Hiace configurations vary; plan using the seated capacity of the assigned vehicle (commonly up to the mid-teens) and leave margin for luggage. Confirm the exact unit on your booking.",
+          "Hiace configurations vary; plan using the seated capacity of the assigned vehicle (our Hiace takes up to 11 passengers) and leave margin for luggage. Confirm the exact unit on your booking.",
       },
       {
         question: "Do you provide on-board hosts or only drivers?",
