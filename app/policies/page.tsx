@@ -30,7 +30,7 @@ export default function PoliciesIndexPage() {
             <h2 className="type-heading font-heading text-xl text-ink sm:text-2xl">
               {policy.title.split(" — ")[0]}
             </h2>
-            <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink/60">{policy.answer}</p>
+            <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink/65">{policy.answer}</p>
             <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-ink">
               Read policy <ArrowRight className="h-4 w-4 text-gold-deep transition-transform group-hover:translate-x-0.5" />
             </span>

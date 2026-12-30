@@ -12,7 +12,9 @@
   --color-paper: oklch(0.993 0.004 88);
   --color-paper-deep: oklch(0.968 0.011 88);
   --color-gold: oklch(0.76 0.105 80);
-  --color-gold-deep: oklch(0.62 0.11 72);
+  --color-gold-deep: oklch(0.6 0.11 72);
+  /* For small words: dark enough to read on every tile. */
+  --color-gold-text: #855a1f;
   --color-ink: oklch(0.21 0.035 162);
 
   /* Product-tile tints: each vehicle class gets its own soft ground, the way

@@ -107,7 +107,7 @@ export default async function ContactPage() {
               rel="noopener noreferrer"
               className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-ink/20 transition-colors hover:bg-white"
             >
-              <MapPin className="h-4 w-4 text-gold-deep" /> Get directions <ArrowUpRight className="h-3.5 w-3.5 text-ink/50" />
+              <MapPin className="h-4 w-4 text-gold-deep" /> Get directions <ArrowUpRight className="h-3.5 w-3.5 text-ink/65" />
             </a>
             <div className="mt-6 aspect-[4/3] overflow-hidden rounded-[1.6rem] bg-paper-deep sm:aspect-video">
               <iframe

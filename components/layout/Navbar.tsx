@@ -100,10 +100,10 @@ const openWizard = () => window.dispatchEvent(new Event("jinia:open-wizard"));
 function Logo({ onClick }: { onClick?: () => void }) {
   return (
     <Link href="/" onClick={onClick} className="group flex min-h-11 shrink-0 items-center gap-2.5" aria-label="Jinia Enterprise, home">
-      <Image src="/images/logo.png" alt="" width={300} height={242} priority className="h-10 w-auto transition-transform duration-500 group-hover:-rotate-3 sm:h-11" />
+      <Image src="/images/logo.png" alt="" width={300} height={242} priority sizes="64px" className="h-10 w-auto transition-transform duration-500 group-hover:-rotate-3 sm:h-11" />
       <span className="flex flex-col leading-none">
         <span className="font-heading text-[1.15rem] font-semibold tracking-[-0.03em] text-ink">Jinia</span>
-        <span className="mt-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-gold-deep">Enterprise</span>
+        <span className="mt-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-gold-text">Enterprise</span>
       </span>
     </Link>
   );
@@ -241,7 +241,7 @@ export function Navbar() {
                       <Link href={it.href} onClick={() => setMenu(null)} className="group flex items-start justify-between gap-4 rounded-2xl p-4 transition-colors hover:bg-paper-deep">
                         <span>
                           <span className="block font-semibold">{it.label}</span>
-                          <span className="mt-0.5 block text-sm text-ink/55">{it.description}</span>
+                          <span className="mt-0.5 block text-sm text-ink/65">{it.description}</span>
                         </span>
                         <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-ink/30 transition-colors group-hover:text-ink" />
                       </Link>
@@ -252,7 +252,7 @@ export function Navbar() {
                   <Link href={active.feature.href} onClick={() => setMenu(null)} className="group col-span-5 flex flex-col justify-between overflow-hidden rounded-[1.6rem] p-6" style={{ backgroundColor: active.feature.tint }}>
                     <span>
                       <span className="block font-heading text-2xl font-semibold tracking-[-0.03em]">{active.feature.title}</span>
-                      <span className="mt-1 block text-sm text-ink/60">{active.feature.body}</span>
+                      <span className="mt-1 block text-sm text-ink/65">{active.feature.body}</span>
                     </span>
                     <span className="relative mt-4 block aspect-[16/8]">
                       <Image src={active.feature.image} alt="" fill sizes="420px" className="object-contain transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-2 group-hover:scale-105" />
@@ -293,7 +293,7 @@ export function Navbar() {
           </ul>
           {MORE.map((group) => (
             <div key={group.title} className="mt-6">
-              <p className="px-1 text-sm text-ink/60">{group.title}</p>
+              <p className="px-1 text-sm text-ink/65">{group.title}</p>
               <ul className="mt-1 divide-y divide-ink/10 rounded-2xl bg-white px-4 ring-1 ring-ink/8">
                 {group.links.map((l) => (
                   <li key={l.href}>

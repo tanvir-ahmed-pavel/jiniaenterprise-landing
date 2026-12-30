@@ -31,7 +31,7 @@ export function RateTable({ rows, caption, words = ENGLISH }: { rows: RateRow[];
       <table className="w-full text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="text-left text-xs text-ink/60">
+          <tr className="text-left text-xs text-ink/65">
             <th scope="col" className="px-4 py-4 font-semibold sm:px-6">{words.car}</th>
             <th scope="col" className="px-2 py-4 font-semibold sm:px-6">{words.people}</th>
             <th scope="col" className="px-4 py-4 text-right font-semibold sm:px-6">{words.rate}</th>
@@ -50,7 +50,7 @@ export function RateTable({ rows, caption, words = ENGLISH }: { rows: RateRow[];
               </th>
               <td className="whitespace-nowrap px-2 py-1 text-ink/70 sm:px-6">{words.count(row.passengers)}</td>
               <td className="whitespace-nowrap px-4 py-1 text-right font-heading text-base font-semibold tabular-nums tracking-[-0.02em] text-ink sm:px-6">
-                {row.price ? words.price(row.price) : <span className="text-sm font-medium text-ink/60">{words.ask}</span>}
+                {row.price ? words.price(row.price) : <span className="text-sm font-medium text-ink/65">{words.ask}</span>}
               </td>
             </tr>
           ))}

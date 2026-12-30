@@ -72,10 +72,10 @@ export function ClientVoices({ items: quotes = [], clients = [], sample = false 
         <figure key={i} className="jx-roll flex min-w-0 flex-col justify-center lg:col-span-8">
           {named ? (
             <>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">{t.sub}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">{t.sub}</p>
               <p className={`mt-4 font-heading text-[clamp(2.2rem,5.4vw,4.4rem)] font-semibold leading-[1.02] tracking-[-0.045em] ${t.embassy ? "type-accent font-normal" : ""}`}>{t.head}</p>
               <p className="mt-6 max-w-md text-base leading-relaxed text-ink/70 sm:text-lg">{t.work}</p>
-              <figcaption className="mt-8 flex items-center gap-3 text-sm text-ink/55">
+              <figcaption className="mt-8 flex items-center gap-3 text-sm text-ink/65">
                 <span aria-hidden className="h-px w-10 bg-gold-deep" />
                 A Jinia Enterprise client in Dhaka
               </figcaption>
@@ -87,7 +87,7 @@ export function ClientVoices({ items: quotes = [], clients = [], sample = false 
               <figcaption className="mt-8 flex items-center gap-3 text-sm">
                 <span aria-hidden className="h-px w-10 bg-gold-deep" />
                 <span className="text-ink/75">{t.sub}</span>
-                {sample && <span className="rounded-full bg-ink/10 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-ink/60">Draft · not live</span>}
+                {sample && <span className="rounded-full bg-ink/10 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-ink/65">Draft · not live</span>}
               </figcaption>
             </>
           )}
@@ -101,7 +101,7 @@ export function ClientVoices({ items: quotes = [], clients = [], sample = false 
                   type="button"
                   onClick={() => { setI(n); pauseBriefly(); }}
                   aria-current={n === i}
-                  className={`w-full truncate rounded-xl px-3 py-3 text-left text-sm transition-colors ${n === i ? "bg-white font-semibold text-ink" : "text-ink/55 hover:text-ink"}`}
+                  className={`w-full truncate rounded-xl px-3 py-3 text-left text-sm transition-colors ${n === i ? "bg-white font-semibold text-ink" : "text-ink/65 hover:text-ink"}`}
                 >
                   {x.label}
                 </button>

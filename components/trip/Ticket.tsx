@@ -33,14 +33,14 @@ export function Ticket({ kind, fromCode, fromLabel, toCode, toLabel, fields, rat
   return (
     <div className="jx-ticket relative flex overflow-hidden rounded-[1.25rem] bg-paper text-ink shadow-[0_30px_60px_-30px_rgba(8,30,20,.35)] ring-1 ring-ink/10">
       <div className="min-w-0 flex-1 p-4 sm:p-6">
-        <div className="flex items-center justify-between text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-ink/45">
+        <div className="flex items-center justify-between text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-ink/65">
           <span>Jinia · Trip request</span>
           <span className="hidden text-gold-deep sm:inline">{kind}</span>
         </div>
         <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-end gap-3">
           <div className="min-w-0">
             <p className="font-heading text-[2.1rem] font-semibold leading-none tracking-[-0.04em] sm:text-[3.2rem]">{fromCode}</p>
-            <p className="mt-1 truncate text-xs text-ink/55">{fromLabel}</p>
+            <p className="mt-1 truncate text-xs text-ink/65">{fromLabel}</p>
           </div>
           <div className="mb-6 flex items-center gap-1 text-gold-deep" aria-hidden>
             <span className="h-px w-3 bg-current sm:w-10" />
@@ -49,21 +49,21 @@ export function Ticket({ kind, fromCode, fromLabel, toCode, toLabel, fields, rat
           </div>
           <div className="min-w-0 text-right">
             <p className="font-heading text-[2.1rem] font-semibold leading-none tracking-[-0.04em] sm:text-[3.2rem]">{toCode}</p>
-            <p className="mt-1 truncate text-xs text-ink/55">{toLabel}</p>
+            <p className="mt-1 truncate text-xs text-ink/65">{toLabel}</p>
           </div>
         </div>
         <dl className="mt-5 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-dashed border-ink/20 pt-4 text-sm sm:grid-cols-4">
           {fields.map((f) => (
-            <div key={f.label} className="min-w-0"><dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/45">{f.label}</dt><dd className="mt-1 truncate font-semibold tabular-nums">{f.value}</dd></div>
+            <div key={f.label} className="min-w-0"><dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/65">{f.label}</dt><dd className="mt-1 truncate font-semibold tabular-nums">{f.value}</dd></div>
           ))}
         </dl>
       </div>
       {/* Stub */}
       <div className="relative flex w-24 shrink-0 flex-col justify-between border-l-2 border-dashed border-ink/15 bg-paper-deep p-3 sm:w-36 sm:p-4">
         <div>
-          <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/45">Day rate</p>
+          <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/65">Day rate</p>
           <p className="mt-1 font-heading text-lg font-semibold leading-tight tabular-nums sm:text-2xl">{rate ? <>৳{rate.toLocaleString("en-US")}</> : "On request"}</p>
-          {rate ? <p className="text-[0.7rem] text-ink/50">{rateNote ?? "from, driver incl."}</p> : null}
+          {rate ? <p className="text-[0.7rem] text-ink/65">{rateNote ?? "from, driver incl."}</p> : null}
         </div>
         <svg viewBox={`0 0 ${total} 40`} className="mt-3 h-9 w-full text-ink" aria-hidden preserveAspectRatio="none">
           {widths.map((w, i) => (

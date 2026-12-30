@@ -76,7 +76,7 @@ export function WhatsAppPill({ message, className = "" }: { message?: string; cl
     >
       <WhatsAppIcon className="h-[1.1rem] w-[1.1rem] text-[#128C4B]" />
       <span className="tabular-nums">{whatsappDisplay}</span>
-      <ArrowUpRight className="h-3.5 w-3.5 text-ink/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      <ArrowUpRight className="h-3.5 w-3.5 text-ink/65 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
     </a>
   );
 }
@@ -139,9 +139,9 @@ export function AnswerCard({
   return (
     <section aria-label="The short answer" className="rounded-[1.6rem] bg-paper-deep p-5 sm:p-10">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">The short answer</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">The short answer</p>
         {updatedAt && (
-          <p className="text-xs font-medium text-ink/45">Updated {formatUpdated(updatedAt)}</p>
+          <p className="text-xs font-medium text-ink/65">Updated {formatUpdated(updatedAt)}</p>
         )}
       </div>
       <p className="mt-3 max-w-[60ch] text-[1.0625rem] leading-relaxed text-ink/85 sm:mt-4 sm:text-xl">{answer}</p>
@@ -228,7 +228,7 @@ export function PillLinks({ links, title = "Related pages" }: { links: LinkItem[
   if (!links.length) return null;
   return (
     <section>
-      <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">{title}</h2>
+      <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">{title}</h2>
       <ul className="mt-4 flex flex-wrap gap-2">
         {links.map((link) => (
           <li key={link.href}>
@@ -261,7 +261,7 @@ export function ClosingCta({
     <section className="rounded-[1.6rem] bg-tile-sand p-5 text-ink sm:rounded-[2rem] sm:p-12">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">The desk is open 9am–10pm, every day</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">The desk is open 9am–10pm, every day</p>
           <AccentHeading text={title} className="mt-3 text-[clamp(2rem,7vw,4.4rem)] sm:mt-4" />
           <p className="mt-4 max-w-md text-base leading-relaxed text-ink/65">{lede}</p>
         </div>
@@ -273,24 +273,24 @@ export function ClosingCta({
 
       <address className="mt-10 hidden sm:grid gap-6 border-t border-ink/10 pt-8 not-italic sm:grid-cols-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">Call</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/65">Call</p>
           <a href={getTelHref()} className="mt-2 inline-flex min-h-11 items-center text-base font-semibold hover:text-gold-deep">
             {phone}
           </a>
           {phoneSecondary && (
-            <a href={getTelHref(phoneSecondary)} className="block py-3 -my-3 text-sm text-ink/60 hover:text-gold-deep">
+            <a href={getTelHref(phoneSecondary)} className="block py-3 -my-3 text-sm text-ink/65 hover:text-gold-deep">
               {phoneSecondary}
             </a>
           )}
         </div>
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">Email</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/65">Email</p>
           <a href={`mailto:${email}`} className="mt-2 inline-flex min-h-11 items-center break-all text-sm font-semibold hover:text-gold-deep">
             {email}
           </a>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">Office</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/65">Office</p>
           <p className="mt-2 text-sm leading-relaxed text-ink/70">
             {brandName}
             <br />

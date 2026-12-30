@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Loader2, CheckCircle, X, MapPin, Calendar as CalendarIcon, Car, Zap, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import posthog from "posthog-js";
+import { posthog } from "@/lib/analytics/posthog";
 
 export function HeroBookingWidget() {
   const [rentalType, setRentalType] = useState("daily");

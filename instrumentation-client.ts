@@ -1,11 +1,11 @@
-import posthog from "posthog-js";
-import { posthogConfig, whenPerson } from "@/lib/analytics/posthog-client";
+import { loadPosthog } from "@/lib/analytics/posthog";
+import { whenPerson } from "@/lib/analytics/posthog-client";
 
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 const host = process.env.NEXT_PUBLIC_POSTHOG_HOST;
 
 if (token && host) {
-  whenPerson(() => posthog.init(token, posthogConfig(host)));
+  whenPerson(() => void loadPosthog());
 } else if (process.env.NODE_ENV === "development") {
   const missingVariable = token
     ? "NEXT_PUBLIC_POSTHOG_HOST"

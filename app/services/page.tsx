@@ -69,7 +69,7 @@ const advantages = [
   { title: "Drivers we vetted", text: "BRTA-licensed, police-verified, and briefed on the route before they arrive." },
 ];
 
-const eyebrow = "text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep";
+const eyebrow = "text-xs font-semibold uppercase tracking-[0.16em] text-gold-text";
 
 function RequestButton({ label }: { label: string }) {
   return (
@@ -96,14 +96,14 @@ export default function ServicesPage() {
       {/* The catalogue: scene cards, then the two type-only services. */}
       <section className="bg-white pb-10 pt-2 sm:py-28">
         <div className="container">
-          <div className="hidden sm:flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-sm:sr-only sm:flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className={eyebrow}>The catalogue</p>
               <h2 className="type-display mt-4 max-w-[16ch] font-heading text-[clamp(2.4rem,5vw,4.2rem)]">
                 For every kind of <span className="type-accent text-gold-deep">important day.</span>
               </h2>
             </div>
-            <p className="max-w-sm text-base text-ink/60">Eight ways to book us, for a day, a month or a whole event.</p>
+            <p className="max-w-sm text-base text-ink/65">Eight ways to book us, for a day, a month or a whole event.</p>
           </div>
 
           <div className="grid gap-2.5 sm:mt-10 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -114,7 +114,7 @@ export default function ServicesPage() {
                 className={`group grid grid-cols-[minmax(0,1fr)_6.5rem] items-center gap-x-3 overflow-hidden rounded-[1.4rem] p-4 active:opacity-80 sm:flex sm:flex-col sm:items-stretch sm:rounded-[2rem] sm:p-7 ${tints[index % tints.length]}`}
               >
                 <div className="hidden items-start justify-between gap-4 sm:flex">
-                  <span className="font-heading text-sm font-semibold tabular-nums text-gold-deep">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="font-heading text-sm font-semibold tabular-nums text-gold-text">{String(index + 1).padStart(2, "0")}</span>
                   <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-1 ring-ink/15 transition-colors group-hover:bg-ink group-hover:text-paper">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
@@ -142,7 +142,7 @@ export default function ServicesPage() {
                 className="group flex items-start justify-between gap-6 rounded-[1.4rem] bg-paper-deep p-4 sm:rounded-[2rem] sm:p-7"
               >
                 <div className="min-w-0">
-                  <span className="hidden font-heading text-sm font-semibold tabular-nums text-gold-deep sm:inline">{String(featured.length + index + 1).padStart(2, "0")}</span>
+                  <span className="hidden font-heading text-sm font-semibold tabular-nums text-gold-text sm:inline">{String(featured.length + index + 1).padStart(2, "0")}</span>
                   <h3 className="font-heading text-[1.15rem] sm:mt-3 sm:text-[1.6rem] font-semibold leading-tight tracking-[-0.035em]">{service.title}</h3>
                   <p className="mt-1 max-w-md text-sm leading-snug sm:mt-3 sm:text-[0.95rem] sm:leading-relaxed text-ink/65">{service.description}</p>
                 </div>
@@ -171,7 +171,7 @@ export default function ServicesPage() {
             <h2 className="type-display mt-4 font-heading text-[clamp(2.4rem,5vw,4.2rem)]">
               Moving a delegation, <span className="type-accent text-gold-deep">not a passenger.</span>
             </h2>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-ink/60 sm:text-lg">
+            <p className="mt-5 max-w-md text-base leading-relaxed text-ink/65 sm:text-lg">
               Companies, NGOs, and embassies run standing arrangements with us: monthly billing, a named coordinator, and a backup vehicle when your agreement includes one.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -213,9 +213,9 @@ export default function ServicesPage() {
           <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {advantages.map((item, index) => (
               <div key={item.title} className="rounded-[1.6rem] bg-paper-deep p-6 sm:p-7">
-                <span className="font-heading text-sm font-semibold tabular-nums text-gold-deep">{String(index + 1).padStart(2, "0")}</span>
+                <span className="font-heading text-sm font-semibold tabular-nums text-gold-text">{String(index + 1).padStart(2, "0")}</span>
                 <h3 className="mt-3 font-heading text-xl font-semibold tracking-[-0.03em]">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink/60">{item.text}</p>
+                <p className="mt-2 text-sm leading-relaxed text-ink/65">{item.text}</p>
               </div>
             ))}
           </div>
@@ -243,7 +243,7 @@ export default function ServicesPage() {
                 className="group inline-flex h-14 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-ink/20 transition-colors hover:bg-white"
               >
                 <WhatsAppIcon className="h-[1.1rem] w-[1.1rem]" /> <span className="tabular-nums">{whatsappDisplay}</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-ink/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-ink/65 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
             </div>
             <a href={`tel:${siteConfig.phone.replace(/\s/g, "")}`} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:text-gold-deep">

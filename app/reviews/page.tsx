@@ -59,7 +59,7 @@ export default function ReviewsPage() {
         >
           <WhatsAppIcon className="h-[1.1rem] w-[1.1rem] text-[#128C4B]" />
           WhatsApp feedback
-          <ArrowUpRight className="h-3.5 w-3.5 text-ink/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          <ArrowUpRight className="h-3.5 w-3.5 text-ink/65 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </a>
       </section>
     </ContentPageShell>

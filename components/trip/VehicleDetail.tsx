@@ -19,7 +19,7 @@ export function VehicleStage({ v }: { v: StoreVehicle }) {
       {v.cutout && v.cutout.front !== v.cutout.side && (
         <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-white/80 p-1">
           {(["side", "front"] as Angle[]).map((a) => (
-            <button key={a} type="button" onClick={() => setAngle(a)} aria-pressed={angle === a} className={`h-9 rounded-full px-5 text-xs font-semibold capitalize transition-colors ${angle === a ? "bg-ink text-paper" : "text-ink/60 hover:text-ink"}`}>
+            <button key={a} type="button" onClick={() => setAngle(a)} aria-pressed={angle === a} className={`h-9 rounded-full px-5 text-xs font-semibold capitalize transition-colors ${angle === a ? "bg-ink text-paper" : "text-ink/65 hover:text-ink"}`}>
               {a}
             </button>
           ))}
@@ -82,7 +82,7 @@ export function SimilarCars({ list }: { list: StoreVehicle[] }) {
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:mt-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3 sm:px-1">
             <span className="truncate text-base font-semibold sm:text-sm">{clean(v.name)}</span>
-            <span className="shrink-0 text-sm tabular-nums text-ink/60">{v.starting_price ? `৳${v.starting_price.toLocaleString("en-US")}` : "On request"}</span>
+            <span className="shrink-0 text-sm tabular-nums text-ink/65">{v.starting_price ? `৳${v.starting_price.toLocaleString("en-US")}` : "On request"}</span>
           </span>
         </Link>
       ))}

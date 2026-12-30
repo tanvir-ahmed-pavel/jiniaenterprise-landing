@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CarFront, House, Menu, ReceiptText } from "lucide-react";
-import posthog from "posthog-js";
+import { posthog } from "@/lib/analytics/posthog";
 import { WhatsAppIcon } from "@/components/brand/WhatsApp";
 import { getWhatsAppHref } from "@/lib/business/identity";
 import { whatsAppMessageFor } from "@/lib/business/wa-context";
@@ -29,7 +29,7 @@ export function TabBar() {
   if (ownBar(path)) return null;
   const bn = path === "/bn" || path.startsWith("/bn/");
   const is = (...starts: string[]) => starts.some((s) => (s === "/" ? path === "/" || path === "/bn" : path.startsWith(s)));
-  const tone = (on: boolean) => (on ? "text-ink" : "text-ink/60");
+  const tone = (on: boolean) => (on ? "text-ink" : "text-ink/65");
 
   return (
     <nav aria-label="Quick links" className="jx-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">

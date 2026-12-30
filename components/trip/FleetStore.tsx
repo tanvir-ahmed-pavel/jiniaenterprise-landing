@@ -49,7 +49,7 @@ export function VehicleImage({ v, angle, sizes, priority }: { v: StoreVehicle; a
   if (v.cutout) {
     return (
       <>
-        <Image src={v.cutout.side} alt={`${clean(v.name)}, side view`} fill sizes={sizes} priority={priority} className={`object-contain p-[3%] transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.45,0,0.2,1)] ${angle === "side" ? "scale-100 opacity-100" : "scale-[0.985] opacity-0"}`} />
+        <Image src={v.cutout.side} alt={`${clean(v.name)}, side view`} fill sizes={sizes} priority={priority} fetchPriority={priority ? "high" : undefined} className={`object-contain p-[3%] transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.45,0,0.2,1)] ${angle === "side" ? "scale-100 opacity-100" : "scale-[0.985] opacity-0"}`} />
         <Image src={v.cutout.front} alt={`${clean(v.name)}, front view`} fill sizes={sizes} className={`object-contain p-[3%] transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.45,0,0.2,1)] ${angle === "front" ? "scale-100 opacity-100" : "scale-[0.985] opacity-0"}`} />
       </>
     );
@@ -110,7 +110,7 @@ function Card({ v, onView }: { v: StoreVehicle; onView: () => void }) {
         <h3 className="line-clamp-2 font-heading text-xl font-semibold leading-snug tracking-[-0.025em]">
           <Link href={`/vehicles/${v.slug}`} className="rounded-sm underline-offset-4 hover:underline hover:decoration-gold hover:decoration-2">{clean(v.name)}</Link>
         </h3>
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink/55">
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink/65">
           <li className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{v.seats} seats</li>
           {ac && <li className="flex items-center gap-1"><Snowflake className="h-3.5 w-3.5" />AC</li>}
           <li className="flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{terms(v)}</li>
@@ -119,11 +119,11 @@ function Card({ v, onView }: { v: StoreVehicle; onView: () => void }) {
           <p className="leading-tight">
             {v.starting_price ? (
               <>
-                <span className="block text-[0.7rem] text-ink/50">Day rate from</span>
+                <span className="block text-[0.7rem] text-ink/65">Day rate from</span>
                 <span className="text-xl font-semibold tabular-nums">৳{v.starting_price.toLocaleString("en-US")}</span>
               </>
             ) : (
-              <span className="text-sm text-ink/55">Rate on request</span>
+              <span className="text-sm text-ink/65">Rate on request</span>
             )}
           </p>
           <div className="flex shrink-0 items-center gap-1">
@@ -181,24 +181,24 @@ function QuickView({ v, onClose }: { v: StoreVehicle | null; onClose: () => void
               {v.cutout && v.cutout.front !== v.cutout.side && (
                 <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-paper-deep p-1">
                   {(["side", "front"] as Angle[]).map((a) => (
-                    <button key={a} type="button" onClick={() => setAngle(a)} aria-pressed={angle === a} className={`h-8 rounded-full px-4 text-xs font-semibold capitalize transition-colors ${angle === a ? "bg-ink text-paper" : "text-ink/60"}`}>{a}</button>
+                    <button key={a} type="button" onClick={() => setAngle(a)} aria-pressed={angle === a} className={`h-8 rounded-full px-4 text-xs font-semibold capitalize transition-colors ${angle === a ? "bg-ink text-paper" : "text-ink/65"}`}>{a}</button>
                   ))}
                 </div>
               )}
             </div>
             <div className="flex flex-1 flex-col p-6 sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">{c?.label ?? "Special"} · {v.seats} seats</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">{c?.label ?? "Special"} · {v.seats} seats</p>
               <h3 className="type-display mt-2 font-heading text-[2.4rem]">{clean(v.name)}</h3>
-              <p className="mt-2 text-lg">{v.starting_price ? <>Day rate from <span className="font-semibold">৳{v.starting_price.toLocaleString("en-US")}</span> <span className="text-ink/55">with driver</span></> : "Rate on request"}</p>
+              <p className="mt-2 text-lg">{v.starting_price ? <>Day rate from <span className="font-semibold">৳{v.starting_price.toLocaleString("en-US")}</span> <span className="text-ink/65">with driver</span></> : "Rate on request"}</p>
               {v.features.length > 0 && (
                 <ul className="mt-6 flex flex-wrap gap-2">
                   {v.features.map((f) => <li key={f} className="rounded-full bg-paper-deep px-3 py-1.5 text-xs font-medium">{f}</li>)}
                 </ul>
               )}
               <dl className="mt-6 grid grid-cols-3 gap-3 rounded-2xl bg-paper-deep p-4 text-sm">
-                <div><dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/45">Driver</dt><dd className="mt-1 font-semibold">Included</dd></div>
-                <div><dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/45">Seats</dt><dd className="mt-1 font-semibold">{v.seats}</dd></div>
-                <div><dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/45">Hire</dt><dd className="mt-1 font-semibold">{terms(v)}</dd></div>
+                <div><dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/65">Driver</dt><dd className="mt-1 font-semibold">Included</dd></div>
+                <div><dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/65">Seats</dt><dd className="mt-1 font-semibold">{v.seats}</dd></div>
+                <div><dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/65">Hire</dt><dd className="mt-1 font-semibold">{terms(v)}</dd></div>
               </dl>
               {plainText(v.details.description) && (
                 <p className="mt-6 whitespace-pre-line text-[0.95rem] leading-relaxed text-ink/70">{plainText(v.details.description)}</p>
@@ -206,7 +206,7 @@ function QuickView({ v, onClose }: { v: StoreVehicle | null; onClose: () => void
               {specRows(v.details).length > 0 && (
                 <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-ink/10 pt-6 text-sm">
                   {specRows(v.details).map(([k, val]) => (
-                    <div key={k}><dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/45">{k}</dt><dd className="mt-1 font-semibold">{val}</dd></div>
+                    <div key={k}><dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/65">{k}</dt><dd className="mt-1 font-semibold">{val}</dd></div>
                   ))}
                 </dl>
               )}
@@ -320,7 +320,7 @@ export function FleetStore({ vehicles: all, featuredOnly = false, allHref = "/ve
             </button>
           ))}
         </div>
-        <label className="hidden items-center gap-2 text-sm text-ink/60 md:flex">
+        <label className="hidden items-center gap-2 text-sm text-ink/65 md:flex">
           Sort
           <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-11 rounded-full bg-paper-deep px-4 text-sm font-semibold text-ink outline-none focus:ring-2 focus:ring-gold-deep">
             <option value="featured">Featured</option>

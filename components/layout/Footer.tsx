@@ -74,11 +74,11 @@ export function Footer() {
         <div className="flex flex-col gap-6 border-b border-paper/10 pb-7 md:gap-8 md:pb-10 lg:flex-row lg:items-center lg:justify-between">
           <Link href="/" className="inline-flex items-center gap-3" aria-label="Jinia Enterprise, home">
             <span className="flex h-14 items-center justify-center rounded-2xl bg-paper px-2.5">
-              <Image src="/images/logo.png" alt="" width={300} height={242} className="h-10 w-auto" />
+              <Image src="/images/logo.png" alt="" width={300} height={242} sizes="64px" className="h-10 w-auto max-w-none shrink-0" />
             </span>
             <span className="flex flex-col leading-none">
               <span className="font-heading text-2xl font-semibold tracking-[-0.03em]">Jinia Enterprise</span>
-              <span className="mt-1.5 text-sm text-paper/55">Chauffeur-driven cars across Dhaka and Bangladesh, since 2014.</span>
+              <span className="mt-1.5 text-sm text-paper/60">Chauffeur-driven cars across Dhaka and Bangladesh, since 2014.</span>
             </span>
           </Link>
           <div className="hidden flex-wrap gap-2 md:flex">
@@ -98,7 +98,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-8 lg:grid-cols-12 lg:gap-10 lg:py-12">
           {columns.map((col) => (
             <nav key={col.title} aria-label={col.title} className="lg:col-span-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-paper/40">{col.title}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-paper/60">{col.title}</p>
               <ul className="mt-4 space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.href}>
@@ -112,7 +112,7 @@ export function Footer() {
             </nav>
           ))}
           <div className="col-span-2 space-y-4 text-sm lg:col-span-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-paper/40">Office</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-paper/60">Office</p>
             <a href={getMapHref()} target="_blank" rel="noopener noreferrer" className="flex gap-3 py-2.5 -my-2.5 text-paper/75 transition-colors hover:text-paper">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
               <span>{siteConfig.address.line1}, {siteConfig.address.line2}<br />{siteConfig.address.city}, {siteConfig.address.country}</span>
@@ -125,11 +125,11 @@ export function Footer() {
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
               <span>{siteConfig.email}</span>
             </a>
-            <p className="pl-7 text-paper/50">Every day, 9am–10pm</p>
+            <p className="pl-7 text-paper/60">Every day, 9am–10pm</p>
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-paper/10 py-6 text-xs text-paper/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-paper/10 py-6 text-xs text-paper/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} Jinia Enterprise. All rights reserved.</p>
           <div className="flex gap-5">
             <Link href="/policies" className="inline-flex items-center py-3.5 -my-3.5 hover:text-paper">Policies</Link>
@@ -141,8 +141,8 @@ export function Footer() {
 
       {/* Wordmark: the brand set once, large and quiet. */}
       <p aria-hidden className="pointer-events-none hidden -mb-[3vw] md:block select-none whitespace-nowrap text-center leading-[0.8]">
-        <span className="font-heading text-[19vw] font-semibold tracking-[-0.06em] text-paper/[0.07]">Jinia</span>
-        <span className="type-accent text-[19vw] text-gold/[0.18]"> Ent.</span>
+        <span data-word="Jinia" className="font-heading text-[19vw] font-semibold tracking-[-0.06em] text-paper/[0.07] before:content-[attr(data-word)]" />
+        <span data-word=" Ent." className="type-accent whitespace-pre text-[19vw] text-gold/[0.18] before:content-[attr(data-word)]" />
       </p>
     </footer>
   );

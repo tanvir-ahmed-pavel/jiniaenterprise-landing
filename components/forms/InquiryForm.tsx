@@ -2,29 +2,30 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
+import { checkResolver, isEmail, isPhone, type Checks } from "@/lib/forms/check";
 import { siteConfig } from "@/lib/config";
 import { ArrowRight, ArrowUpRight, Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
-import posthog from "posthog-js";
+import { posthog } from "@/lib/analytics/posthog";
 
-const inquirySchema = z.object({
-  name: z.string().min(2, "Please tell us your name."),
-  phone: z
-    .string()
-    .refine((v) => /^\+?\d{7,15}$/.test(v.replace(/[\s\-()]/g, "")), "Please enter a phone number we can reach."),
-  email: z.union([z.literal(""), z.string().email("Please check the email address.")]).optional(),
-  rental_type: z.string().optional(),
-  start_date: z.string().optional(),
-  end_date: z.string().optional(),
-  pickup_location: z.string().optional(),
-  destination: z.string().optional(),
-  message: z.string().optional(),
-});
+type InquiryFormData = {
+  name: string;
+  phone: string;
+  email?: string;
+  rental_type?: string;
+  start_date?: string;
+  end_date?: string;
+  pickup_location?: string;
+  destination?: string;
+  message?: string;
+};
 
-type InquiryFormData = z.infer<typeof inquirySchema>;
+const checks: Checks<InquiryFormData> = {
+  name: (v) => v.length < 2 && "Please tell us your name.",
+  phone: (v) => !isPhone(v) && "Please enter a phone number we can reach.",
+  email: (v) => v !== "" && !isEmail(v) && "Please check the email address.",
+};
 
 interface InquiryFormProps {
   vehicleName?: string;
@@ -52,9 +53,9 @@ function Field({
 }) {
   return (
     <label className={cn("grid min-w-0 gap-1.5", className)}>
-      <span className="text-xs font-semibold text-ink/60">
+      <span className="text-xs font-semibold text-ink/65">
         {label}
-        {hint && <span className="font-normal text-ink/40"> · {hint}</span>}
+        {hint && <span className="font-normal text-ink/65"> · {hint}</span>}
       </span>
       {children}
       {error && <span className={cn("text-xs", errorText)}>{error}</span>}
@@ -73,7 +74,7 @@ export function InquiryForm({ vehicleName, vehicleId, source }: InquiryFormProps
     formState: { errors },
     reset,
   } = useForm<InquiryFormData>({
-    resolver: zodResolver(inquirySchema),
+    resolver: checkResolver(checks),
     defaultValues: {
       message: vehicleName ? `I am interested in renting the ${vehicleName}.` : "",
     },
@@ -132,7 +133,7 @@ export function InquiryForm({ vehicleName, vehicleId, source }: InquiryFormProps
           >
             <WhatsAppIcon className="h-[1.05rem] w-[1.05rem] text-[#128C4B]" />
             Or WhatsApp the desk
-            <ArrowUpRight className="h-3.5 w-3.5 text-ink/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <ArrowUpRight className="h-3.5 w-3.5 text-ink/65 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </a>
           <button
             type="button"
@@ -230,7 +231,7 @@ export function InquiryForm({ vehicleName, vehicleId, source }: InquiryFormProps
       )}
 
       <div className="flex flex-col-reverse gap-4 pt-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-ink/55">No deposit. A reply inside the hour.</p>
+        <p className="text-sm text-ink/65">No deposit. A reply inside the hour.</p>
         <button
           type="submit"
           disabled={isSubmitting}

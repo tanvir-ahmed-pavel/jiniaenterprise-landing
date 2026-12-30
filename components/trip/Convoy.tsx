@@ -64,7 +64,7 @@ export function Convoy({ floors }: { floors: Record<ClassId, number | null> }) {
               <span className={`relative block aspect-[3/2] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "-translate-y-3 scale-[1.06]" : ""}`}>
                 <Image src={c.image} alt="" fill sizes="(max-width: 640px) 50vw, 25vw" className="object-contain object-bottom" />
               </span>
-              <span className={`mt-1 block text-center text-xs font-semibold transition-colors sm:text-sm ${chosen ? "text-ink" : "text-ink/45"}`}>
+              <span className={`mt-1 block text-center text-xs font-semibold transition-colors sm:text-sm ${chosen ? "text-ink" : "text-ink/65"}`}>
                 {c.label}{chosen ? " · on your request" : ""}
               </span>
             </button>

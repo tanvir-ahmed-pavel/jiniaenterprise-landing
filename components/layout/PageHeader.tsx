@@ -37,7 +37,7 @@ export function PageHeader({ title, subtitle, description, breadcrumbs, path, an
     <section className="relative -mt-16 border-b border-ink/10 bg-white pb-6 pt-20 text-ink max-sm:border-b-0 sm:pb-16 sm:pt-28 md:pt-36">
       <div className="container">
         {breadcrumbs && (
-          <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8rem] text-ink/45 sm:mb-10">
+          <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8rem] text-ink/65 sm:mb-10">
             <Link href="/" className="inline-flex items-center py-3 -my-3 transition-colors hover:text-ink">Home</Link>
             {breadcrumbs.map((crumb, idx) => (
               <span key={idx} className="flex items-center gap-2">
@@ -60,7 +60,7 @@ export function PageHeader({ title, subtitle, description, breadcrumbs, path, an
         <div className="grid gap-3 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end lg:gap-16">
           <div className="min-w-0">
             {subtitle && (
-              <p className="text-sm font-semibold text-gold-deep">{subtitle}</p>
+              <p className="text-sm font-semibold text-gold-text">{subtitle}</p>
             )}
             <h1 className="type-display mt-2 font-heading text-[clamp(2.15rem,9vw,5.6rem)] sm:mt-4 [overflow-wrap:anywhere]">
               {head}

@@ -17,7 +17,7 @@ export const metadata = createMetadata({
   path: "/clients",
 });
 
-const eyebrow = "text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep";
+const eyebrow = "text-xs font-semibold uppercase tracking-[0.16em] text-gold-text";
 
 function monogram(name: string) {
   return name
@@ -88,7 +88,7 @@ export default async function ClientsPage() {
             {counts.map((s, i) => (
               <div key={s.l} className={`pt-6 ${i % 2 ? "border-l border-ink/15 pl-6" : ""} ${i > 0 ? "lg:border-l lg:border-ink/15 lg:pl-6" : ""} ${i > 1 ? "mt-6 lg:mt-0" : ""}`}>
                 <dd className="font-heading text-[clamp(2.2rem,4vw,3.4rem)] font-semibold leading-none tracking-[-0.05em]"><CountUp value={s.v} /></dd>
-                <dt className="mt-2 text-xs font-medium text-ink/55">{s.l}</dt>
+                <dt className="mt-2 text-xs font-medium text-ink/65">{s.l}</dt>
               </div>
             ))}
           </dl>
@@ -118,12 +118,12 @@ export default async function ClientsPage() {
                             <img src={client.logo_url} alt="" className="max-h-full max-w-full object-contain" />
                           </span>
                         ) : (
-                          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper text-xs font-semibold text-ink/60">
+                          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper text-xs font-semibold text-ink/65">
                             {monogram(client.name)}
                           </span>
                         )}
                         <span className="min-w-0 flex-1 font-heading text-base font-semibold leading-snug tracking-[-0.02em]">{client.name}</span>
-                        {client.website_url && <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 text-ink/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}
+                        {client.website_url && <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 text-ink/65 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}
                       </>
                     );
                     const cls = "flex min-h-14 items-center gap-3 rounded-2xl bg-paper/70 px-3 py-2.5";
@@ -174,7 +174,7 @@ export default async function ClientsPage() {
                 className="group inline-flex h-14 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-ink/20 transition-colors hover:bg-white"
               >
                 <WhatsAppIcon className="h-[1.1rem] w-[1.1rem]" /> <span className="tabular-nums">{whatsappDisplay}</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-ink/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-ink/65 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
             </div>
             <Link href="/contact" className="group mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline decoration-gold decoration-2 underline-offset-[6px]">

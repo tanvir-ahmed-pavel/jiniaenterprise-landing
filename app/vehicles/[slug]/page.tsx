@@ -177,7 +177,7 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
         />
 
         <div className="container">
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 text-[0.8rem] text-ink/45">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 text-[0.8rem] text-ink/65">
             <Link href="/" className="inline-flex items-center py-3 -my-3 hover:text-ink">Home</Link>
             <span aria-hidden className="text-ink/25">/</span>
             <Link href="/vehicles" className="inline-flex items-center py-3 -my-3 hover:text-ink">Fleet</Link>
@@ -186,7 +186,7 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
           </nav>
 
           <header className="mt-3 sm:mt-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">{cls?.label ?? vehicle.category} · {vehicle.seats} seats</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">{cls?.label ?? vehicle.category} · {vehicle.seats} seats</p>
             <h1 className="type-display mt-3 font-heading text-[clamp(2rem,6vw,4.4rem)] leading-[1.02] [overflow-wrap:anywhere]">
               {title}
               {years && <> <span className="type-accent text-gold-deep">{years}</span></>}
@@ -199,7 +199,7 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
               <ul aria-label="At a glance" className="mt-4 flex flex-wrap gap-2">
                 {glance.map((s) => (
                   <li key={s.k} className="flex min-w-[7.5rem] flex-1 flex-col rounded-2xl bg-paper-deep px-4 py-3">
-                    <span className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/45">{s.k}</span>
+                    <span className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/65">{s.k}</span>
                     <span className="mt-1 text-sm font-semibold">{s.v}</span>
                   </li>
                 ))}
@@ -208,28 +208,28 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
 
             <aside className="min-w-0 lg:col-span-5">
               <div className="rounded-[1.6rem] border border-ink/10 p-5 sm:p-7 lg:sticky lg:top-28">
-                <p className="text-sm text-ink/60">{vehicle.starting_price ? "Day rate from" : "Rate"}</p>
+                <p className="text-sm text-ink/65">{vehicle.starting_price ? "Day rate from" : "Rate"}</p>
                 <p className="mt-1 font-heading text-[clamp(2.4rem,6vw,3.4rem)] font-semibold leading-none tracking-[-0.05em] tabular-nums">
                   {vehicle.starting_price ? `৳${vehicle.starting_price.toLocaleString("en-US")}` : "Quote on request"}
                 </p>
-                <p className="mt-2 text-sm text-ink/55">
+                <p className="mt-2 text-sm text-ink/65">
                   {vehicle.starting_price ? "With driver, inside Dhaka. Fuel, hours and overtime are spelled out in your quote." : "With driver. The desk replies with a fixed price for your trip."}
                 </p>
 
                 <div className="mt-6">
                   <VehicleActions v={car} whatsapp={siteConfig.whatsapp} phone={siteConfig.phone} />
-                  <a href="#booking" className="mt-3 block text-center text-sm font-semibold text-ink/60 underline decoration-gold decoration-2 underline-offset-[6px] hover:text-ink">Prefer to write it out? Use the form below</a>
+                  <a href="#booking" className="mt-3 block text-center text-sm font-semibold text-ink/65 underline decoration-gold decoration-2 underline-offset-[6px] hover:text-ink">Prefer to write it out? Use the form below</a>
                 </div>
 
                 <div className="mt-7 hidden border-t border-ink/10 pt-6 md:block">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/45">How it works</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/65">How it works</p>
                   <ol className="mt-4 space-y-4">
                     {steps.map(([t, d], i) => (
                       <li key={t} className="flex gap-3">
                         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-paper">{i + 1}</span>
                         <span className="text-sm leading-relaxed">
                           <span className="block font-semibold">{t}</span>
-                          <span className="text-ink/60">{d}</span>
+                          <span className="text-ink/65">{d}</span>
                         </span>
                       </li>
                     ))}
@@ -251,11 +251,11 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
                 </ul>
               )}
               {vehicle.rental_types?.length > 0 && (
-                <p className="mt-6 text-sm text-ink/55">Available for {vehicle.rental_types.map((t) => t.toLowerCase()).join(", ")} hire.</p>
+                <p className="mt-6 text-sm text-ink/65">Available for {vehicle.rental_types.map((t) => t.toLowerCase()).join(", ")} hire.</p>
               )}
               {car.details.insurance && (
                 <div className="mt-8 rounded-2xl bg-paper-deep p-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/45">Insurance</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/65">Insurance</p>
                   <p className="mt-2 text-sm leading-relaxed">{car.details.insurance}</p>
                 </div>
               )}
@@ -266,7 +266,7 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
               <dl className="mt-4 divide-y divide-ink/10 border-y border-ink/10">
                 {specs.map((s) => (
                   <div key={s.k} className="flex items-baseline justify-between gap-6 py-3.5">
-                    <dt className="text-sm text-ink/55">{s.k}</dt>
+                    <dt className="text-sm text-ink/65">{s.k}</dt>
                     <dd className="text-right text-sm font-semibold">{s.v}</dd>
                   </div>
                 ))}
@@ -277,8 +277,8 @@ export default async function VehicleDetailPage({ params }: VehiclePageProps) {
           <div id="booking" className="mt-10 grid scroll-mt-28 gap-5 border-t border-ink/10 pt-8 sm:mt-16 sm:gap-10 sm:pt-12 lg:grid-cols-12 lg:gap-12">
             <div className="min-w-0 lg:col-span-5">
               <h2 className="type-heading font-heading text-2xl">Rather write it out?</h2>
-              <p className="mt-2 text-sm text-ink/55">Send the details and the desk replies with a quote. Nothing is charged here.</p>
-              <p className="mt-6 text-sm text-ink/55">Prefer a call? <a href={`tel:${siteConfig.phone.replace(/\s/g, "")}`} className="font-semibold text-ink underline decoration-gold decoration-2 underline-offset-[5px]">{siteConfig.phone}</a></p>
+              <p className="mt-2 text-sm text-ink/65">Send the details and the desk replies with a quote. Nothing is charged here.</p>
+              <p className="mt-6 text-sm text-ink/65">Prefer a call? <a href={`tel:${siteConfig.phone.replace(/\s/g, "")}`} className="font-semibold text-ink underline decoration-gold decoration-2 underline-offset-[5px]">{siteConfig.phone}</a></p>
             </div>
             <div className="min-w-0 lg:col-span-7">
               <div className="rounded-[1.6rem] bg-paper-deep p-5 sm:p-7">

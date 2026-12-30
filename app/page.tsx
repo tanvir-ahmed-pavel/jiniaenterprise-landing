@@ -55,9 +55,9 @@ const steps = [
 function StepMock({ kind }: { kind: (typeof steps)[number]["mock"] }) {
   if (kind === "plan")
     return (
-      <div className="rounded-2xl bg-paper p-5 text-[0.95rem] leading-relaxed text-ink/55 shadow-sm">
+      <div className="rounded-2xl bg-paper p-5 text-[0.95rem] leading-relaxed text-ink/65 shadow-sm">
         Pick me up at <b className="border-b-2 border-gold font-semibold text-ink">DAC Airport</b> and take me to <b className="border-b-2 border-gold font-semibold text-ink">Gulshan</b> in an <b className="border-b-2 border-gold font-semibold text-ink">SUV</b>.
-        <div className="mt-4 flex gap-2">{["Sedan", "MPV", "SUV"].map((x, i) => <span key={x} className={`rounded-full px-3 py-1 text-xs font-semibold ${i === 2 ? "bg-ink text-paper" : "bg-paper-deep text-ink/60"}`}>{x}</span>)}</div>
+        <div className="mt-4 flex gap-2">{["Sedan", "MPV", "SUV"].map((x, i) => <span key={x} className={`rounded-full px-3 py-1 text-xs font-semibold ${i === 2 ? "bg-ink text-paper" : "bg-paper-deep text-ink/65"}`}>{x}</span>)}</div>
       </div>
     );
   if (kind === "chat")
@@ -66,15 +66,15 @@ function StepMock({ kind }: { kind: (typeof steps)[number]["mock"] }) {
         <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-[#d8f2c9] px-3.5 py-2.5 text-ink shadow-sm">
           <p className="font-semibold">Please quote this trip:</p>
           <p className="mt-1 text-ink/70">Airport &amp; transfers · DAC → Gulshan<br />SUV · tomorrow, leaving 09:00</p>
-          <p className="mt-1 flex items-center justify-end gap-1 text-[0.65rem] text-ink/45">09:12 <CheckCheck className="h-3.5 w-3.5 text-sky-600" /></p>
+          <p className="mt-1 flex items-center justify-end gap-1 text-[0.65rem] text-ink/65">09:12 <CheckCheck className="h-3.5 w-3.5 text-sky-600" /></p>
         </div>
-        <div className="max-w-[70%] rounded-2xl rounded-tl-sm bg-paper px-3.5 py-2.5 text-ink shadow-sm">Received, preparing your quote.<p className="mt-1 text-right text-[0.65rem] text-ink/45">09:14</p></div>
+        <div className="max-w-[70%] rounded-2xl rounded-tl-sm bg-paper px-3.5 py-2.5 text-ink shadow-sm">Received, preparing your quote.<p className="mt-1 text-right text-[0.65rem] text-ink/65">09:14</p></div>
       </div>
     );
   if (kind === "quote")
     return (
       <div className="rounded-2xl bg-paper p-5 shadow-sm">
-        <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/45">Quote · fixed</p>
+        <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/65">Quote · fixed</p>
         <div className="mt-2 flex items-baseline justify-between"><p className="font-semibold">SUV with driver</p><p className="font-heading text-2xl font-semibold">৳ ••,•••</p></div>
         <ul className="mt-3 space-y-1.5 text-sm text-ink/65">{["Fuel and tolls", "Hours and overtime rate", "Waiting at arrivals"].map((x) => <li key={x} className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-gold-deep" />{x}</li>)}</ul>
       </div>
@@ -86,7 +86,7 @@ function StepMock({ kind }: { kind: (typeof steps)[number]["mock"] }) {
         <div><p className="font-semibold">Your driver</p><p className="text-xs text-paper/60">Name and phone shared before pickup</p></div>
       </div>
       <div className="mt-4 flex items-center justify-between rounded-xl bg-paper px-4 py-3 text-ink">
-        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/50">Plate</span>
+        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/65">Plate</span>
         <span className="font-mono text-sm font-semibold tracking-wider">DHAKA METRO ••-••••</span>
       </div>
     </div>
@@ -161,7 +161,7 @@ export default async function Home() {
             intro={
               <div className="container flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                 <h2 className="type-display font-heading text-[clamp(2.6rem,5.5vw,5rem)]">Five ways <span className="type-accent text-gold-deep">to ride.</span></h2>
-                <p className="max-w-sm text-base text-ink/60">Every booking gets a verified driver, a clean air-conditioned car and a desk that answers. Pick one to start your request.</p>
+                <p className="max-w-sm text-base text-ink/65">Every booking gets a verified driver, a clean air-conditioned car and a desk that answers. Pick one to start your request.</p>
               </div>
             }
           >
@@ -184,14 +184,14 @@ export default async function Home() {
               {clients.slice(0, 10).map((c) => <li key={c.name} className="rounded-full bg-white px-3.5 py-2 text-sm font-semibold ring-1 ring-ink/10">{c.name}</li>)}
             </ul>
             <div className="mt-12 hidden md:block">
-              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">Moving them every week</p>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-ink/65">Moving them every week</p>
               <VelocityMarquee words={clients.map((c) => c.name)} className="jx-marquee font-heading text-[clamp(1.3rem,2.4vw,2rem)] font-semibold tracking-[-0.03em] text-ink/70" />
             </div>
             <dl className="mt-7 grid grid-cols-2 md:mt-14 border-t border-ink/15 lg:grid-cols-4">
               {liveStats.map((s, i) => (
                 <div key={s.l} className={`pt-6 ${i % 2 ? "pl-6" : ""} ${i > 0 ? "lg:border-l lg:border-ink/15 lg:pl-6" : ""} ${i % 2 ? "border-l border-ink/15" : ""} ${i > 1 ? "mt-6 lg:mt-0" : ""}`}>
                   <dd className="font-heading text-[clamp(2.2rem,4vw,3.4rem)] font-semibold leading-none tracking-[-0.05em]"><CountUp value={s.v} /></dd>
-                  <dt className="mt-2 text-xs font-medium text-ink/55">{s.l}</dt>
+                  <dt className="mt-2 text-xs font-medium text-ink/65">{s.l}</dt>
                 </div>
               ))}
             </dl>
@@ -203,10 +203,10 @@ export default async function Home() {
           <div className="container">
             <div className="mb-2 flex flex-col gap-2 md:mb-10 md:gap-6 lg:flex-row lg:items-end lg:justify-between">
               <h2 className="type-display font-heading text-[clamp(1.9rem,5.5vw,5rem)]">Choose <span className="type-accent text-gold-deep">your car.</span></h2>
-              <p className="hidden max-w-sm text-base text-ink/60 md:block">Every car comes with a driver. Want a specific one? Choose it and it goes on your request in place of the class.</p>
+              <p className="hidden max-w-sm text-base text-ink/65 md:block">Every car comes with a driver. Want a specific one? Choose it and it goes on your request in place of the class.</p>
             </div>
             <FleetStore vehicles={storeVehicles} featuredOnly />
-            <p className="mt-5 text-sm text-ink/65 md:mt-10 md:text-ink/55">BMW and Mercedes executive sedans are available on request through the desk. <Link href="/vehicles" className="font-semibold text-ink underline decoration-gold decoration-2 underline-offset-4">Full fleet page</Link></p>
+            <p className="mt-5 text-sm text-ink/65 md:mt-10">BMW and Mercedes executive sedans are available on request through the desk. <Link href="/vehicles" className="font-semibold text-ink underline decoration-gold decoration-2 underline-offset-4">Full fleet page</Link></p>
           </div>
         </section>
 
@@ -219,9 +219,9 @@ export default async function Home() {
               <div className="lg:sticky lg:top-28">
                 <h2 className="type-display font-heading text-[clamp(1.9rem,5vw,4.6rem)]">How it <span className="type-accent text-gold-deep">works.</span></h2>
                 <PhoneSteps steps={steps} />
-                <p className="mt-5 hidden max-w-xs text-base text-ink/60 md:block">From the sentence at the top of this page to a car at your door.</p>
+                <p className="mt-5 hidden max-w-xs text-base text-ink/65 md:block">From the sentence at the top of this page to a car at your door.</p>
                 <ol className="mt-8 hidden space-y-3 lg:block">
-                  {steps.map((s, i) => <li key={s.title} className="flex items-center gap-3 text-sm font-semibold text-ink/55"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-paper-deep text-xs text-ink">{i + 1}</span>{s.title}</li>)}
+                  {steps.map((s, i) => <li key={s.title} className="flex items-center gap-3 text-sm font-semibold text-ink/65"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-paper-deep text-xs text-ink">{i + 1}</span>{s.title}</li>)}
                 </ol>
               </div>
             </div>
@@ -230,7 +230,7 @@ export default async function Home() {
                 {steps.map((s, i) => (
                   <div key={s.title} className="grid min-h-[30rem] gap-8 rounded-[2rem] p-7 shadow-[0_-24px_48px_-36px_rgba(8,30,20,.45)] sm:p-10 md:min-h-[24rem] md:grid-cols-2 md:items-center" style={{ background: s.bg, color: "dark" in s ? "var(--color-paper)" : undefined }}>
                     <div>
-                      <span className={`text-xs font-semibold uppercase tracking-[0.16em] ${"dark" in s ? "text-gold" : "text-gold-deep"}`}>Step {i + 1}</span>
+                      <span className={`text-xs font-semibold uppercase tracking-[0.16em] ${"dark" in s ? "text-gold" : "text-gold-text"}`}>Step {i + 1}</span>
                       <h3 className="type-display mt-4 font-heading text-[clamp(2rem,3.4vw,3rem)]">{s.title}</h3>
                       <p className={`mt-3 max-w-sm text-base leading-relaxed ${"dark" in s ? "text-paper/70" : "text-ink/65"}`}>{s.body}</p>
                     </div>
@@ -272,7 +272,7 @@ export default async function Home() {
           <div className="container pb-16 pt-20 sm:pt-28">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">The desk is open 9am–10pm, every day</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">The desk is open 9am–10pm, every day</p>
                 <h2 className="type-display mt-4 font-heading text-[clamp(4.5rem,14vw,12rem)] leading-[0.85]">Let’s <span className="type-accent text-gold-deep">go.</span></h2>
               </div>
               <div className="lg:col-span-5 lg:pb-4">
@@ -280,7 +280,7 @@ export default async function Home() {
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <Magnetic strength={0.25}><OpenTrip /></Magnetic>
                   <a href={`https://wa.me/${siteConfig.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${whatsappDisplay} (opens WhatsApp)`} className="group inline-flex h-14 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-ink/20 transition-colors hover:bg-white">
-                    <WhatsAppIcon className="h-[1.1rem] w-[1.1rem] text-[#128C4B]" /> <span className="tabular-nums">{whatsappDisplay}</span> <ArrowUpRight className="h-3.5 w-3.5 text-ink/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <WhatsAppIcon className="h-[1.1rem] w-[1.1rem] text-[#128C4B]" /> <span className="tabular-nums">{whatsappDisplay}</span> <ArrowUpRight className="h-3.5 w-3.5 text-ink/65 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </a>
                 </div>
               </div>
@@ -288,22 +288,22 @@ export default async function Home() {
             <Convoy floors={floors} />
             <dl className="mt-12 grid gap-8 text-ink sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">Call</dt>
+                <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/65">Call</dt>
                 <dd className="mt-2 space-y-1">
                   <a href={`tel:${siteConfig.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 py-2.5 -my-2.5 text-lg font-semibold hover:text-gold-deep"><Phone className="h-4 w-4 text-gold-deep" />{siteConfig.phone}</a>
-                  <a href={`tel:${siteConfig.phone2.replace(/\s/g, "")}`} className="block py-3 -my-3 pl-6 text-sm text-ink/60 hover:text-gold-deep">{siteConfig.phone2}</a>
+                  <a href={`tel:${siteConfig.phone2.replace(/\s/g, "")}`} className="block py-3 -my-3 pl-6 text-sm text-ink/65 hover:text-gold-deep">{siteConfig.phone2}</a>
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">Email</dt>
+                <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/65">Email</dt>
                 <dd className="mt-2"><a href={`mailto:${siteConfig.email}`} className="inline-block py-3 -my-3 break-all text-sm font-semibold hover:text-gold-deep">{siteConfig.email}</a></dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">Office</dt>
+                <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/65">Office</dt>
                 <dd className="mt-2 text-sm leading-relaxed text-ink/70">{siteConfig.address.line1}, {siteConfig.address.line2}<br />{siteConfig.address.city}</dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">Hours</dt>
+                <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/65">Hours</dt>
                 <dd className="mt-2 text-sm leading-relaxed text-ink/70">Every day, 9am–10pm<br />Airport and night runs by arrangement</dd>
               </div>
             </dl>

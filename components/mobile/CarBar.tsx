@@ -11,7 +11,7 @@ export function CarBar({ name, price }: { name: string; price: number | null }) 
     <div className="jx-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
       <div className="mx-auto flex h-[4.5rem] max-w-lg items-center gap-2 px-4">
         <p className="mr-auto min-w-0 leading-tight">
-          <span className="block text-xs text-ink/60">{price ? "Per day from" : "Price"}</span>
+          <span className="block text-xs text-ink/65">{price ? "Per day from" : "Price"}</span>
           <span className="block whitespace-nowrap font-heading text-xl font-semibold tabular-nums tracking-[-0.03em]">{price ? `৳${price.toLocaleString("en-US")}` : "Ask us"}</span>
         </p>
         <a href={getTelHref()} aria-label="Call the desk" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full ring-1 ring-ink/15 active:bg-paper-deep">

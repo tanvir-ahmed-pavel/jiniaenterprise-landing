@@ -40,6 +40,7 @@ export default async function VehiclesPage() {
         />
 
         <section className="container pb-10 pt-0 sm:py-16">
+          <h2 className="sr-only">All cars</h2>
           <FleetStore vehicles={vehicles} />
           <div className="mt-14">
             <PillLinks title="Browse by type" links={[...fleetTypes.map((t) => ({ href: `/fleet/${t.slug}`, label: t.label })), { href: "/pricing", label: "Price list" }]} />

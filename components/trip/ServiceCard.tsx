@@ -13,7 +13,7 @@ export function ServiceCard({ s }: { s: Service }) {
   return (
     <article className={`group relative flex w-[86vw] shrink-0 snap-center flex-col overflow-hidden rounded-[2rem] p-7 sm:w-[30rem] sm:p-9 lg:h-[min(36rem,70vh)] lg:w-[34rem] ${s.dark ? "text-paper" : "text-ink"}`} style={{ background: s.bg }}>
       <div className="flex items-start justify-between">
-        <span className={`font-heading text-sm font-semibold tabular-nums ${s.dark ? "text-gold" : "text-gold-deep"}`}>{s.no}</span>
+        <span className={`font-heading text-sm font-semibold tabular-nums ${s.dark ? "text-gold" : "text-gold-text"}`}>{s.no}</span>
         <Link href={s.href} aria-label={`More about ${s.title}`} className={`flex h-11 w-11 items-center justify-center rounded-full ring-1 transition-colors ${s.dark ? "ring-paper/25 hover:bg-paper hover:text-ink" : "ring-ink/15 hover:bg-ink hover:text-paper"}`}>
           <ArrowUpRight className="h-4 w-4" />
         </Link>

@@ -55,7 +55,7 @@ export async function BanglaPage({ page }: { page: Page }) {
       />
       <div className="container space-y-10 sm:space-y-16">
         <header className="max-w-4xl">
-          <div className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink/60">
+          <div className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink/65">
             {home ? <span>{b.banglaName}</span> : (
               <nav aria-label="পথ"><Link href="/bn" className="inline-flex min-h-11 items-center">হোম</Link> <span aria-hidden>/</span> <span aria-current="page">{page.label}</span></nav>
             )}
@@ -118,7 +118,7 @@ export async function BanglaPage({ page }: { page: Page }) {
         </section>
 
         <nav aria-label="আরও পাতা">
-          <h2 className="text-base font-semibold text-gold-deep">আরও দেখুন</h2>
+          <h2 className="text-base font-semibold text-gold-text">আরও দেখুন</h2>
           <ul className="mt-3 flex flex-wrap gap-2">
             {[banglaHome, ...banglaPages].filter((p) => p.slug !== page.slug).map((p) => (
               <li key={p.slug}>

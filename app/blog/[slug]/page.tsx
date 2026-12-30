@@ -136,7 +136,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   // Lightweight markdown renderer, styled in the site's type system
   const renderContent = (content: string) => {
     const lines = content.split("\n");
-    return lines.map((line, index) => {
+    const kind = (line: string) => (/^[-*]\s/.test(line) ? "ul" : /^\d+\.\s/.test(line) ? "ol" : null);
+    const nodes = lines.map((line, index) => {
       // H2 Headings
       if (line.startsWith("## ")) {
         return (
@@ -208,6 +209,20 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </p>
       );
     });
+
+    // Neighbouring items belong to one list, so screen readers and assistants read them as one.
+    const blocks: React.ReactNode[] = [];
+    for (let i = 0; i < lines.length; i++) {
+      const List = kind(lines[i]);
+      if (!List) {
+        blocks.push(nodes[i]);
+        continue;
+      }
+      const from = i;
+      while (i + 1 < lines.length && kind(lines[i + 1]) === List) i++;
+      blocks.push(<List key={`list-${from}`}>{nodes.slice(from, i + 1)}</List>);
+    }
+    return blocks;
   };
 
   const shareUrl = typeof window !== "undefined" ? window.location.href : `https://jiniaenterprise.com/blog/${post.slug}`;
@@ -243,7 +258,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       />
 
       <div className="container">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8rem] text-ink/45">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8rem] text-ink/65">
           <Link href="/" className="inline-flex items-center py-3 -my-3 hover:text-ink">Home</Link>
           <span aria-hidden className="text-ink/25">/</span>
           <Link href="/blog" className="hover:text-ink">Journal</Link>
@@ -253,17 +268,17 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
         {/* Title block */}
         <header className="mt-3 max-w-4xl sm:mt-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">
             <time dateTime={post.created_at}>{formatDate(post.created_at)}</time> · {getReadingTime(post.content)} min read
           </p>
           <h1 className="type-display mt-4 font-heading text-[clamp(2.05rem,8vw,4.8rem)] [overflow-wrap:anywhere]">
             {head}
             <span className="type-accent text-gold-deep">{tail}</span>
           </h1>
-          <p className="mt-3 max-w-[60ch] sm:mt-6 text-base leading-relaxed text-ink/60 sm:text-lg">
+          <p className="mt-3 max-w-[60ch] sm:mt-6 text-base leading-relaxed text-ink/65 sm:text-lg">
             {post.excerpt}
           </p>
-          <p className="mt-5 text-sm text-ink/50">
+          <p className="mt-5 text-sm text-ink/65">
             By <span className="font-semibold text-ink/80">{post.author}</span>
           </p>
         </header>
@@ -291,8 +306,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
             {/* Share */}
             <div className="mt-12 max-w-[68ch] border-t border-ink/10 pt-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">Share this guide</p>
-              <p className="mt-2 text-sm text-ink/55">Forward it to a colleague or whoever books the cars.</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">Share this guide</p>
+              <p className="mt-2 text-sm text-ink/65">Forward it to a colleague or whoever books the cars.</p>
               <div className="mt-5 flex flex-wrap gap-2">
                 {shareLinks.map((link) => (
                   <a
@@ -304,7 +319,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                     className="group inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold ring-1 ring-ink/15 transition-colors hover:ring-ink"
                   >
                     {link.label}
-                    <ArrowUpRight className="h-3.5 w-3.5 text-ink/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <ArrowUpRight className="h-3.5 w-3.5 text-ink/65 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </a>
                 ))}
               </div>
@@ -316,9 +331,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 {post.author.charAt(0)}
               </span>
               <span className="min-w-0">
-                <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink/45">Written by</span>
+                <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink/65">Written by</span>
                 <span className="type-heading mt-0.5 block font-heading text-lg">{post.author}</span>
-                <span className="mt-0.5 block text-sm text-ink/55">Jinia Enterprise, Dhaka</span>
+                <span className="mt-0.5 block text-sm text-ink/65">Jinia Enterprise, Dhaka</span>
               </span>
             </div>
           </article>
@@ -326,7 +341,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           {/* Plan a ride */}
           <aside className="min-w-0 lg:col-span-4">
             <div className="rounded-[1.8rem] bg-tile-sage p-6 sm:p-8 lg:sticky lg:top-28">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">Plan a ride</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">Plan a ride</p>
               <h2 className="type-display mt-3 font-heading text-[clamp(2rem,5vw,2.6rem)]">
                 A car, a driver, <span className="type-accent text-gold-deep">sorted.</span>
               </h2>
@@ -350,10 +365,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 >
                   <WhatsAppIcon className="h-[1.1rem] w-[1.1rem]" />
                   <span className="tabular-nums">{whatsappDisplay}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-ink/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-ink/65 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
               </div>
-              <p className="mt-5 text-xs text-ink/50">The desk is open 9am–10pm, every day. No deposit to ask.</p>
+              <p className="mt-5 text-xs text-ink/65">The desk is open 9am–10pm, every day. No deposit to ask.</p>
             </div>
           </aside>
         </div>
@@ -406,7 +421,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                       </span>
                     )}
                   </span>
-                  <span className="order-last block text-sm text-ink/60 sm:order-none sm:mt-4 sm:px-1">
+                  <span className="order-last block text-sm text-ink/65 sm:order-none sm:mt-4 sm:px-1">
                     {formatDate(relatedPost.created_at)} · {getReadingTime(relatedPost.content)} min
                   </span>
                   <h3 className="type-heading line-clamp-3 font-heading text-[1.05rem] leading-tight sm:mt-2 sm:px-1 sm:text-[clamp(1.25rem,2.5vw,1.45rem)] [overflow-wrap:anywhere]">

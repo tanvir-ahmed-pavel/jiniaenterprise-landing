@@ -255,7 +255,7 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
       className="relative isolate flex flex-col justify-center overflow-hidden bg-white pb-6 pt-3 md:min-h-[calc(100svh-4rem)] sm:pt-4 sm:pb-8 sm:pt-6 sm:[@media(max-height:800px)]:pb-3 sm:[@media(max-height:800px)]:pt-3"
     >
       <div className="container">
-        <h1 className="max-md:mb-4 max-md:font-heading max-md:text-[2.45rem] max-md:font-semibold max-md:leading-[0.98] max-md:tracking-[-0.045em] md:text-center md:text-sm md:font-semibold md:uppercase md:tracking-[0.16em] md:text-gold-deep">
+        <h1 className="max-md:mb-4 max-md:font-heading max-md:text-[2.45rem] max-md:font-semibold max-md:leading-[0.98] max-md:tracking-[-0.045em] md:text-center md:text-sm md:font-semibold md:uppercase md:tracking-[0.16em] md:text-gold-text">
           Rent a car in Dhaka <span className="max-md:whitespace-nowrap max-md:font-normal max-md:italic max-md:tracking-[-0.01em] max-md:text-gold-deep max-md:[font-family:var(--font-accent)]">with driver.</span>
         </h1>
         <Planner floors={floors} />
@@ -290,13 +290,13 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
             sentence={
               <>
                 <AutoPan>
-                  <p key={req.type} className="jx-car-in w-max whitespace-nowrap pb-1 font-heading text-[1.35rem] font-medium leading-[1.6] tracking-[-0.03em] text-ink/55 sm:min-h-[3lh] sm:w-auto sm:whitespace-normal sm:pb-0 lg:min-h-[2lh] sm:text-[clamp(1.3rem,2.1vw,1.95rem)] sm:leading-[1.5]">
+                  <p key={req.type} className="jx-car-in w-max whitespace-nowrap pb-1 font-heading text-[1.35rem] font-medium leading-[1.6] tracking-[-0.03em] text-ink/65 sm:min-h-[3lh] sm:w-auto sm:whitespace-normal sm:pb-0 lg:min-h-[2lh] sm:text-[clamp(1.3rem,2.1vw,1.95rem)] sm:leading-[1.5]">
                     {sentence}
                   </p>
                 </AutoPan>
                 {req.model && (
                   <div className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full bg-paper-deep py-1 pl-3.5 pr-1 text-sm">
-                    <span className="min-w-0 truncate"><span className="text-ink/55">Specific car: </span><span className="font-semibold">{req.model.name}</span></span>
+                    <span className="min-w-0 truncate"><span className="text-ink/65">Specific car: </span><span className="font-semibold">{req.model.name}</span></span>
                     <button type="button" onClick={() => chooseModel(null)} aria-label="Any car in this class instead" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-ink/10"><X className="h-3.5 w-3.5" /></button>
                   </div>
                 )}
@@ -307,7 +307,7 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
                 <WhatsAppSend number={whatsapp} message={waText} aria-label={`WhatsApp ${whatsappDisplay} (opens WhatsApp)`} className="group flex h-12 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-[#128C4B] ring-1 ring-ink/15 transition-colors hover:bg-[#25D366]/10 hover:ring-[#128C4B]">
                   <WhatsAppIcon className="h-[1.1rem] w-[1.1rem]" />
                   <span className="hidden tabular-nums text-ink sm:inline">{whatsappDisplay}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-ink/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-ink/65 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </WhatsAppSend>
                 <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("jinia:open-wizard", { detail: { step: 2 } }))} className="group flex h-12 flex-1 items-center justify-between gap-3 rounded-full bg-ink pl-5 pr-1.5 text-sm font-semibold text-paper transition-colors hover:bg-forest-soft lg:flex-none">
                   Request a quote
@@ -361,7 +361,7 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
                     <Image src={target.image} alt="" fill sizes="96px" className="object-contain" />
                   </span>
                   <span className="w-24 whitespace-nowrap leading-tight">
-                    <span className="block text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-ink/45">{isNext ? "Next" : "Previous"}</span>
+                    <span className="block text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-ink/65">{isNext ? "Next" : "Previous"}</span>
                     <span className="block font-heading text-lg font-semibold tracking-[-0.02em] text-ink">{target.label}</span>
                   </span>
                 </span>
@@ -370,7 +370,7 @@ export function HeroTrip({ floors, whatsapp, heroCars = [] }: { floors: Record<C
           );
         })}
 
-        <p className="mx-auto mt-1 max-w-md text-center text-xs text-ink/65 md:mt-4 md:text-ink/45 sm:[@media(max-height:800px)]:hidden">A person replies with one fixed price, usually inside the hour. No deposit to ask.</p>
+        <p className="mx-auto mt-1 max-w-md text-center text-xs text-ink/65 md:mt-4 sm:[@media(max-height:800px)]:hidden">A person replies with one fixed price, usually inside the hour. No deposit to ask.</p>
       </div>
     </section>
   );

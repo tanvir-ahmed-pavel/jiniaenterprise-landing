@@ -2,8 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { checkResolver, isEmail, isPhone, type Checks } from "@/lib/forms/check";
 import type { Vehicle } from "@/lib/data/types";
 import { ArrowRight, Check, ChevronDown, Loader2, Search, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/brand/WhatsApp";
@@ -11,22 +10,28 @@ import { getWhatsAppHref } from "@/lib/business/identity";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { orderVehicleImages } from "@/lib/vehicles/images";
-import posthog from "posthog-js";
+import { posthog } from "@/lib/analytics/posthog";
 
-const bookingSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  phone: z.string().min(10, "Please enter a valid phone number"),
-  email: z.string().email("Please enter a valid email address").or(z.literal("")),
-  vehicle_id: z.string().optional(),
-  rental_type: z.string().min(1, "Please select a rental type"),
-  pickup_date: z.string().min(1, "Please select a pickup date"),
-  return_date: z.string().optional(),
-  pickup_location: z.string().optional(),
-  destination: z.string().optional(),
-  message: z.string().optional(),
-});
+type BookingFormData = {
+  name: string;
+  phone: string;
+  email: string;
+  vehicle_id?: string;
+  rental_type: string;
+  pickup_date: string;
+  return_date?: string;
+  pickup_location?: string;
+  destination?: string;
+  message?: string;
+};
 
-type BookingFormData = z.infer<typeof bookingSchema>;
+const checks: Checks<BookingFormData> = {
+  name: (v) => v.length < 2 && "Name must be at least 2 characters",
+  phone: (v) => !isPhone(v) && "Please enter a valid phone number",
+  email: (v) => v !== "" && !isEmail(v) && "Please enter a valid email address",
+  rental_type: (v) => !v && "Please select a rental type",
+  pickup_date: (v) => !v && "Please select a pickup date",
+};
 
 interface BookingFormProps {
   preselectedVehicle?: string;
@@ -56,9 +61,9 @@ function Field({
 }) {
   return (
     <label className={cn("grid min-w-0 gap-1.5", className)}>
-      <span className="text-xs font-semibold text-ink/60">
+      <span className="text-xs font-semibold text-ink/65">
         {label}
-        {hint && <span className="font-normal text-ink/40"> · {hint}</span>}
+        {hint && <span className="font-normal text-ink/65"> · {hint}</span>}
       </span>
       {children}
       {error && <span className={cn("text-xs", errorText)}>{error}</span>}
@@ -86,7 +91,7 @@ function Group({
         </span>
         <span className="min-w-0">
           <span className="type-heading block font-heading text-xl text-ink">{title}</span>
-          {note && <span className="mt-1 block text-sm text-ink/55">{note}</span>}
+          {note && <span className="mt-1 block text-sm text-ink/65">{note}</span>}
         </span>
       </legend>
       <div className="clear-both grid gap-4">{children}</div>
@@ -154,7 +159,7 @@ function VehicleTypeahead({
   return (
     <div ref={containerRef} className="relative">
       <div className="relative">
-        <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" />
+        <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/65" />
         <input
           value={query}
           onChange={(event) => {
@@ -192,7 +197,7 @@ function VehicleTypeahead({
           type="button"
           onClick={() => (isOpen ? setIsOpen(false) : openVehiclePicker())}
           aria-label={isOpen ? "Close vehicle suggestions" : "Open vehicle suggestions"}
-          className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-ink/50 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-gold"
+          className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-ink/65 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-gold"
         >
           <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", isOpen && "rotate-180")} />
         </button>
@@ -233,14 +238,14 @@ function VehicleTypeahead({
                   {image && <Image src={image} alt="" width={64} height={46} className="h-11 w-16 shrink-0 object-contain" />}
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold text-ink">{vehicle.name}</span>
-                    <span className="block text-xs text-ink/50">{vehicle.category} · {vehicle.seats} seats</span>
+                    <span className="block text-xs text-ink/65">{vehicle.category} · {vehicle.seats} seats</span>
                   </span>
                 </span>
                 {vehicle.id === value && <Check className="h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />}
               </button>
             );
           })}
-          {filteredVehicles.length === 0 && <p className="px-3 py-4 text-sm text-ink/55">No matching vehicles.</p>}
+          {filteredVehicles.length === 0 && <p className="px-3 py-4 text-sm text-ink/65">No matching vehicles.</p>}
         </div>
       )}
 
@@ -250,9 +255,9 @@ function VehicleTypeahead({
             <Image src={selectedImage} alt={selectedVehicle.name} width={112} height={76} className="h-16 w-24 shrink-0 object-contain sm:h-[4.75rem] sm:w-28" />
           )}
           <div className="min-w-0 flex-1">
-            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-gold-deep">Your car</p>
+            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-gold-text">Your car</p>
             <p className="mt-0.5 truncate text-sm font-semibold text-ink">{selectedVehicle.name}</p>
-            <p className="mt-0.5 text-xs text-ink/55">
+            <p className="mt-0.5 text-xs text-ink/65">
               {selectedVehicle.category} · {selectedVehicle.seats} seats
               {selectedVehicle.engine_cc ? ` · ${selectedVehicle.engine_cc.toLocaleString()} cc` : ""}
             </p>
@@ -261,7 +266,7 @@ function VehicleTypeahead({
             type="button"
             onClick={() => selectVehicle()}
             aria-label="Clear the chosen car"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink/50 transition-colors hover:bg-white hover:text-ink"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink/65 transition-colors hover:bg-white hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
@@ -292,7 +297,7 @@ export function BookingForm({ preselectedVehicle, vehicles = [], initial = {} }:
     formState: { errors },
     reset,
   } = useForm<BookingFormData>({
-    resolver: zodResolver(bookingSchema),
+    resolver: checkResolver(checks),
     defaultValues: {
       vehicle_id: preselectedVehicle || "",
       ...initial,
@@ -407,7 +412,7 @@ export function BookingForm({ preselectedVehicle, vehicles = [], initial = {} }:
 
       <Group index={2} title="The trip" note="Rough is fine. The desk confirms every detail with you.">
         <div className="grid min-w-0 gap-1.5">
-          <span id="rental-type-label" className="text-xs font-semibold text-ink/60">Kind of hire</span>
+          <span id="rental-type-label" className="text-xs font-semibold text-ink/65">Kind of hire</span>
           <div role="radiogroup" aria-labelledby="rental-type-label" className="flex flex-wrap gap-2">
             {rentalTypes.map((type) => (
               <label
@@ -423,8 +428,8 @@ export function BookingForm({ preselectedVehicle, vehicles = [], initial = {} }:
         </div>
 
         <div className="grid min-w-0 gap-1.5">
-          <span className="text-xs font-semibold text-ink/60">
-            Car <span className="font-normal text-ink/40">· optional</span>
+          <span className="text-xs font-semibold text-ink/65">
+            Car <span className="font-normal text-ink/65">· optional</span>
           </span>
           <Controller
             name="vehicle_id"
@@ -477,7 +482,7 @@ export function BookingForm({ preselectedVehicle, vehicles = [], initial = {} }:
       </Group>
 
       <div className="flex flex-col-reverse gap-5 border-t border-ink/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-xs text-sm text-ink/55">
+        <p className="max-w-xs text-sm text-ink/65">
           Sending this charges nothing. It asks the desk for one fixed quote.
         </p>
         <button

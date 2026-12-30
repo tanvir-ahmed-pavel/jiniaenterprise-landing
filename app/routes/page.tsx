@@ -39,8 +39,8 @@ export default function RoutesIndexPage() {
             <h2 className="type-heading font-heading text-xl text-ink sm:text-2xl">
               Dhaka to {route.name}
             </h2>
-            <p className="mt-2 text-sm font-semibold text-gold-deep">About {route.km} km · {route.hours[0]} to {route.hours[1]} hours</p>
-            <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink/60">{route.answer}</p>
+            <p className="mt-2 text-sm font-semibold text-gold-text">About {route.km} km · {route.hours[0]} to {route.hours[1]} hours</p>
+            <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink/65">{route.answer}</p>
             <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-ink">
               Route guide <ArrowRight className="h-4 w-4 text-gold-deep transition-transform group-hover:translate-x-0.5" />
             </span>

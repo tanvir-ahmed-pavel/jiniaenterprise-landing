@@ -11,7 +11,7 @@ import { brief, fmtDate, placeName, placeShort as placeShortName, summary } from
 import { pushEvent } from "@/lib/analytics/datalayer";
 import { vehiclePhotos } from "@/lib/vehicles/photos";
 import { classOfName } from "@/lib/vehicles/fleet";
-import posthog from "posthog-js";
+import { posthog } from "@/lib/analytics/posthog";
 import { useGlassRefraction } from "@/hooks/useGlassRefraction";
 
 const STORE_KEY = "jinia:request";
@@ -386,10 +386,10 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
                 </div>
                 <div className="grid grid-cols-[minmax(0,1fr)_44%] items-end gap-2 px-5 pb-3 sm:px-6">
                   <div className="min-w-0 pb-2">
-                    <p className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-ink/50">{sent ? "Sent to the desk" : `Step ${step + 1} of ${STEPS.length}`}</p>
+                    <p className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-ink/65">{sent ? "Sent to the desk" : `Step ${step + 1} of ${STEPS.length}`}</p>
                     <h2 className="type-display mt-1 font-heading text-[1.7rem] leading-[1.05]">{sent ? "All set." : picking ? "Which car?" : STEPS[step]}</h2>
                     <p className="mt-2 truncate text-xs font-semibold text-ink/70">{s.model?.name ?? anyCar} · {cls.seats}</p>
-                    <p className="ph-mask truncate text-xs text-ink/55">{placeShortName(s.from)} → {placeShortName(s.to)}{s.date ? ` · ${fmtDate(s.date)}` : ""}</p>
+                    <p className="ph-mask truncate text-xs text-ink/65">{placeShortName(s.from)} → {placeShortName(s.to)}{s.date ? ` · ${fmtDate(s.date)}` : ""}</p>
                   </div>
                   <span className="relative -mr-3 block aspect-[3/2]">
                     <Image key={image} src={image} alt="" fill sizes="220px" className="jx-car-in object-contain object-bottom" />
@@ -405,7 +405,7 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
                         <button type="button" onClick={() => chooseType(tt.id)} className={`group flex w-full items-center gap-3 rounded-2xl p-4 text-left transition-colors ${s.type === tt.id ? "bg-ink text-paper" : "bg-white ring-1 ring-ink/10 hover:ring-ink/30"}`}>
                           <span className="min-w-0 flex-1">
                             <span className="block font-semibold">{tt.label}</span>
-                            <span className={`mt-0.5 block text-sm ${s.type === tt.id ? "text-paper/65" : "text-ink/55"}`}>{BLURB[tt.id]}</span>
+                            <span className={`mt-0.5 block text-sm ${s.type === tt.id ? "text-paper/65" : "text-ink/65"}`}>{BLURB[tt.id]}</span>
                           </span>
                           <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
                         </button>
@@ -434,30 +434,30 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
 
                 {picking && (
                   <div>
-                    <p className="mb-2 text-xs font-semibold text-ink/60">Type</p>
+                    <p className="mb-2 text-xs font-semibold text-ink/65">Type</p>
                     <div role="radiogroup" aria-label="Vehicle class" className="scrollbar-none -mx-5 flex gap-1.5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
                       {vehicleClasses.map((c) => {
                         const on = c.id === s.cls;
                         return (
                           <button key={c.id} type="button" role="radio" aria-checked={on} onClick={() => set({ cls: c.id, model: s.model && c.id === s.cls ? s.model : null })} className={`h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${on ? "bg-ink text-paper" : "bg-paper-deep text-ink/65 hover:text-ink"}`}>
-                            {c.label} <span className={`font-normal ${on ? "text-paper/60" : "text-ink/40"}`}>· {c.seats.replace("up to ", "≤")}</span>
+                            {c.label} <span className={`font-normal ${on ? "text-paper/60" : "text-ink/65"}`}>· {c.seats.replace("up to ", "≤")}</span>
                           </button>
                         );
                       })}
                     </div>
 
                     {/* The actual cars in that type, or leave it open. */}
-                    <p className="mb-1 mt-5 flex items-baseline justify-between text-xs font-semibold text-ink/60">
+                    <p className="mb-1 mt-5 flex items-baseline justify-between text-xs font-semibold text-ink/65">
                       <span>Car</span>
-                      {fleet === null && <span className="font-normal text-ink/40">Loading the fleet…</span>}
+                      {fleet === null && <span className="font-normal text-ink/65">Loading the fleet…</span>}
                     </p>
                     <ul role="radiogroup" aria-label={`${cls.label} cars`} className="divide-y divide-ink/10">
                       <li>
                         <button type="button" role="radio" aria-checked={!s.model} onClick={() => set({ model: null })} className="flex w-full items-center gap-3 py-2.5 text-left">
-                          <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded-lg bg-paper-deep text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-ink/50">Any</span>
+                          <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded-lg bg-paper-deep text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-ink/65">Any</span>
                           <span className="min-w-0 flex-1">
                             <span className={`block text-sm ${!s.model ? "font-semibold" : ""}`}>{anyCar}</span>
-                            <span className="block text-xs text-ink/50">The desk picks the best available</span>
+                            <span className="block text-xs text-ink/65">The desk picks the best available</span>
                           </span>
                           <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ring-1 ${!s.model ? "bg-ink text-paper ring-ink" : "ring-ink/25"}`}>{!s.model && <Check className="h-3 w-3" />}</span>
                         </button>
@@ -470,7 +470,7 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
                               <span className="relative block h-10 w-14 shrink-0">{v.image && <Image src={v.image} alt="" fill sizes="56px" className="object-contain" />}</span>
                               <span className="min-w-0 flex-1">
                                 <span className={`block truncate text-sm ${on ? "font-semibold" : ""}`}>{v.name}</span>
-                                <span className="block text-xs text-ink/50">{v.seats} seats{v.price ? ` · from ৳${v.price.toLocaleString("en-US")}/day` : ""}</span>
+                                <span className="block text-xs text-ink/65">{v.seats} seats{v.price ? ` · from ৳${v.price.toLocaleString("en-US")}/day` : ""}</span>
                               </span>
                               <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ring-1 ${on ? "bg-ink text-paper ring-ink" : "ring-ink/25"}`}>{on && <Check className="h-3 w-3" />}</span>
                             </button>
@@ -505,7 +505,7 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
                         <SumRow label="Car" onChange={() => setPicking(true)}>{s.model?.name ?? anyCar} · {s.pax} {s.pax === 1 ? "passenger" : "passengers"}</SumRow>
                       </dl>
                     </div>
-                    <p className="text-xs text-ink/60">Nothing is charged. The desk replies with one fixed price, usually inside the hour.</p>
+                    <p className="text-xs text-ink/65">Nothing is charged. The desk replies with one fixed price, usually inside the hour.</p>
                   </form>
                 )}
 
@@ -513,9 +513,9 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
                   <div className="py-2 text-center" role="status">
                     <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[oklch(0.9_0.05_150)] text-forest"><Check className="h-6 w-6" /></span>
                     <p className="type-display mt-4 font-heading text-[1.8rem]">Request sent.</p>
-                    <p className="mx-auto mt-2 max-w-xs text-sm text-ink/60">Thanks. The desk will reply to <span className="ph-mask font-semibold text-ink">{s.phone.trim()}</span> with a fixed quote, usually inside the hour.</p>
+                    <p className="mx-auto mt-2 max-w-xs text-sm text-ink/65">Thanks. The desk will reply to <span className="ph-mask font-semibold text-ink">{s.phone.trim()}</span> with a fixed quote, usually inside the hour.</p>
                     <WhatsAppSend number={whatsapp} message={waMessage} onSend={waClick} className="mt-5 inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-ink/15 hover:ring-ink">
-                      <WhatsAppIcon className="h-4 w-4 text-[#128C4B]" /> Send it on WhatsApp too <ArrowUpRight className="h-3.5 w-3.5 text-ink/40" />
+                      <WhatsAppIcon className="h-4 w-4 text-[#128C4B]" /> Send it on WhatsApp too <ArrowUpRight className="h-3.5 w-3.5 text-ink/65" />
                     </WhatsAppSend>
                   </div>
                 )}
@@ -548,7 +548,7 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
           )}
 
           <button type="button" onClick={open ? undefined : () => openWizard(touched ? 1 : 0)} disabled={open} className={`ph-sensitive min-h-11 min-w-0 flex-1 px-2 text-left disabled:cursor-default ${open ? "max-sm:hidden" : ""}`}>
-            <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-gold-deep">
+            <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-gold-text">
               {open ? (sent ? "Sent to the desk" : `Step ${step + 1} of ${STEPS.length} · ${shortStep[step]}`) : touched ? "Your request" : "Need a car?"}
             </span>
             <span className="ph-mask ph-sensitive block truncate text-sm font-semibold">{touched || open ? summary(input) : "Three taps, or just WhatsApp us"}</span>
@@ -586,7 +586,7 @@ export function RequestWizard({ whatsapp, phone }: { whatsapp: string; phone: st
 function SumRow({ label, onChange, children }: { label: string; onChange: () => void; children: React.ReactNode }) {
   return (
     <>
-      <dt className="text-ink/60">{label}</dt>
+      <dt className="text-ink/65">{label}</dt>
       <dd className="ph-mask min-w-0 py-1 font-semibold">{children}</dd>
       <dd><button type="button" onClick={onChange} aria-label={`Change ${label.toLowerCase()}`} className="-mr-2 min-h-11 px-2 text-xs font-semibold underline underline-offset-4">Change</button></dd>
     </>
@@ -631,7 +631,7 @@ function PlaceField({ label, value, options, onChange, placeholder }: { label: s
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="grid min-w-0 gap-1.5">
-      <span className="text-xs font-semibold text-ink/60">{label}</span>
+      <span className="text-xs font-semibold text-ink/65">{label}</span>
       {children}
     </label>
   );

@@ -12,7 +12,7 @@ import { ArrowRight } from "lucide-react";
 /** One eyebrow treatment site-wide: gold hairline, then the label. */
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep">{children}</p>
+    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-text">{children}</p>
   );
 }
 

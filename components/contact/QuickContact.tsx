@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { ArrowRight, Check, Loader2, Phone } from "lucide-react";
-import posthog from "posthog-js";
+import { posthog } from "@/lib/analytics/posthog";
 import { WhatsAppIcon } from "@/components/brand/WhatsApp";
 import { WhatsAppSend } from "@/components/brand/WhatsAppSend";
 import { pushEvent } from "@/lib/analytics/datalayer";
@@ -127,7 +127,7 @@ export function QuickContact({ page, cars, start, id = "closing" }: { page: "con
           value={details}
           onChange={(e) => setDetails(e.target.value)}
           placeholder={chosen.length ? "Anything else? Flight number, address…" : said.hint}
-          className="mt-1 block w-full scroll-mb-28 resize-none bg-transparent text-base leading-relaxed outline-none placeholder:text-ink/55"
+          className="mt-1 block w-full scroll-mb-28 resize-none bg-transparent text-base leading-relaxed outline-none placeholder:text-ink/65"
         />
       </div>
 
@@ -172,12 +172,12 @@ export function QuickContact({ page, cars, start, id = "closing" }: { page: "con
                   placeholder="Your phone number"
                   aria-invalid={problem === "phone" || undefined}
                   aria-describedby={problem ? `${uid}-problem` : undefined}
-                  className="wz-input placeholder:text-ink/55"
+                  className="wz-input placeholder:text-ink/65"
                 />
               </div>
               <div>
                 <label htmlFor={`${uid}-name`} className="sr-only">Your name (optional)</label>
-                <input id={`${uid}-name`} autoComplete="name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="Name (optional)" className="wz-input placeholder:text-ink/55" />
+                <input id={`${uid}-name`} autoComplete="name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="Name (optional)" className="wz-input placeholder:text-ink/65" />
               </div>
             </div>
             {problem && (

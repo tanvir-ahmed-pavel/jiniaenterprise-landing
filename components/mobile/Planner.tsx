@@ -25,8 +25,8 @@ function Row({ icon, label, value, muted, children }: { icon?: React.ReactNode; 
     <label className="relative flex min-h-14 items-center gap-3 px-4 focus-within:bg-paper-deep active:bg-paper-deep">
       {icon && <span aria-hidden className="flex w-6 shrink-0 justify-center text-gold-deep">{icon}</span>}
       <span className="min-w-0 flex-1">
-        <span className="block text-xs text-ink/60">{label}</span>
-        <span className={`ph-mask block truncate text-base font-semibold ${muted ? "text-ink/55" : ""}`}>{value}</span>
+        <span className="block text-xs text-ink/65">{label}</span>
+        <span className={`ph-mask block truncate text-base font-semibold ${muted ? "text-ink/65" : ""}`}>{value}</span>
       </span>
       <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-ink/35" />
       {children}

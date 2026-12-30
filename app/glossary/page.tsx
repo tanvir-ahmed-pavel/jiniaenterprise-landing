@@ -45,7 +45,7 @@ export default function GlossaryPage() {
                 {d.details.length > 0 && (
                   <ul className="mt-4 space-y-2">
                     {d.details.map((line) => (
-                      <li key={line} className="flex gap-3 text-sm leading-relaxed text-ink/60">
+                      <li key={line} className="flex gap-3 text-sm leading-relaxed text-ink/65">
                         <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-gold" />
                         {line}
                       </li>

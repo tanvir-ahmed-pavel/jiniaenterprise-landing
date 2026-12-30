@@ -71,7 +71,7 @@ export default async function AboutPage() {
       <section className="-mt-16 pt-20 md:pt-32">
         <div className="container grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
           <div className="min-w-0 lg:col-span-6">
-            <p className="text-sm font-semibold text-gold-deep">Jinia Enterprise, Gulshan. Since 2014</p>
+            <p className="text-sm font-semibold text-gold-text">Jinia Enterprise, Gulshan. Since 2014</p>
             <h1 className="type-display mt-4 font-heading text-[clamp(2.3rem,7vw,5.6rem)]">
               Your car in Dhaka, <span className="type-accent text-gold-deep">handled.</span>
             </h1>
@@ -104,7 +104,7 @@ export default async function AboutPage() {
             <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 font-heading text-lg font-semibold tracking-[-0.02em] sm:text-xl">
               {clients.slice(0, 8).map((c) => <li key={c.id}>{c.name}</li>)}
               <li>
-                <Link href="/clients" className="-my-2 inline-flex min-h-11 items-center gap-1.5 text-gold-deep underline decoration-gold decoration-2 underline-offset-[6px]">
+                <Link href="/clients" className="-my-2 inline-flex min-h-11 items-center gap-1.5 text-gold-text underline decoration-gold decoration-2 underline-offset-[6px]">
                   See all <ArrowRight className="h-4 w-4" />
                 </Link>
               </li>
@@ -154,7 +154,7 @@ export default async function AboutPage() {
                 data-renta-cta="about_question"
                 className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold transition-colors hover:bg-paper-deep"
               >
-                <WhatsAppIcon className="h-[1.1rem] w-[1.1rem]" /> Ask us anything <ArrowUpRight className="h-3.5 w-3.5 text-ink/50" />
+                <WhatsAppIcon className="h-[1.1rem] w-[1.1rem]" /> Ask us anything <ArrowUpRight className="h-3.5 w-3.5 text-ink/65" />
               </a>
             </div>
           </aside>
