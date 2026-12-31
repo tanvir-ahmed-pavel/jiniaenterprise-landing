@@ -10,7 +10,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { OpenWizardButton } from "@/components/wizard/OpenWizardButton";
 import { WhatsAppIcon, whatsappDisplay } from "@/components/brand/WhatsApp";
 import { RelatedLinks } from "@/components/seo/RelatedLinks";
-import { pagesForGuide } from "@/lib/seo/guides";
+import { pagesForGuide, searchTitle } from "@/lib/seo/guides";
 import { BlogPostTracking } from "@/components/analytics/BlogPostTracking";
 import { TrackCards } from "@/components/analytics/TrackCards";
 import {
@@ -67,7 +67,7 @@ export async function generateMetadata({
   }
 
   return createMetadata({
-    title: post.title,
+    title: searchTitle(post),
     description: post.excerpt,
     path: `/blog/${post.slug}`,
     image: post.cover_image || undefined,

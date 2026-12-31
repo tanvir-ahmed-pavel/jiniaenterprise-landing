@@ -161,3 +161,36 @@ export function pageLabel(href: string): string {
 export function pagesForGuide(slug: string): PageLink[] {
   return (GUIDES[slug]?.pages ?? []).map((href) => ({ href, label: pageLabel(href) }));
 }
+
+/** Google cuts a title at about 60 characters, and " | Jinia Enterprise" takes 19 of them. */
+const TITLE_ROOM = 56;
+
+/** Short titles for search results and shared links. The full title from Renta stays as the headline of the page. */
+const SEARCH_TITLES: Record<string, string> = {
+  "benefits-monthly-car-rental-corporate": "Monthly Car Rental: 5 Company Benefits",
+  "best-time-to-travel-dhaka-traffic": "Best Time to Travel in Dhaka Traffic",
+  "booking-a-car-with-driver-in-dhaka-from-abroad-step-by-step": "Book a Dhaka Car with Driver from Abroad",
+  "car-rental-with-driver-dhaka-guide": "Car with Driver in Dhaka: Visitor Guide",
+  "conference-transport-in-dhaka-a-checklist-for-even": "Conference Transport in Dhaka: Checklist",
+  "corporate-car-rental-bangladesh-account-setup": "Set Up a Corporate Car Rental Account",
+  "corporate-car-rental-in-dhaka-a-vendor-checklist-f": "Corporate Car Rental: Vendor Checklist",
+  "dhaka-to-coxs-bazar-by-private-car": "Dhaka to Cox's Bazar by Car: Route, Stops",
+  "dhaka-to-sylhet-sreemangal-by-car": "Dhaka to Sylhet and Sreemangal by Car",
+  "eid-travel-bangladesh-book-car-early": "Eid Travel in Bangladesh: Book Car Early",
+  "embassy-delegation-transport-dhaka-convoy": "Embassy Convoy Planning in Dhaka",
+  "executive-car-with-driver-dhaka-board-members-vips": "Executive Car with Driver for VIPs, Dhaka",
+  "factory-visits-from-dhaka-car-and-driver-tips-for": "Factory Visits from Dhaka: Car Tips",
+  "hiring-a-car-with-driver-in-dhaka-during-monsoon-w": "Hiring a Car in Dhaka During Monsoon",
+  "luxury-vehicle-rental-guide": "Luxury Car Rental: When to Go Premium",
+  "microbus-coach-rental-staff-weddings-events-dhaka": "Microbus and Coach Rental for Groups",
+  "monthly-car-and-driver-for-expats-dhaka": "Monthly Car and Driver for Dhaka Expats",
+  "safe-car-rental-with-driver-dhaka-checklist": "Is Renting a Car in Dhaka Safe? Checklist",
+  "self-drive-vs-chauffeur-driven-bangladesh": "Self-Drive or with Driver in Bangladesh?",
+  "staff-transport-for-companies-in-dhaka-what-to-put": "Staff Transport in Dhaka: SLA Checklist",
+  "trade-show-iccb-dhaka-car-with-driver": "ICCB Dhaka Trade Shows: Car with Driver",
+};
+
+/** The short title is used only while the one in Renta is too long, so a title shortened there wins. */
+export function searchTitle(post: { slug: string; title: string }): string {
+  return post.title.length > TITLE_ROOM ? (SEARCH_TITLES[post.slug] ?? post.title) : post.title;
+}
